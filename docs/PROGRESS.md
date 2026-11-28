@@ -2,7 +2,7 @@
 
 Living document. Update it at the end of every working session. Never record statement contents, merchant names from real statements, or account details here; counts and pass/fail only.
 
-**Last updated:** 2026-11-28 (work through 2026-11-26)
+**Last updated:** 2026-11-28 (work through 2026-11-28)
 
 ## Current status
 
@@ -32,20 +32,30 @@ Living document. Update it at the end of every working session. Never record sta
 
 **Direction (ADR-021, Accepted 2026-11-25, PR #52):** the owner wants the app to help read unfamiliar transaction descriptions (a readout of where the money went), without an LLM and without training a model. Read ADR-021 and PRD §1a before touching M2 or M3. It did not change M5 and M6. The census was run (counts in the session log) and the ADR completed; the decoder core is merged (#53).
 
-**State at the end of 2026-11-26 (read this first):** `main` is at PR #67 (`8efd6b5`), no open PRs, 681 unit tests and 36 Playwright tests, CI green on every merge. Done since 2026-11-25: brand table (#58), dark mode (#59), readout aggregation and a stable merchant key (#60), readout screen (#61), label UI (#62), sample-data demo (#63), small fixes (#64), recurring detection in core (#65, four review rounds), recurring list UI (#66), downloads, calendar file, print view and a yearly demo charge (#67). M2 is code complete; M3 has everything except the items below. Never `--admin`; never force-push.
+**State at the end of 2026-11-28 (read this first):** `main` is at PR #73 once it merges (PRs #69 to #73 merged this session), CI green on every merge. Done: #67 review fixes (#69); decoder strips masked e-transfer references and opaque slash codes (#70); single-charge yearly candidates moved to a collapsed section, out of the totals, CSV and calendar (#71); correct "Possibly yearly" label and section wording (#72); PDF reader recovery: a worker that fails to load fails with a reason and the next file starts a fresh, terminated-on-discard worker, and a failed pdf.js import is retried (#73). Owner real-data check (counts only, AC-7 row): 2 statements Verified, 150 rows, 11 "Not recognised", 2 correct monthly series, 6 false "Yearly?" (fixed by #71), 0 brand misreads; missed recurring charges not yet reported.
+
+**Next session, in order (2026-11-28):**
+
+1. Owner: re-drop the two real statements on the current `main` and report counts only: rows in the main recurring list (expect 2), rows in the collapsed "seen only once" section (expect 6), "Not recognised" lines, total readout rows (should drop after #70), and how many real recurring charges the app missed (gives AC-7 recall). Counts in chat only; never screenshots of a real statement (one was shared on 2026-11-28; nothing from it went into the repo).
+2. Claude, small PR (Sonnet): the #72 notes in the backlog below, plus from the #73 review: no browser test covers the pdf.js import retry (a browser may cache a failed module fetch until reload; still fail closed).
+3. Claude, M3 leftovers: download help text (needs the owner's TD steps; ask him) and FR-11 "Report a parsing problem". Then M4 with the owner's approvals (item 6 below).
+
+**State at the end of 2026-11-26 (older):** `main` is at PR #67 (`8efd6b5`), no open PRs, 681 unit tests and 36 Playwright tests, CI green on every merge. Done since 2026-11-25: brand table (#58), dark mode (#59), readout aggregation and a stable merchant key (#60), readout screen (#61), label UI (#62), sample-data demo (#63), small fixes (#64), recurring detection in core (#65, four review rounds), recurring list UI (#66), downloads, calendar file, print view and a yearly demo charge (#67). M2 is code complete; M3 has everything except the items below. Never `--admin`; never force-push.
 
 **Next session, in order:**
 
 1. Run `git log origin/main` and `gh pr list` to confirm the state above.
 2. ~~**Owner, first (this unblocks tuning): try the app on the real statements.** `npm run dev`, drop the two real TD statements, look at "Where the money went" and "Recurring charges". Report **counts only** (never names or amounts): how many recurring charges you expect, how many the app found, how many are wrong, how many lines are "Not recognised", and anything that looks misread as a brand. Claude records them in the AC-7 row and tunes the detector or decoder from the counts. (Claude never reads a real statement: ADR-016 and CLAUDE.md, even if asked in chat.)~~ Done 2026-11-28 (counts in the AC-7 row and the session log).
 3. ~~**Claude, small PR (one afternoon, Sonnet):** the notes from the #67 reviews: strip lone surrogates (`toWellFormed()`) before `encodeURIComponent` in the two download links in `src/ui/Recurring.tsx` (a lone surrogate from PDF text would throw during render and blank the page); make the calendar UID depend on the series key only (so re-importing a later file updates events); drop U+2028, U+2029 and U+0085 in `escapeText`; add `print:hidden` to the error/warning alert block in `Importer.tsx`; memoise the two download hrefs. Add tests first (exportIcs) and a Playwright check for a name with a lone surrogate.~~ **Done 2026-11-28 (PR from `m3/37-review-fixes-67`).**
-4. **Claude, PDF reader recovery (Opus, `ecc:security-reviewer` also; touches `src/pdf/`):** from the backlog: a worker script that fails to load leaves every PDF waiting forever instead of failing with a reason; a rejected `import()` of pdf.js is cached until reload. Race an `error` listener against `task.promise` and retry the import.
+4. ~~**Claude, PDF reader recovery (Opus, `ecc:security-reviewer` also; touches `src/pdf/`):** from the backlog: a worker script that fails to load leaves every PDF waiting forever instead of failing with a reason; a rejected `import()` of pdf.js is cached until reload. Race an `error` listener against `task.promise` and retry the import.~~ **Done 2026-11-28 (PR from `m5/41-pdf-reader-recovery`).**
 5. **Claude, M3 leftovers:** "How to download your transactions" help text (ROADMAP M3 task 2; the TD steps must come from the owner's own experience, so ask him for them), and "Report a parsing problem" (FR-11: a redacted fixture file made locally for the user to attach to an issue; nothing sent). A "nothing is uploaded" panel exists as the footer details; check it against ROADMAP task 9 before calling it done.
 6. **M4 (#37), each step needs the owner's approval:** deployment to Cloudflare Pages with a `_headers` file carrying the CSP, verified with `curl -I` (ADR-009, ROADMAP M4 task 1; GitHub Pages is the documented fallback; any other host needs a new ADR; AC-11), README (AC-12: supported files table for TD chequing only, privacy verification steps, fixture contribution steps, a demo GIF), project name and domain, launch posts, five outside testers (AC-15).
 7. **Detector limits to revisit if the real-data counts (step 2) show a problem:** a weekly or fortnightly series whose price returns to an earlier level is dropped; a temporary price that reverts hides a later real change; a $1 change under about $13.33 is invisible; two subscriptions behind one app-store descriptor merge into one series with a wrong total; a rise made of two small steps is not reported. Also M5 should state the browser minimums from `light-dark()` (RESEARCH §15).
 8. **Owner-blocked, do not attempt (#38):** the real-data check in step 2 (or, optionally, the hand-written subscription list for a stricter AC-7), a third real TD statement for the fixture count (AC-13), the `UI/` commit decision, the final name and domain, deployment and launch approvals.
 
 **Working notes for the next session** (things that cost time this session):
+
+- 2026-11-28: when `gh` fails with x509, the REST API through curl works (see the note below); merges this session used it. Biome formats `docs/*.md` too: run `npx biome check docs/PROGRESS.md` before pushing (CI failed once on table padding). Cost: about $55 for five PRs; one Sonnet build agent plus one reviewer per PR, Opus only for detector and `src/pdf/`.
 
 - `gh pr merge` fails with `x509: OSStatus -26276` in most sessions even outside the sandbox; it worked on the last PR. Try twice, then give the owner the exact command with the full 40-character SHA from `git rev-parse HEAD` (typing a SHA from memory fails the `--match-head-commit` guard, as it should). Run `gh` and `git push` as single standalone commands with the sandbox disabled; PR body files go in `/tmp/claude/` (the sandbox and unsandboxed `$TMPDIR` differ).
 - `gh` can fail with x509 inside Claude Code (it works in the owner's terminal). Use the REST API with curl and the gh token, sandbox disabled: `curl -H "Authorization: Bearer $(gh auth token)" ...`. PR create: `POST /repos/Bruce1508/recur/pulls` with JSON `{title, head, base, body}`; CI: `GET /repos/Bruce1508/recur/commits/<sha>/check-runs`; merge: `PUT /repos/Bruce1508/recur/pulls/<n>/merge` with `{"merge_method":"squash","sha":"<reviewed sha>"}` (the `sha` field is the `--match-head-commit` guard). The repo auto-deletes merged branches. This worked for PR #70 on 2026-11-28.
@@ -65,7 +75,7 @@ Living document. Update it at the end of every working session. Never record sta
 
 **Backlog (not scheduled):**
 
-- PDF reader recovery (review of PR #48): if the worker script fails to load, every PDF waits forever instead of failing with a reason (pdf.js listens for no `error` event on a port); if the module-load `import()` of pdf.js rejects, the rejection is unhandled and cached until reload. Rare (the network drops between the HTML and the worker); fix with an `error` listener raced against `task.promise`, and a retry of the import.
+- Notes from the #72 review (all non-blocking): `Recurring.tsx` singles note lacks "the" before "CSV"; the partition property in `split.test.ts` never asserts that a singles case occurs (add `fc.pre` or an example) and restates the implementation; the comment at `exportIcs.ts:56` and the test name at `exportIcs.test.ts:74` still say "(one charge so far)" for every `annual-possible` series.
 
 - A card export with labelled Debit/Credit columns and a balance is "ready" without asking, and the account type defaults to chequing, so it can show a false "Mismatch" until the user switches the type. Default the type from the balance direction, or ask (found in the task 11 re-review).
 - `mapColumns` returns low confidence for any extra text column (a card number, a memo) and in one probe picked the card column as the description. `fixture:dump --description` works around it for fixtures; the UI has no way to pick the description column yet. See what the real CIBC export looks like first.
@@ -183,6 +193,13 @@ Queued by the autonomous workflow. Claude does not attempt these.
 ## Session log
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
+
+### 2026-11-28 — PDF reader recovery (M5, backlog from PR #48)
+
+- A worker script that fails to load now fails the file with "the PDF reader could not start; reload the page and try again" instead of waiting forever. `src/pdf/workerGuard.ts` (`watchWorker`) listens for `error` on the worker port from the moment it is created; `extractPdf` races it against `task.promise`, discards the failed worker (listener removed, `PDFWorker.destroy()`) and starts a fresh one for the next file. A dead worker never answers `task.destroy()`, so that is not awaited on this path. A rejected `import()` of pdf.js is no longer cached (`src/ui/retryable.ts`, used by `readPdf.ts`); the next file imports again.
+- CSP unchanged (`worker-src 'self'`); no new dependency. Skill used: `agent-skills:security-and-hardening`.
+- Verified: unit tests for the worker race and the retry, a Playwright test that aborts the worker request, expects the reason, then unblocks and reads a second synthetic PDF; the network assertions still pass.
+- Previous PR #72 merged after one review round (APPROVE, three non-blocking notes, now in the backlog); CI passed first time.
 
 ### 2026-11-28 — Yearly label and section wording after #71 review (M3)
 
