@@ -2,7 +2,7 @@
 
 Living document. Update it at the end of every working session. Never record statement contents, merchant names from real statements, or account details here; counts and pass/fail only.
 
-**Last updated:** 2026-11-28 (work through 2026-11-26)
+**Last updated:** 2026-11-28 (work through 2026-11-28)
 
 ## Current status
 
@@ -32,7 +32,15 @@ Living document. Update it at the end of every working session. Never record sta
 
 **Direction (ADR-021, Accepted 2026-11-25, PR #52):** the owner wants the app to help read unfamiliar transaction descriptions (a readout of where the money went), without an LLM and without training a model. Read ADR-021 and PRD §1a before touching M2 or M3. It did not change M5 and M6. The census was run (counts in the session log) and the ADR completed; the decoder core is merged (#53).
 
-**State at the end of 2026-11-26 (read this first):** `main` is at PR #67 (`8efd6b5`), no open PRs, 681 unit tests and 36 Playwright tests, CI green on every merge. Done since 2026-11-25: brand table (#58), dark mode (#59), readout aggregation and a stable merchant key (#60), readout screen (#61), label UI (#62), sample-data demo (#63), small fixes (#64), recurring detection in core (#65, four review rounds), recurring list UI (#66), downloads, calendar file, print view and a yearly demo charge (#67). M2 is code complete; M3 has everything except the items below. Never `--admin`; never force-push.
+**State at the end of 2026-11-28 (read this first):** `main` is at PR #73 once it merges (PRs #69 to #73 merged this session), CI green on every merge. Done: #67 review fixes (#69); decoder strips masked e-transfer references and opaque slash codes (#70); single-charge yearly candidates moved to a collapsed section, out of the totals, CSV and calendar (#71); correct "Possibly yearly" label and section wording (#72); PDF reader recovery: a worker that fails to load fails with a reason and the next file starts a fresh, terminated-on-discard worker, and a failed pdf.js import is retried (#73). Owner real-data check (counts only, AC-7 row): 2 statements Verified, 150 rows, 11 "Not recognised", 2 correct monthly series, 6 false "Yearly?" (fixed by #71), 0 brand misreads; missed recurring charges not yet reported.
+
+**Next session, in order (2026-11-28):**
+
+1. Owner: re-drop the two real statements on the current `main` and report counts only: rows in the main recurring list (expect 2), rows in the collapsed "seen only once" section (expect 6), "Not recognised" lines, total readout rows (should drop after #70), and how many real recurring charges the app missed (gives AC-7 recall). Counts in chat only; never screenshots of a real statement (one was shared on 2026-11-28; nothing from it went into the repo).
+2. Claude, small PR (Sonnet): the #72 notes in the backlog below, plus from the #73 review: no browser test covers the pdf.js import retry (a browser may cache a failed module fetch until reload; still fail closed).
+3. Claude, M3 leftovers: download help text (needs the owner's TD steps; ask him) and FR-11 "Report a parsing problem". Then M4 with the owner's approvals (item 6 below).
+
+**State at the end of 2026-11-26 (older):** `main` is at PR #67 (`8efd6b5`), no open PRs, 681 unit tests and 36 Playwright tests, CI green on every merge. Done since 2026-11-25: brand table (#58), dark mode (#59), readout aggregation and a stable merchant key (#60), readout screen (#61), label UI (#62), sample-data demo (#63), small fixes (#64), recurring detection in core (#65, four review rounds), recurring list UI (#66), downloads, calendar file, print view and a yearly demo charge (#67). M2 is code complete; M3 has everything except the items below. Never `--admin`; never force-push.
 
 **Next session, in order:**
 
@@ -46,6 +54,8 @@ Living document. Update it at the end of every working session. Never record sta
 8. **Owner-blocked, do not attempt (#38):** the real-data check in step 2 (or, optionally, the hand-written subscription list for a stricter AC-7), a third real TD statement for the fixture count (AC-13), the `UI/` commit decision, the final name and domain, deployment and launch approvals.
 
 **Working notes for the next session** (things that cost time this session):
+
+- 2026-11-28: when `gh` fails with x509, the REST API through curl works (see the note below); merges this session used it. Biome formats `docs/*.md` too: run `npx biome check docs/PROGRESS.md` before pushing (CI failed once on table padding). Cost: about $55 for five PRs; one Sonnet build agent plus one reviewer per PR, Opus only for detector and `src/pdf/`.
 
 - `gh pr merge` fails with `x509: OSStatus -26276` in most sessions even outside the sandbox; it worked on the last PR. Try twice, then give the owner the exact command with the full 40-character SHA from `git rev-parse HEAD` (typing a SHA from memory fails the `--match-head-commit` guard, as it should). Run `gh` and `git push` as single standalone commands with the sandbox disabled; PR body files go in `/tmp/claude/` (the sandbox and unsandboxed `$TMPDIR` differ).
 - `gh` can fail with x509 inside Claude Code (it works in the owner's terminal). Use the REST API with curl and the gh token, sandbox disabled: `curl -H "Authorization: Bearer $(gh auth token)" ...`. PR create: `POST /repos/Bruce1508/recur/pulls` with JSON `{title, head, base, body}`; CI: `GET /repos/Bruce1508/recur/commits/<sha>/check-runs`; merge: `PUT /repos/Bruce1508/recur/pulls/<n>/merge` with `{"merge_method":"squash","sha":"<reviewed sha>"}` (the `sha` field is the `--match-head-commit` guard). The repo auto-deletes merged branches. This worked for PR #70 on 2026-11-28.
