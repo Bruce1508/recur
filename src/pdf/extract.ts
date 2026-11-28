@@ -10,6 +10,7 @@ import workerUrl from "pdfjs-dist/legacy/build/pdf.worker.min.mjs?url";
 import type { RawDocument, RawItem, RawPage } from "../core/types";
 import {
   READER_START_FAILED,
+  WorkerStartError,
   type WorkerWatch,
   watchWorker,
 } from "./workerGuard";
@@ -25,6 +26,7 @@ export type ExtractResult =
 GlobalWorkerOptions.workerSrc ||= workerUrl;
 
 interface Reader {
+  port: Worker;
   worker: PDFWorker;
   watch: WorkerWatch;
 }
@@ -32,7 +34,11 @@ interface Reader {
 function startReader(): Reader | undefined {
   if (typeof Worker === "undefined") return undefined;
   const port = new Worker(workerUrl, { type: "module" });
-  return { worker: PDFWorker.create({ port }), watch: watchWorker(port) };
+  return {
+    port,
+    worker: PDFWorker.create({ port }),
+    watch: watchWorker(port),
+  };
 }
 
 let reader = startReader();
@@ -41,6 +47,8 @@ let reader = startReader();
 function discard(failed: Reader) {
   failed.watch.stop();
   if (!failed.worker.destroyed) failed.worker.destroy();
+  // PDFWorker.destroy() terminates only a worker pdf.js created, not one passed in as port.
+  failed.port.terminate();
   if (reader === failed) reader = undefined;
 }
 
@@ -109,11 +117,7 @@ export async function extractPdf(data: Uint8Array): Promise<ExtractResult> {
       },
     };
   } catch (e) {
-    if (
-      used !== undefined &&
-      e instanceof Error &&
-      e.message === READER_START_FAILED
-    ) {
+    if (used !== undefined && e instanceof WorkerStartError) {
       readerFailed = true;
       discard(used);
       return { ok: false, reason: READER_START_FAILED };
