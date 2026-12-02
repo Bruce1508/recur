@@ -1,4 +1,4 @@
-import type { RawDocument } from "../src/core/types";
+import type { RawDocument } from "./types";
 
 // Masks a PDF's text so its layout can be shared without its content (ADR-019, ADR-016).
 // A run is kept as it is only when it is a money amount, a date or a structural label; every

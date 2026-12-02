@@ -4,14 +4,14 @@
 //   npm run pdf:dump -- /abs/path/statement.pdf [--out /abs/path/layout.json] [--deny-list /abs/path/deny.txt]
 //
 // The dump holds, for every text run: its position, size and font, and its text masked by shape
-// (see pdfMask.ts). Amounts, dates and column labels are kept, because the parser needs them.
+// (see src/core/pdfMask.ts). Amounts, dates and column labels are kept, because the parser needs them.
 // Read the output file yourself before sharing any of it. The default output is next to the input.
 
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join } from "node:path";
 import { extractPdf } from "../src/pdf/extract";
 import { isInside } from "./paths";
-import { deniedCount, hasUnmappedText, maskDocument } from "./pdfMask";
+import { deniedCount, hasUnmappedText, maskDocument } from "../src/core/pdfMask";
 
 function fail(message: string): never {
   console.error(`pdf:dump: ${message}`);

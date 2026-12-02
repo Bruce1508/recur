@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { RawDocument } from "../src/core/types";
+import type { RawDocument } from "./types";
 import { deniedCount, hasUnmappedText, maskDocument, maskRun } from "./pdfMask";
 
 // Invented data only.
