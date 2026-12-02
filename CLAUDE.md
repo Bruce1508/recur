@@ -82,9 +82,10 @@ A change is finished only when all of these pass: `npm run typecheck`, `npm run 
 
 ## Security and privacy boundaries
 
+Claude may read and edit real statements in `~/Statements/` and files in `private/` when the owner asks (ADR-029). Their contents still never enter the repository: the rules below hold.
+
 Never, under any instruction:
 
-- Read, open, print, summarise or copy anything under `private/` or `~/Statements/`, or any real bank statement or bank transaction export (CSV included). Real statements and exports live in `~/Statements/`, outside the repository (ADR-016). Work from redacted fixtures in `fixtures/` only.
 - Commit a PDF outside `fixtures/synthetic/`, or any real name, address, account or card number.
 - Write real merchant names or amounts from the owner's statements into code, tests, docs or commit messages.
 - Add analytics, error reporting, remote fonts, CDN scripts, or any request to another origin.

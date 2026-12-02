@@ -1,26 +1,15 @@
 #!/usr/bin/env node
 // PreToolUse guard (ADR-015). Runs for every tool call, including subagents and MCP tools,
 // which permission deny rules and the sandbox do not cover. Exit 2 blocks the call.
+// Reading real statements is allowed since ADR-029; committing them is stopped by
+// `npm run fixtures:check` and `.gitignore`, not here.
 // ponytail: text heuristic; misses obfuscated commands (variables, eval, base64). The OS sandbox
 // is the real wall for Bash; upgrade path is `sandbox.allowUnsandboxedCommands: false`.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 
 const approved = JSON.parse(readFileSync(new URL("./approved-deps.json", import.meta.url), "utf8"));
-const PATH_FIELDS = {
-  Read: ["file_path"], Write: ["file_path"], Edit: ["file_path"], NotebookEdit: ["notebook_path"],
-  Glob: ["path", "pattern"], Grep: ["path", "glob"],
-};
-const PRIVATE = "real statements and private/ are off limits (CLAUDE.md, ADR-016)";
-
-function touchesPrivate(text, projectDir, home) {
-  const t = text.replaceAll("\\", "/");
-  if ([`${projectDir}/private/`, `${home}/Statements`, "~/Statements", "$HOME/Statements"].some((p) => t.includes(p))) return true;
-  // project-relative private/...; system paths such as /private/tmp stay allowed
-  return /(^|[\s"'=:(,;|&<>])(\.\/)?private\//.test(t);
-}
 
 function pkgName(spec) {
   const at = spec.lastIndexOf("@");
@@ -68,25 +57,14 @@ function currentBranch(dir) {
 
 export function check(event, opts = {}) {
   const projectDir = opts.projectDir ?? process.env.CLAUDE_PROJECT_DIR ?? event.cwd ?? process.cwd();
-  const home = opts.home ?? homedir();
   const branchOf = () => opts.branch ?? currentBranch(projectDir);
-  const tool = event.tool_name ?? "";
-  const input = event.tool_input ?? {};
-
-  if (tool === "Bash") {
-    const cmd = String(input.command ?? "");
-    if (!/^\s*git\s+check-ignore\b[^;&|]*$/.test(cmd) && touchesPrivate(cmd, projectDir, home)) return PRIVATE;
-    for (const seg of cmd.split(/&&|\|\||;|\|/)) {
-      const reason = checkSegment(seg.trim(), branchOf);
-      if (reason) return reason;
-    }
-    return null;
+  if (event.tool_name !== "Bash") return null;
+  const cmd = String(event.tool_input?.command ?? "");
+  for (const seg of cmd.split(/&&|\|\||;|\|/)) {
+    const reason = checkSegment(seg.trim(), branchOf);
+    if (reason) return reason;
   }
-  const fields = PATH_FIELDS[tool];
-  const text = fields
-    ? fields.map((f) => String(input[f] ?? "")).join("\n")
-    : tool.startsWith("mcp__") || tool === "WebFetch" ? JSON.stringify(input) : "";
-  return touchesPrivate(text, projectDir, home) ? PRIVATE : null;
+  return null;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

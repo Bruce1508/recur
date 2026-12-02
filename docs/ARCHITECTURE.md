@@ -87,8 +87,8 @@ tools/
   fixture-dump.ts       # local CLI: real CSV or PDF -> redacted fixture
   make-synthetic.ts     # generates synthetic exports and statements
 e2e/                    # Playwright tests
-private/                # owner's deny-list for the fixture check — gitignored, denied to AI tools
-                        # real statements live in ~/Statements/, outside the repo (ADR-016)
+private/                # owner's deny-list for the fixture check — gitignored
+                        # real statements live in ~/Statements/, outside the repo (ADR-016, ADR-029)
 docs/
 ```
 
@@ -302,7 +302,7 @@ State lives in memory only. Closing or reloading the tab discards everything (AD
 | Malicious PDF                                            | Parsed by pdf.js in a worker; we render nothing from the PDF, only read text; all text is inserted through React (escaped), never as HTML                                                                  |
 | CSV formula injection when the export is opened in Excel | Text fields beginning with `=`, `+`, `-`, `@`, tab or carriage return are prefixed with `'`; numeric fields are left alone                                                                                 |
 | Real statements leaking into Git or CI                   | `private/` is gitignored; a CI check fails on any PDF outside `fixtures/synthetic/` and on long digit runs in fixtures                                                                                     |
-| Real statements leaking to an AI coding assistant        | Statements live outside the repository; Claude Code deny rules, an OS-level sandbox read block and a guard hook that also covers MCP tools (ADR-015, ADR-016); development uses redacted fixtures only     |
+| Real statements leaking to an AI coding assistant        | Accepted by the owner (ADR-029): Claude may read statements, which sends their contents to the model API; they still live outside the repository and only redacted fixtures are committed                  |
 | Clickjacking                                             | `frame-ancestors 'none'` response header on Cloudflare Pages                                                                                                                                               |
 
 **Content Security Policy** (sent as a response header via `_headers`, and duplicated in a `<meta>` tag so the policy survives a move to a host without header support):
