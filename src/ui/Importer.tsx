@@ -227,6 +227,7 @@ export function Importer() {
   const [reportKey, setReportKey] = useState<string | null>(null);
   const [labels, setLabels] = useState<LabelFile>({ version: 1, labels: [] });
   const nextId = useRef(1);
+  const reportOpener = useRef<HTMLButtonElement | null>(null);
 
   async function addFiles(list: ArrayLike<File> | null) {
     if (!list) return;
@@ -395,7 +396,13 @@ export function Importer() {
   const target = targets.find((t) => t.key === reportKey);
   const panel = (where: ReportTarget["where"]) =>
     target?.where === where && (
-      <ReportPanel doc={target.doc} onClose={() => setReportKey(null)} />
+      <ReportPanel
+        doc={target.doc}
+        onClose={() => {
+          reportOpener.current?.focus();
+          setReportKey(null);
+        }}
+      />
     );
 
   const pending = entries.filter(
@@ -453,7 +460,9 @@ export function Importer() {
           <p>
             Then choose or drop the PDF files above. More months find more
             recurring charges; a yearly charge shows once it has been charged
-            twice, about a year apart.
+            twice, about a year apart. A charge seen only once is not counted in
+            totals; it may be listed as "Yearly? (one charge so far)" in the
+            collapsed section "Large charges seen only once".
           </p>
           <p className={FINE}>
             Other banks: only TD chequing statements can be read for now. A CSV
@@ -496,7 +505,10 @@ export function Importer() {
               type="button"
               className={BTN_QUIET}
               aria-label={`${REPORT_LABEL}: ${p.name}`}
-              onClick={() => setReportKey(`x${p.message}`)}
+              onClick={(ev) => {
+                reportOpener.current = ev.currentTarget;
+                setReportKey(`x${p.message}`);
+              }}
             >
               {REPORT_LABEL}
             </button>
@@ -645,7 +657,10 @@ export function Importer() {
                               type="button"
                               className={`${BTN_QUIET} ml-2`}
                               aria-label={`${REPORT_LABEL}: ${entry.name}`}
-                              onClick={() => setReportKey(`e${entry.id}`)}
+                              onClick={(ev) => {
+                                reportOpener.current = ev.currentTarget;
+                                setReportKey(`e${entry.id}`);
+                              }}
                             >
                               {REPORT_LABEL}
                             </button>
