@@ -34,6 +34,7 @@ interface PdfEntry {
 
 /** A file that could not be read; `doc` is set when its text was extracted, so it can be reported. */
 interface Problem {
+  readonly name: string;
   readonly message: string;
   readonly doc?: RawDocument;
 }
@@ -234,6 +235,7 @@ export function Importer() {
     for (const file of Array.from(list)) {
       if (file.size > MAX_BYTES) {
         failed.push({
+          name: file.name,
           message: `${file.name}: cannot read this file (over 10 MB)`,
         });
         continue;
@@ -250,6 +252,7 @@ export function Importer() {
           );
         if (!read.ok) {
           failed.push({
+            name: file.name,
             message: `${file.name}: cannot read this file (${read.reason})`,
             doc: read.doc,
           });
@@ -268,6 +271,7 @@ export function Importer() {
       const text = await file.text().catch(() => null);
       if (text === null) {
         failed.push({
+          name: file.name,
           message: `${file.name}: cannot read this file (it could not be opened)`,
         });
         continue;
@@ -275,6 +279,7 @@ export function Importer() {
       const analysis = analyzeCsv(text);
       if (analysis.status === "error") {
         failed.push({
+          name: file.name,
           message: `${file.name}: cannot read this file (${analysis.reason})`,
         });
         continue;
@@ -454,7 +459,7 @@ export function Importer() {
             <button
               type="button"
               className={BTN_QUIET}
-              aria-label={`${REPORT_LABEL}: ${p.message.split(": ")[0]}`}
+              aria-label={`${REPORT_LABEL}: ${p.name}`}
               onClick={() => setReportKey(`x${p.message}`)}
             >
               {REPORT_LABEL}
