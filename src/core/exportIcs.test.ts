@@ -71,7 +71,7 @@ describe("exportIcs", () => {
     ]);
     expect(ics).toContain("DTSTAMP:20251231T000000Z\r\n");
   });
-  test("possible yearly charges (one charge so far) are left out", () => {
+  test("possible yearly charges are left out", () => {
     const ics = exportIcs(
       [series("Maybe", "2026-03-01", { cadence: "annual-possible" })],
       "2025-12-31",

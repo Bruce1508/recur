@@ -205,6 +205,24 @@ test("two CSVs of one account chain; a missing first row of the second is report
   });
 });
 
+test("a pdf.js chunk that fails to load fails with a reason, and the next file imports it again", async ({
+  page,
+}) => {
+  const offenders = watchRequests(page);
+  let aborted = 0;
+  await page.route("**/assets/extract-*.js", (route) => {
+    if (aborted++ < 2) return route.abort();
+    return route.continue();
+  });
+  await page.goto("/");
+  await page.getByTestId("file-input").setInputFiles(pdf("td.pdf", tdPdf));
+  await expect(page.getByRole("alert")).toBeVisible();
+  await page.getByTestId("file-input").setInputFiles(pdf("td.pdf", tdPdf));
+  await expect(page.getByText("Transactions (2)")).toBeVisible();
+  expect(aborted).toBeGreaterThan(2);
+  expect(offenders).toEqual([]);
+});
+
 test("a PDF reader worker that fails to load fails with a reason, and the next file starts a fresh one", async ({
   page,
 }) => {
