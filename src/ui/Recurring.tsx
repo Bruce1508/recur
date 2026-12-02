@@ -242,7 +242,7 @@ export function Recurring({
           </summary>
           <p className={`mt-1 ${FINE}`}>
             One charge cannot show a schedule, so these are not in{" "}
-            {main.length > 0 ? "the list above, the totals, " : "the "}
+            {main.length > 0 ? "the list above, the totals, the " : "the "}
             CSV or the calendar. If one of them comes back about a year later,
             it may move up to the list.
           </p>

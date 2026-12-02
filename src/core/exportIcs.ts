@@ -53,7 +53,7 @@ const compact = (date: PlainDate): string => date.replaceAll("-", "");
 
 /**
  * A calendar file with one all-day event per series, on its next expected date (FR-12). Possible
- * yearly charges (one charge so far) are left out. `stamp` is a date, not the clock, so the same
+ * yearly charges are left out. `stamp` is a date, not the clock, so the same
  * input always gives the same file. Written by hand against RFC 5545; no dependency.
  */
 export function exportIcs(

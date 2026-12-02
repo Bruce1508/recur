@@ -75,14 +75,17 @@ describe("splitSingleCharge", () => {
         .map(([d, de, a]) => tx(addDays("2025-01-01", d), de, a)),
       { maxLength: 40 },
     );
+    let withSingles = 0;
     fc.assert(
       fc.property(txs, (list) => {
         const series = detectRecurring(list, ctx);
         const { main, singles } = splitSingleCharge(series);
+        if (singles.length > 0) withSingles++;
         expect(main).toEqual(series.filter((s) => !isSingleChargeCandidate(s)));
         expect(singles).toEqual(series.filter(isSingleChargeCandidate));
         expect(main.length + singles.length).toBe(series.length);
       }),
     );
+    expect(withSingles).toBeGreaterThan(0);
   });
 });
