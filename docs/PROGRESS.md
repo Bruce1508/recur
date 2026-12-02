@@ -203,6 +203,12 @@ Queued by the autonomous workflow. Claude does not attempt these.
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
 
+### 2026-12-02 — How to download your statements (M3 task 2)
+
+- A closed `<details>` under the drop zone, "How to download your statements", holds the TD chequing steps. The owner gave them on 2026-12-02 by answering multiple-choice questions, and confirmed the section name "Statements & Documents" and that a date range lists the statements by month. The steps cover a computer: sign in, open the chequing account, Statements & Documents, choose a date range, download each month as a PDF, going back several years. One line covers the TD app: account, then Statements, then save the PDF. A note says how much history the detector needs, and a line covers other banks (only TD chequing is read; a bank CSV may work). It is a native element with no state or effect, and `print:hidden`.
+- Verified: typecheck, Biome on changed files, e2e 47 (new test in `e2e/a11y.spec.ts`: the help starts closed, opens to the TD steps, and passes the axe scan). Evidence: `docs/evidence/download-help.png`.
+- M3 is code complete. Previous PR #76: one review round (fixes for non-blocking notes, then an opus re-review APPROVE); CI green on the first run of each head.
+
 ### 2026-12-02 — Report a problem with my file (FR-11, M3 task 9)
 
 - The PDF mask moved from `tools/pdfMask.ts` to `src/core/pdfMask.ts` (with its tests). A new `layoutReport` in the same module, shared by `pdf:dump` and the UI, refuses unmapped text or an empty text layer, and otherwise returns the same JSON `pdf:dump` wrote before. It has a fast-check property test: every kept run is a money amount, date, period or label, and every other run holds only mask characters, with the geometry unchanged.
