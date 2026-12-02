@@ -28,6 +28,10 @@ const unknownPdf = makeTextPdf({
   ],
 });
 
+const blankPdf = makeTextPdf({
+  pages: [{ width: 612, height: 792, items: [] }],
+});
+
 const pdf = (name: string, bytes: Uint8Array) => ({
   name,
   mimeType: "application/pdf",
@@ -98,6 +102,7 @@ test("a PDF that reads can be reported: masked preview, same download, nothing s
 
   await page.getByRole("button", { name: "Close" }).click();
   await expect(page.getByTestId("report-panel")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: REPORT })).toBeFocused();
   expect(offenders).toEqual([]);
 });
 
@@ -138,4 +143,25 @@ test("a CSV file has no report button", async ({ page }) => {
   });
   await expect(page.getByText("Remove file")).toBeVisible();
   await expect(page.getByRole("button", { name: REPORT })).toHaveCount(0);
+});
+
+test("a PDF with no text layer is refused a report, and Close returns focus", async ({
+  page,
+}) => {
+  const offenders = watchRequests(page);
+  await page.goto("/");
+  await page.getByTestId("file-input").setInputFiles(pdf("scan.pdf", blankPdf));
+  const open = page.getByRole("button", { name: REPORT });
+  await open.click();
+  const panel = page.getByTestId("report-panel");
+  await expect(panel).toContainText("A report cannot be made from this file");
+  await expect(panel).toContainText("no text layer");
+  await expect(page.getByTestId("report-preview")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Download report" })).toHaveCount(
+    0,
+  );
+  await panel.getByRole("button", { name: "Close" }).click();
+  await expect(panel).toHaveCount(0);
+  await expect(open).toBeFocused();
+  expect(offenders).toEqual([]);
 });

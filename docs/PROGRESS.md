@@ -47,7 +47,7 @@ Living document. Update it at the end of every working session. Never record sta
    - (a) How many real recurring charges the app missed (AC-7 recall). Since ADR-029, Claude can instead count this from the real statements if the owner asks.
    - (b) The `UI/`, `.agents/`, `.codex/`, `AGENTS.md` decision: commit, gitignore or delete. They make the local `npm run verify` lint step fail.
    - (c) Final name and domain.
-3. **Claude, small backlog PR (Sonnet), optional:**
+3. ~~**Claude, small backlog PR (Sonnet), optional:**~~ Done 2026-12-02 (`m3/10-report-backlog`):
    - Return focus to the report button on Close.
    - Add an e2e test for the refused-report state.
    - Make the help text mention the "possibly yearly" single charges (#76 and #77 review notes).
@@ -229,6 +229,12 @@ Queued by the autonomous workflow. Claude does not attempt these.
 ## Session log
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
+
+### 2026-12-02 — Report panel backlog (M3)
+
+- Close on the report panel returns focus to the "Report a problem" button that opened it (ref set in the button's click handler; no effect or timer). New e2e test for the refused-report state (a PDF with no text layer: refusal text, no preview, no download, Close restores focus). The help text now says a charge seen only once is not counted in totals and may appear as "Yearly? (one charge so far)" in the collapsed "Large charges seen only once" section.
+- Verified: typecheck, Biome on `src` and `e2e`, 703 unit tests, build, e2e `report.spec.ts` and `a11y.spec.ts` (11 passed). Evidence: `docs/evidence/download-help.png`.
+- Previous PR #79: docs only; CI green on the first run.
 
 ### 2026-12-02 — Claude may read real statements (ADR-029)
 
