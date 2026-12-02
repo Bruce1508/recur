@@ -2,7 +2,7 @@
 
 Living document. Update it at the end of every working session. Never record statement contents, merchant names from real statements, or account details here; counts and pass/fail only.
 
-**Last updated:** 2026-11-28 (work through 2026-11-28)
+**Last updated:** 2026-12-02 (work through 2026-12-02)
 
 ## Current status
 
@@ -37,7 +37,7 @@ Living document. Update it at the end of every working session. Never record sta
 **Next session, in order (2026-12-02):**
 
 1. Confirm the state: `git log --oneline -3 origin/main` and open PRs (REST curl if `gh` fails, see the working notes).
-2. **Claude, FR-11 "Report a problem with my file"** (ROADMAP M3 task 9, PRD FR-11): a button that builds a redacted fixture locally for the user to attach to a GitHub issue themselves; nothing is sent. Reuse the masking in `tools/pdfMask.ts` (`maskRun`, `maskDocument`: dates, amounts and column labels kept, everything else keeps its shape only; ARCHITECTURE.md fixture redaction) by moving its pure part into `src/core/` so the CLI and the UI share one implementation, with its existing tests. The user sees a preview of the masked content before downloading (data URL like the existing downloads). One Sonnet build agent; reviewer on `opus` plus `ecc:security-reviewer` (file handling); required skills `agent-skills:security-and-hardening` and `agent-skills:frontend-ui-engineering`.
+2. ~~**Claude, FR-11 "Report a problem with my file"** (ROADMAP M3 task 9, PRD FR-11): a button that builds a redacted fixture locally for the user to attach to a GitHub issue themselves; nothing is sent. Reuse the masking in `tools/pdfMask.ts` (`maskRun`, `maskDocument`: dates, amounts and column labels kept, everything else keeps its shape only; ARCHITECTURE.md fixture redaction) by moving its pure part into `src/core/` so the CLI and the UI share one implementation, with its existing tests. The user sees a preview of the masked content before downloading (data URL like the existing downloads). One Sonnet build agent; reviewer on `opus` plus `ecc:security-reviewer` (file handling); required skills `agent-skills:security-and-hardening` and `agent-skills:frontend-ui-engineering`.~~ **Done 2026-12-02 (`m3/09-report-problem`).**
 3. **Owner, when convenient:** (a) how many real recurring charges the app missed in the two statements (AC-7 recall; counts only); (b) the steps to download a statement PDF from TD, for the help text (ROADMAP M3 task 2); (c) the `UI/`, `.agents/`, `.codex/`, `AGENTS.md` decision (they are untracked and make the local `npm run verify` lint step fail); (d) final name and domain.
 4. **Claude, after (b):** the download help text. Then M4 (#37) with the owner's approval for each step (item 6 of the 2026-11-26 list below).
 
@@ -124,7 +124,7 @@ Created 2026-11-20 as GitHub issues, each with a "Model routing" section from `/
 | M6  | First PDF format (TD chequing) with reconciliation    | In progress | 2026-11-14 |            | Reconcile, profile, detect, parse built on synthetic data; UI (#28), property test (#29), chaining (#31) merged; real-statement checks wait on the owner |
 | M7  | Second PDF format (CIBC credit card)                  | Dropped     |            | 2026-11-25 | ADR-028: removed by the owner                                                                                                                            |
 | M2  | Recurring-charge detection                            | Code done   | 2026-11-25 | 2026-11-26 | Decoder, brand table, readout, recurring detection (AC-6, own suite); AC-7 waits on the real-data check                                                  |
-| M3  | Product UI, demo mode, exports, trust features        | In progress | 2026-11-25 |            | Done: CSV, readout, labels, recurring list, demo, downloads, calendar, print, dark mode; left: download help, parsing-problem report (FR-11)             |
+| M3  | Product UI, demo mode, exports, trust features        | In progress | 2026-11-25 |            | Done: CSV, readout, labels, recurring list, demo, downloads, calendar, print, dark mode; left: download help text; FR-11 report done (2026-12-02)        |
 | M4  | Hardening, deployment, small launch, validation       | Not started |            |            | Ends with the launch and testers                                                                                                                         |
 
 ## What the planning phase established
@@ -202,6 +202,23 @@ Queued by the autonomous workflow. Claude does not attempt these.
 ## Session log
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
+
+### 2026-12-02 — Report a problem with my file (FR-11, M3 task 9)
+
+- The PDF mask moved from `tools/pdfMask.ts` to `src/core/pdfMask.ts` (with its tests). A new `layoutReport` in the same module, shared by `pdf:dump` and the UI, refuses unmapped text or an empty text layer, and otherwise returns the same JSON `pdf:dump` wrote before. It has a fast-check property test: every kept run is a money amount, date, period or label, and every other run holds only mask characters, with the geometry unchanged.
+- `readPdf` also returns the raw extracted document (memory only). Each PDF in the file list, and each PDF error line whose text was extracted (for example an unsupported format), has a "Report a problem with this file" button. The button opens a preview of the masked JSON with what is kept explained, a `data:` URL "Download report" (`recur-report.layout.json`) and a link to open a GitHub issue; nothing is sent. A report that `layoutReport` refuses shows the reason and no download. CSV files have no button (ADR-019).
+- Verified: typecheck, 702 unit tests, build, Biome on changed files; e2e 46 (new `e2e/report.spec.ts`: preview keeps an amount and a date and drops an invented description; the download equals the preview; an unsupported-format PDF can be reported; no cross-origin request and no request body; axe is clean with the panel open in light and dark). Evidence: `docs/evidence/report-preview.png`.
+- Previous PR #75 (handoff docs): CI green on the first run.
+- Review (one round): `reviewer` (opus) APPROVE and `ecc:security-reviewer` with no blocking findings. Fixed in the PR:
+  - The property test's kept-run check could never fail. It now uses an independent vocabulary oracle and caught a mutation that keeps all-caps words.
+  - Producer and creator are dropped when they hold 4 or more digits in a row or are over 40 characters.
+  - A document over 50,000 text runs is refused rather than freezing the preview.
+  - A new drop closes an open report.
+  - The panel says that balances and word lengths stay visible.
+- Backlog from the reviews:
+  - Return focus to the trigger button on Close.
+  - Add an e2e test for the refusal state.
+  - A date of birth printed as its own run is kept by the date rule. The preview is the guard.
 
 ### 2026-12-02 — Review notes cleared, owner re-check recorded (M3)
 

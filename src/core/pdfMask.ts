@@ -1,4 +1,4 @@
-import type { RawDocument } from "../src/core/types";
+import type { RawDocument } from "./types";
 
 // Masks a PDF's text so its layout can be shared without its content (ADR-019, ADR-016).
 // A run is kept as it is only when it is a money amount, a date or a structural label; every
@@ -84,11 +84,11 @@ export function hasUnmappedText(doc: RawDocument): boolean {
   );
 }
 
-// Software names are kept only when they look like one: some generators put a user name or a
-// file path in these fields.
-const SOFTWARE = /^[\w .\-+()®©]{1,64}$/;
+// Software names are kept only when they look like one: some generators put a user name, a file
+// path or an account number in these fields.
+const SOFTWARE = /^[\w .\-+()®©]{1,40}$/;
 const software = (v: string | undefined) =>
-  v !== undefined && SOFTWARE.test(v) ? v : undefined;
+  v !== undefined && SOFTWARE.test(v) && !/\d{4}/.test(v) ? v : undefined;
 
 export function maskDocument(doc: RawDocument): RawDocument {
   const { title } = doc.meta;
@@ -106,6 +106,36 @@ export function maskDocument(doc: RawDocument): RawDocument {
       items: p.items.map((i) => ({ ...i, str: maskRun(i.str) })),
     })),
   };
+}
+
+// A statement has a few thousand runs; far more would freeze the preview tab.
+const MAX_REPORT_RUNS = 50_000;
+
+/**
+ * The masked layout of a document as JSON, for the `pdf:dump` CLI and the in-app report. Refuses
+ * when the text cannot be masked safely or there is no text at all.
+ */
+export function layoutReport(
+  doc: RawDocument,
+): { ok: true; json: string } | { ok: false; reason: string } {
+  if (doc.pages.reduce((n, p) => n + p.items.length, 0) > MAX_REPORT_RUNS)
+    return {
+      ok: false,
+      reason: `this PDF has more than ${MAX_REPORT_RUNS.toLocaleString("en-CA")} text runs, too large to preview`,
+    };
+  if (hasUnmappedText(doc))
+    return {
+      ok: false,
+      reason:
+        "this PDF's text has no Unicode mapping (control or private-use characters), so it cannot be masked safely",
+    };
+  const masked = maskDocument(doc);
+  if (masked.pages.every((p) => p.items.every((i) => i.str.trim() === "")))
+    return {
+      ok: false,
+      reason: "this PDF has no text layer (a scan or an image?)",
+    };
+  return { ok: true, json: `${JSON.stringify(masked, null, 1)}\n` };
 }
 
 /** How many non-blank deny-list entries appear in `text`, ignoring case. */

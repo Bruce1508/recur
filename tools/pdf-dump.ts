@@ -4,14 +4,14 @@
 //   npm run pdf:dump -- /abs/path/statement.pdf [--out /abs/path/layout.json] [--deny-list /abs/path/deny.txt]
 //
 // The dump holds, for every text run: its position, size and font, and its text masked by shape
-// (see pdfMask.ts). Amounts, dates and column labels are kept, because the parser needs them.
+// (see src/core/pdfMask.ts). Amounts, dates and column labels are kept, because the parser needs them.
 // Read the output file yourself before sharing any of it. The default output is next to the input.
 
 import { existsSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join } from "node:path";
+import { deniedCount, layoutReport, maskDocument } from "../src/core/pdfMask";
 import { extractPdf } from "../src/pdf/extract";
 import { isInside } from "./paths";
-import { deniedCount, hasUnmappedText, maskDocument } from "./pdfMask";
 
 function fail(message: string): never {
   console.error(`pdf:dump: ${message}`);
@@ -66,12 +66,9 @@ const deny =
 const extracted = await extractPdf(new Uint8Array(readFileSync(input)));
 if (!extracted.ok) fail(extracted.reason);
 
-if (hasUnmappedText(extracted.doc))
-  fail(
-    "this PDF's text has no Unicode mapping (control or private-use characters), so it cannot be masked safely; nothing was written",
-  );
-const masked = maskDocument(extracted.doc);
-const json = `${JSON.stringify(masked, null, 1)}\n`;
+const report = layoutReport(extracted.doc);
+if (!report.ok) fail(`${report.reason}; nothing was written`);
+const { json } = report;
 
 const hits = deniedCount(json, deny);
 if (hits > 0)
@@ -79,14 +76,10 @@ if (hits > 0)
     `${hits} deny-list entr${hits === 1 ? "y" : "ies"} survived masking; nothing was written`,
   );
 
-const runs = masked.pages.map(
+const runs = maskDocument(extracted.doc).pages.map(
   (p) => p.items.filter((i) => i.str.trim() !== "").length,
 );
 const total = runs.reduce((a, b) => a + b, 0);
-if (total === 0)
-  fail(
-    "this PDF has no text layer (a scan or an image?); nothing was written. Tell Claude: ADR-019 says to revisit the plan",
-  );
 
 // "wx" fails on any existing path, a dangling symlink included, so the write cannot be redirected
 // into the repository after the checks above.
@@ -102,6 +95,6 @@ if (denyFlag === undefined)
     "No --deny-list given: only the built-in mask protects this dump.",
   );
 console.log(
-  `wrote ${outPath}: ${masked.pages.length} page(s), ${total} text runs (per page: ${runs.join(", ")})`,
+  `wrote ${outPath}: ${runs.length} page(s), ${total} text runs (per page: ${runs.join(", ")})`,
 );
 console.log("Read the file yourself before sharing any of it.");

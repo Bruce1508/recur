@@ -1,6 +1,13 @@
+import fc from "fast-check";
 import { describe, expect, test } from "vitest";
-import type { RawDocument } from "../src/core/types";
-import { deniedCount, hasUnmappedText, maskDocument, maskRun } from "./pdfMask";
+import {
+  deniedCount,
+  hasUnmappedText,
+  layoutReport,
+  maskDocument,
+  maskRun,
+} from "./pdfMask";
+import type { RawDocument } from "./types";
 
 // Invented data only.
 describe("maskRun", () => {
@@ -126,9 +133,12 @@ describe("maskDocument", () => {
     expect(
       maskDocument(meta("C:\\Users\\jane\\x.pdf", "jane@example.com")).meta,
     ).toEqual({});
-    expect(maskDocument(meta("x".repeat(65), "ok")).meta).toEqual({
+    expect(maskDocument(meta("x".repeat(41), "ok")).meta).toEqual({
       creator: "ok",
     });
+    expect(
+      maskDocument(meta("Statement 4500123456789012", "Acct 1234 job")).meta,
+    ).toEqual({});
   });
 
   test("does not change its input", () => {
@@ -167,5 +177,92 @@ describe("hasUnmappedText", () => {
     expect(hasUnmappedText(withText("Jane Q. Public 12.30"))).toBe(false);
     expect(hasUnmappedText(withText("a\tb\r\nc"))).toBe(false);
     expect(hasUnmappedText(withText("Éléonore"))).toBe(false);
+  });
+});
+
+describe("layoutReport", () => {
+  const item = (str: string, x = 1) => ({
+    str,
+    x,
+    y: 2,
+    w: 3,
+    h: 4,
+    font: "f1",
+  });
+  const docOf = (...strs: string[]): RawDocument => ({
+    meta: { producer: "Invented PDF Library 1.0" },
+    pages: [{ width: 612, height: 792, items: strs.map((s, i) => item(s, i)) }],
+  });
+
+  test("is the masked document as indented JSON with a trailing newline", () => {
+    const doc = docOf("Jane Q. Public", "1,234.56");
+    const r = layoutReport(doc);
+    expect(r).toEqual({
+      ok: true,
+      json: `${JSON.stringify(maskDocument(doc), null, 1)}\n`,
+    });
+  });
+
+  test("refuses a document whose text has no Unicode mapping", () => {
+    const r = layoutReport(docOf("-$\u00031(\u000338%/"));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.reason).toMatch(/Unicode mapping/);
+  });
+
+  test("refuses a document too large to preview", () => {
+    const r = layoutReport(docOf(...Array.from({ length: 50_001 }, () => "a")));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.reason).toMatch(/too large/);
+  });
+
+  test("refuses a document with no text runs", () => {
+    for (const doc of [docOf(), docOf("", "  ")]) {
+      const r = layoutReport(doc);
+      expect(r.ok).toBe(false);
+      if (!r.ok) expect(r.reason).toMatch(/no text layer/);
+    }
+  });
+
+  const VOCAB =
+    /january|february|march|april|june|july|august|september|october|november|december|sept|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|description|transactions?|withdrawals?|deposits?|debits?|credits?|details|opening|closing|previous|starting|ending|posting|balance|amount|total|date|page|new|cr|dr|to/giu;
+
+  test("property: only whitelisted runs survive; geometry and counts are unchanged", () => {
+    const kept = fc.constantFrom(
+      "1,234.56",
+      "-45.00",
+      "2025-01-03",
+      "Oct 15",
+      "Balance",
+      "JAN 05/25 - FEB 04/25",
+    );
+    const run = fc.oneof(
+      fc.string({ unit: "grapheme", maxLength: 24 }),
+      fc.stringMatching(/^[A-Za-z0-9 .,#-]{1,20}$/),
+      kept,
+    );
+    fc.assert(
+      fc.property(fc.array(run, { minLength: 1, maxLength: 30 }), (runs) => {
+        const doc = docOf(...runs);
+        const r = layoutReport(doc);
+        if (!r.ok) {
+          expect(
+            hasUnmappedText(doc) || runs.every((s) => s.trim() === ""),
+          ).toBe(true);
+          return;
+        }
+        const out = JSON.parse(r.json) as RawDocument;
+        const items = out.pages[0]?.items ?? [];
+        expect(items).toHaveLength(runs.length);
+        expect(out.pages[0]).toMatchObject({ width: 612, height: 792 });
+        items.forEach((o, i) => {
+          const orig = runs[i] as string;
+          expect(o).toMatchObject({ x: i, y: 2, w: 3, h: 4, font: "f1" });
+          // A kept run may only hold whitelist words (months, labels, CR/DR, "to") or mask letters x/X.
+          if (o.str === orig)
+            expect(orig.replace(VOCAB, "")).not.toMatch(/[^\P{L}xX]/u);
+          else expect(o.str).toMatch(/^[xX9_\s.,\-/$()%:#&"]*$/u);
+        });
+      }),
+    );
   });
 });
