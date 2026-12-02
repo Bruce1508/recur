@@ -32,9 +32,36 @@ Living document. Update it at the end of every working session. Never record sta
 
 **Direction (ADR-021, Accepted 2026-11-25, PR #52):** the owner wants the app to help read unfamiliar transaction descriptions (a readout of where the money went), without an LLM and without training a model. Read ADR-021 and PRD §1a before touching M2 or M3. It did not change M5 and M6. The census was run (counts in the session log) and the ADR completed; the decoder core is merged (#53).
 
-**State at the end of 2026-12-02 (read this first):** `main` is at PR #74 (`e53a975`), no open PRs, 698 unit tests and 42 Playwright tests, CI green on every merge. Merged 2026-11-28 to 2026-12-02: #69 (#67 review fixes), #70 (decoder strips masked e-transfer references and opaque slash codes), #71 (single-charge yearly candidates in a collapsed section, out of totals, CSV and calendar), #72 ("Possibly yearly" label), #73 (PDF worker failure fails closed, discarded worker terminated, failed pdf.js import retried), #74 (review-note cleanup, import-retry browser test, re-check counts). Owner re-check after #71 (counts only): main recurring list 2 (both real monthly), "seen only once" section 6, "Not recognised" 11, main-list precision 2/2. M2 code complete; M3 left: FR-11 and the download help text.
+**State at the end of 2026-12-02, second session (read this first):** `main` is at PR #78 (`01d3817`), no open PRs, 703 unit tests and 47 Playwright tests, CI green on every merge. Merged this session:
 
-**Next session, in order (2026-12-02):**
+- #76: FR-11 "Report a problem with my file". The masked layout is previewed, then downloaded; the mask now lives in `src/core/pdfMask.ts`.
+- #77: TD "How to download your statements" help, written from the owner's answers.
+- #78: ADR-029. Claude may read and edit `~/Statements/` and `private/`, and real data still never enters the repository.
+
+**M3 is code complete.** M2 is code complete; AC-7 recall still waits on the owner's missed count.
+
+**Next session, in order (from 2026-12-02, second session):**
+
+1. Confirm the state: `git log --oneline -3 origin/main` and open PRs (REST curl if `gh` fails).
+2. **Owner, quick answers:**
+   - (a) How many real recurring charges the app missed (AC-7 recall). Since ADR-029, Claude can instead count this from the real statements if the owner asks.
+   - (b) The `UI/`, `.agents/`, `.codex/`, `AGENTS.md` decision: commit, gitignore or delete. They make the local `npm run verify` lint step fail.
+   - (c) Final name and domain.
+3. **Claude, small backlog PR (Sonnet), optional:**
+   - Return focus to the report button on Close.
+   - Add an e2e test for the refused-report state.
+   - Make the help text mention the "possibly yearly" single charges (#76 and #77 review notes).
+4. **M4 (#37), each step needs the owner's approval:**
+   - Cloudflare Pages deploy with a `_headers` CSP checked with `curl -I` (ADR-009, AC-11).
+   - README (AC-12): supported files, privacy steps, fixture steps, a demo GIF.
+   - Name and domain, launch posts, five outside testers (AC-15).
+   - Use `agent-skills:shipping-and-launch` for the pre-launch checklist only.
+
+**Cost note (2026-12-02, second session):** about $80 for three PRs. A half-edited `.claude/hooks/guard.mjs` blocked every tool once: edit the guard in one write.
+
+**State at the end of 2026-12-02, older (#74):** `main` is at PR #74 (`e53a975`), no open PRs, 698 unit tests and 42 Playwright tests, CI green on every merge. Merged 2026-11-28 to 2026-12-02: #69 (#67 review fixes), #70 (decoder strips masked e-transfer references and opaque slash codes), #71 (single-charge yearly candidates in a collapsed section, out of totals, CSV and calendar), #72 ("Possibly yearly" label), #73 (PDF worker failure fails closed, discarded worker terminated, failed pdf.js import retried), #74 (review-note cleanup, import-retry browser test, re-check counts). Owner re-check after #71 (counts only): main recurring list 2 (both real monthly), "seen only once" section 6, "Not recognised" 11, main-list precision 2/2. M2 code complete; M3 left: FR-11 and the download help text.
+
+**Next session, in order (2026-12-02, first session; done or superseded):**
 
 1. Confirm the state: `git log --oneline -3 origin/main` and open PRs (REST curl if `gh` fails, see the working notes).
 2. ~~**Claude, FR-11 "Report a problem with my file"** (ROADMAP M3 task 9, PRD FR-11): a button that builds a redacted fixture locally for the user to attach to a GitHub issue themselves; nothing is sent. Reuse the masking in `tools/pdfMask.ts` (`maskRun`, `maskDocument`: dates, amounts and column labels kept, everything else keeps its shape only; ARCHITECTURE.md fixture redaction) by moving its pure part into `src/core/` so the CLI and the UI share one implementation, with its existing tests. The user sees a preview of the masked content before downloading (data URL like the existing downloads). One Sonnet build agent; reviewer on `opus` plus `ecc:security-reviewer` (file handling); required skills `agent-skills:security-and-hardening` and `agent-skills:frontend-ui-engineering`.~~ **Done 2026-12-02 (`m3/09-report-problem`).**
