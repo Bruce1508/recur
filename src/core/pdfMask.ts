@@ -108,6 +108,28 @@ export function maskDocument(doc: RawDocument): RawDocument {
   };
 }
 
+/**
+ * The masked layout of a document as JSON, for the `pdf:dump` CLI and the in-app report. Refuses
+ * when the text cannot be masked safely or there is no text at all.
+ */
+export function layoutReport(
+  doc: RawDocument,
+): { ok: true; json: string } | { ok: false; reason: string } {
+  if (hasUnmappedText(doc))
+    return {
+      ok: false,
+      reason:
+        "this PDF's text has no Unicode mapping (control or private-use characters), so it cannot be masked safely",
+    };
+  const masked = maskDocument(doc);
+  if (masked.pages.every((p) => p.items.every((i) => i.str.trim() === "")))
+    return {
+      ok: false,
+      reason: "this PDF has no text layer (a scan or an image?)",
+    };
+  return { ok: true, json: `${JSON.stringify(masked, null, 1)}\n` };
+}
+
 /** How many non-blank deny-list entries appear in `text`, ignoring case. */
 export function deniedCount(text: string, deny: readonly string[]): number {
   const hay = text.toLowerCase();
