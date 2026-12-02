@@ -324,6 +324,8 @@ frame-ancestors 'none'
 
 **Fixture redaction.** `tools/fixture-dump.ts` runs locally, extracts positioned text, keeps dates, amounts and structural labels, replaces each distinct description with a stable placeholder (`MERCHANT_07`), and masks other digit runs. Stable placeholders preserve recurrence patterns, so redacted fixtures still exercise the detector. A human reviews the output before committing.
 
+The text mask (`maskRun`, `maskDocument`, `layoutReport`) lives in `src/core/pdfMask.ts` and is shared by `pdf:dump` and the in-app "Report a problem with this file" preview (FR-11): the app builds the report in memory from the extracted text, shows the masked JSON, and offers it as a `data:` download; nothing is sent.
+
 ## 9. Performance
 
 - Budget: 12 statements in under 5 seconds (AC-9); no main-thread task over 200 ms.
