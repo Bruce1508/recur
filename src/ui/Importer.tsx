@@ -230,6 +230,7 @@ export function Importer() {
 
   async function addFiles(list: ArrayLike<File> | null) {
     if (!list) return;
+    setReportKey(null);
     const added: Entry[] = [];
     const failed: Problem[] = [];
     for (const file of Array.from(list)) {

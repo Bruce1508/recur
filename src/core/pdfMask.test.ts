@@ -133,9 +133,12 @@ describe("maskDocument", () => {
     expect(
       maskDocument(meta("C:\\Users\\jane\\x.pdf", "jane@example.com")).meta,
     ).toEqual({});
-    expect(maskDocument(meta("x".repeat(65), "ok")).meta).toEqual({
+    expect(maskDocument(meta("x".repeat(41), "ok")).meta).toEqual({
       creator: "ok",
     });
+    expect(
+      maskDocument(meta("Statement 4500123456789012", "Acct 1234 job")).meta,
+    ).toEqual({});
   });
 
   test("does not change its input", () => {
@@ -206,6 +209,12 @@ describe("layoutReport", () => {
     if (!r.ok) expect(r.reason).toMatch(/Unicode mapping/);
   });
 
+  test("refuses a document too large to preview", () => {
+    const r = layoutReport(docOf(...Array.from({ length: 50_001 }, () => "a")));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.reason).toMatch(/too large/);
+  });
+
   test("refuses a document with no text runs", () => {
     for (const doc of [docOf(), docOf("", "  ")]) {
       const r = layoutReport(doc);
@@ -213,6 +222,9 @@ describe("layoutReport", () => {
       if (!r.ok) expect(r.reason).toMatch(/no text layer/);
     }
   });
+
+  const VOCAB =
+    /january|february|march|april|june|july|august|september|october|november|december|sept|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|description|transactions?|withdrawals?|deposits?|debits?|credits?|details|opening|closing|previous|starting|ending|posting|balance|amount|total|date|page|new|cr|dr|to/giu;
 
   test("property: only whitelisted runs survive; geometry and counts are unchanged", () => {
     const kept = fc.constantFrom(
@@ -245,7 +257,9 @@ describe("layoutReport", () => {
         items.forEach((o, i) => {
           const orig = runs[i] as string;
           expect(o).toMatchObject({ x: i, y: 2, w: 3, h: 4, font: "f1" });
-          if (o.str === orig) expect(maskRun(orig)).toBe(orig);
+          // A kept run may only hold whitelist words (months, labels, CR/DR, "to") or mask letters x/X.
+          if (o.str === orig)
+            expect(orig.replace(VOCAB, "")).not.toMatch(/[^\P{L}xX]/u);
           else expect(o.str).toMatch(/^[xX9_\s.,\-/$()%:#&"]*$/u);
         });
       }),

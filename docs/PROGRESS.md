@@ -209,6 +209,16 @@ Newest first. One entry per session: date, what changed, what was verified, what
 - `readPdf` also returns the raw extracted document (memory only). Each PDF in the file list, and each PDF error line whose text was extracted (for example an unsupported format), has a "Report a problem with this file" button. The button opens a preview of the masked JSON with what is kept explained, a `data:` URL "Download report" (`recur-report.layout.json`) and a link to open a GitHub issue; nothing is sent. A report that `layoutReport` refuses shows the reason and no download. CSV files have no button (ADR-019).
 - Verified: typecheck, 702 unit tests, build, Biome on changed files; e2e 46 (new `e2e/report.spec.ts`: preview keeps an amount and a date and drops an invented description; the download equals the preview; an unsupported-format PDF can be reported; no cross-origin request and no request body; axe is clean with the panel open in light and dark). Evidence: `docs/evidence/report-preview.png`.
 - Previous PR #75 (handoff docs): CI green on the first run.
+- Review (one round): `reviewer` (opus) APPROVE and `ecc:security-reviewer` with no blocking findings. Fixed in the PR:
+  - The property test's kept-run check could never fail. It now uses an independent vocabulary oracle and caught a mutation that keeps all-caps words.
+  - Producer and creator are dropped when they hold 4 or more digits in a row or are over 40 characters.
+  - A document over 50,000 text runs is refused rather than freezing the preview.
+  - A new drop closes an open report.
+  - The panel says that balances and word lengths stay visible.
+- Backlog from the reviews:
+  - Return focus to the trigger button on Close.
+  - Add an e2e test for the refusal state.
+  - A date of birth printed as its own run is kept by the date rule. The preview is the guard.
 
 ### 2026-12-02 — Review notes cleared, owner re-check recorded (M3)
 

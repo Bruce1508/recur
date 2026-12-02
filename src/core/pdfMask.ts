@@ -84,11 +84,11 @@ export function hasUnmappedText(doc: RawDocument): boolean {
   );
 }
 
-// Software names are kept only when they look like one: some generators put a user name or a
-// file path in these fields.
-const SOFTWARE = /^[\w .\-+()®©]{1,64}$/;
+// Software names are kept only when they look like one: some generators put a user name, a file
+// path or an account number in these fields.
+const SOFTWARE = /^[\w .\-+()®©]{1,40}$/;
 const software = (v: string | undefined) =>
-  v !== undefined && SOFTWARE.test(v) ? v : undefined;
+  v !== undefined && SOFTWARE.test(v) && !/\d{4}/.test(v) ? v : undefined;
 
 export function maskDocument(doc: RawDocument): RawDocument {
   const { title } = doc.meta;
@@ -108,6 +108,9 @@ export function maskDocument(doc: RawDocument): RawDocument {
   };
 }
 
+// A statement has a few thousand runs; far more would freeze the preview tab.
+const MAX_REPORT_RUNS = 50_000;
+
 /**
  * The masked layout of a document as JSON, for the `pdf:dump` CLI and the in-app report. Refuses
  * when the text cannot be masked safely or there is no text at all.
@@ -115,6 +118,11 @@ export function maskDocument(doc: RawDocument): RawDocument {
 export function layoutReport(
   doc: RawDocument,
 ): { ok: true; json: string } | { ok: false; reason: string } {
+  if (doc.pages.reduce((n, p) => n + p.items.length, 0) > MAX_REPORT_RUNS)
+    return {
+      ok: false,
+      reason: `this PDF has more than ${MAX_REPORT_RUNS.toLocaleString("en-CA")} text runs, too large to preview`,
+    };
   if (hasUnmappedText(doc))
     return {
       ok: false,

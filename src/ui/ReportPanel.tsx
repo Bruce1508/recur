@@ -46,10 +46,11 @@ export function ReportPanel({
       {report.ok ? (
         <>
           <p className="mt-2 max-w-prose">
-            This is what the report would hold. Dates, amounts, column labels
-            such as "Balance" and the name of the PDF software are kept as they
-            are. Every other piece of text keeps only its shape: letters become
-            x or X, digits become 9. Nothing is sent anywhere. To report the
+            This is what the report would hold. Dates, amounts and balances,
+            column labels such as "Balance" and the name of the PDF software are
+            kept as they are. Every other piece of text keeps only its shape:
+            letters become x or X, digits become 9, so word lengths still show.
+            Read it before you share it. Nothing is sent anywhere. To report the
             problem, download the file and attach it to a{" "}
             <a
               href={ISSUES}
