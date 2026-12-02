@@ -10,6 +10,7 @@ import type {
   ColumnMapping,
   DateFormat,
   ParsedStatement,
+  RawDocument,
   Reconciliation,
 } from "../core/types";
 import { type ImportedFile, summarize } from "./accounts";
@@ -17,8 +18,9 @@ import { analyzeCsv, applyChoices, columnRoles } from "./analyze";
 import demoCsv from "./demo/sample-chequing.csv?raw";
 import { Readout } from "./Readout";
 import { Recurring } from "./Recurring";
+import { ReportPanel } from "./ReportPanel";
 import { verifiedIds } from "./readoutView";
-import { readPdf } from "./readPdf";
+import { type PdfRead, readPdf } from "./readPdf";
 
 interface PdfEntry {
   readonly input: "pdf";
@@ -26,6 +28,20 @@ interface PdfEntry {
   readonly name: string;
   readonly account: string;
   readonly statement: ParsedStatement;
+  /** The extracted text, held in memory only so a masked report can be built on request. */
+  readonly doc: RawDocument;
+}
+
+/** A file that could not be read; `doc` is set when its text was extracted, so it can be reported. */
+interface Problem {
+  readonly message: string;
+  readonly doc?: RawDocument;
+}
+
+interface ReportTarget {
+  readonly key: string;
+  readonly where: "file" | "error";
+  readonly doc: RawDocument;
 }
 
 interface CsvEntry {
@@ -74,6 +90,7 @@ const BTN =
 const BTN_QUIET =
   "rounded-pill border border-ink/55 bg-white-sheet px-4 py-1 text-ink";
 const FINE = "text-sm text-quiet-gray";
+const REPORT_LABEL = "Report a problem with this file";
 const TH = "pr-4 pb-2 text-left font-bold";
 const TD = "border-t border-stone py-1.5 pr-4";
 
@@ -205,29 +222,37 @@ function Controls({ e, update }: { e: CsvEntry; update: Update }) {
 
 export function Importer() {
   const [entries, setEntries] = useState<readonly Entry[]>([]);
-  const [errors, setErrors] = useState<readonly string[]>([]);
+  const [errors, setErrors] = useState<readonly Problem[]>([]);
+  const [reportKey, setReportKey] = useState<string | null>(null);
   const [labels, setLabels] = useState<LabelFile>({ version: 1, labels: [] });
   const nextId = useRef(1);
 
   async function addFiles(list: ArrayLike<File> | null) {
     if (!list) return;
     const added: Entry[] = [];
-    const failed: string[] = [];
+    const failed: Problem[] = [];
     for (const file of Array.from(list)) {
       if (file.size > MAX_BYTES) {
-        failed.push(`${file.name}: cannot read this file (over 10 MB)`);
+        failed.push({
+          message: `${file.name}: cannot read this file (over 10 MB)`,
+        });
         continue;
       }
       if (file.type === "application/pdf" || /\.pdf$/i.test(file.name)) {
         const read = await file
           .arrayBuffer()
           .then((b) => readPdf(new Uint8Array(b)))
-          .catch(() => ({
-            ok: false as const,
-            reason: "the PDF reader stopped with an error",
-          }));
+          .catch(
+            (): PdfRead => ({
+              ok: false,
+              reason: "the PDF reader stopped with an error",
+            }),
+          );
         if (!read.ok) {
-          failed.push(`${file.name}: cannot read this file (${read.reason})`);
+          failed.push({
+            message: `${file.name}: cannot read this file (${read.reason})`,
+            doc: read.doc,
+          });
           continue;
         }
         added.push({
@@ -236,19 +261,22 @@ export function Importer() {
           name: file.name,
           account: PDF_ACCOUNT,
           statement: read.statement,
+          doc: read.doc,
         });
         continue;
       }
       const text = await file.text().catch(() => null);
       if (text === null) {
-        failed.push(
-          `${file.name}: cannot read this file (it could not be opened)`,
-        );
+        failed.push({
+          message: `${file.name}: cannot read this file (it could not be opened)`,
+        });
         continue;
       }
       const analysis = analyzeCsv(text);
       if (analysis.status === "error") {
-        failed.push(`${file.name}: cannot read this file (${analysis.reason})`);
+        failed.push({
+          message: `${file.name}: cannot read this file (${analysis.reason})`,
+        });
         continue;
       }
       added.push({
@@ -267,7 +295,7 @@ export function Importer() {
       });
     }
     setEntries((prev) => [...prev, ...added]);
-    setErrors([...new Set(failed)]);
+    setErrors([...new Map(failed.map((p) => [p.message, p])).values()]);
   }
 
   const update: Update = (id, patch) =>
@@ -345,6 +373,25 @@ export function Importer() {
     converted.find(({ result }) => result.ok && result.statement.id === id)
       ?.entry.name ?? id;
 
+  // A report whose file was removed or whose error line was replaced matches nothing and is not shown.
+  const targets: ReportTarget[] = [
+    ...errors.flatMap((p) =>
+      p.doc
+        ? [{ key: `x${p.message}`, where: "error" as const, doc: p.doc }]
+        : [],
+    ),
+    ...entries.flatMap((e) =>
+      e.input === "pdf"
+        ? [{ key: `e${e.id}`, where: "file" as const, doc: e.doc }]
+        : [],
+    ),
+  ];
+  const target = targets.find((t) => t.key === reportKey);
+  const panel = (where: ReportTarget["where"]) =>
+    target?.where === where && (
+      <ReportPanel doc={target.doc} onClose={() => setReportKey(null)} />
+    );
+
   const pending = entries.filter(
     (e): e is CsvEntry => e.input === "csv" && !e.confirmed,
   );
@@ -392,18 +439,30 @@ export function Importer() {
         </p>
       </div>
 
-      {errors.map((m) => (
-        <p
-          key={m}
-          role="alert"
-          className="flex gap-2 rounded-2xl bg-salmon-wash px-4 py-2 text-ink print:hidden"
-        >
-          <span aria-hidden="true" className="font-bold">
-            {"\u26A0"}
-          </span>
-          <span>{m}</span>
-        </p>
+      {errors.map((p) => (
+        <div key={p.message} className="space-y-2 print:hidden">
+          <p
+            role="alert"
+            className="flex gap-2 rounded-2xl bg-salmon-wash px-4 py-2 text-ink"
+          >
+            <span aria-hidden="true" className="font-bold">
+              {"\u26A0"}
+            </span>
+            <span>{p.message}</span>
+          </p>
+          {p.doc && (
+            <button
+              type="button"
+              className={BTN_QUIET}
+              aria-label={`${REPORT_LABEL}: ${p.message.split(": ")[0]}`}
+              onClick={() => setReportKey(`x${p.message}`)}
+            >
+              {REPORT_LABEL}
+            </button>
+          )}
+        </div>
       ))}
+      {panel("error")}
 
       {pending.map((e) => (
         <section key={e.id} className={SHEET}>
@@ -540,6 +599,16 @@ export function Importer() {
                           >
                             Remove file
                           </button>
+                          {entry.input === "pdf" && (
+                            <button
+                              type="button"
+                              className={`${BTN_QUIET} ml-2`}
+                              aria-label={`${REPORT_LABEL}: ${entry.name}`}
+                              onClick={() => setReportKey(`e${entry.id}`)}
+                            >
+                              {REPORT_LABEL}
+                            </button>
+                          )}
                         </td>
                       </tr>
                     ))}
@@ -553,6 +622,7 @@ export function Importer() {
               its PDF's letter only if both are the same account.
             </p>
           </section>
+          {panel("file")}
 
           {transactions.length > 0 && (
             <Readout
