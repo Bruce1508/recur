@@ -44,6 +44,19 @@ test("empty state has no serious accessibility violations", async ({
   await scan(page);
 });
 
+test("download help opens with the TD steps and has none", async ({ page }) => {
+  await page.goto("/");
+  const help = page.getByTestId("download-help");
+  await expect(help.getByText("Statements & Documents")).toBeHidden();
+  await help.getByText("How to download your statements").click();
+  await expect(help.getByText("Go to Statements & Documents.")).toBeVisible();
+  await page.screenshot({
+    path: "docs/evidence/download-help.png",
+    fullPage: true,
+  });
+  await scan(page);
+});
+
 test("confirm-columns state has none", async ({ page }) => {
   await page.goto("/");
   await page.getByTestId("file-input").setInputFiles({

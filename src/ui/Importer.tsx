@@ -427,6 +427,41 @@ export function Importer() {
           }}
         />
       </label>
+      <details className="print:hidden" data-testid="download-help">
+        <summary className="cursor-pointer font-bold">
+          How to download your statements
+        </summary>
+        <div className="mt-2 max-w-prose space-y-2">
+          <p className="font-bold">TD chequing, on a computer</p>
+          <ol className="list-decimal space-y-1 pl-6">
+            <li>Sign in to TD online banking.</li>
+            <li>Open your chequing account.</li>
+            <li>Go to Statements &amp; Documents.</li>
+            <li>
+              Choose a date range. The statements in it are listed by month.
+            </li>
+            <li>
+              Download each statement you want. They come one month at a time,
+              as PDF files saved to your Downloads folder. You can go back
+              several years.
+            </li>
+          </ol>
+          <p>
+            <span className="font-bold">On the TD app:</span> open your chequing
+            account, then Statements, and save the PDF.
+          </p>
+          <p>
+            Then choose or drop the PDF files above. More months find more
+            recurring charges; a yearly charge shows once it has been charged
+            twice, about a year apart.
+          </p>
+          <p className={FINE}>
+            Other banks: only TD chequing statements can be read for now. A CSV
+            export from your bank may work; it is checked against its balances
+            when it has them.
+          </p>
+        </div>
+      </details>
       <div className="flex flex-wrap items-center gap-3 print:hidden">
         <button
           type="button"
