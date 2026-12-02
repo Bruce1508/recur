@@ -9,14 +9,12 @@
     ],
     "ask": ["Bash(git reset --hard*)", "Bash(git clean *)"],
     "deny": [
-      "Read(./private/**)", "Edit(./private/**)",
-      "Read(~/Statements/**)", "Edit(~/Statements/**)",
       "Bash(git push --force*)", "Bash(git push -f *)", "Bash(gh pr merge * --admin*)"
     ]
   },
   "sandbox": {
     "enabled": true,
-    "filesystem": { "denyRead": ["./private", "~/Statements"] },
+    "filesystem": { "allowWrite": ["~/Statements"] },
     "network": {
       "allowedDomains": [
         "registry.npmjs.org", "*.npmjs.org", "github.com", "*.github.com", "*.githubusercontent.com",

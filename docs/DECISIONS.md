@@ -34,6 +34,7 @@ A record is changed only by adding a new record that supersedes it. Statuses: Pr
 | 026 | TD page totals and overdrawn-balance suffix; per-page totals sum to the statement total | Accepted (owner delegated, 2026-11-25)                                 |
 | 027 | Decoder cleaning rules found by the first evaluation run                                | Accepted (owner delegated, 2026-11-25)                                 |
 | 028 | Drop the CIBC credit card format (M7); one PDF format ships                             | Accepted (owner, 2026-11-25)                                           |
+| 029 | Claude may read and edit real statements; they still never enter the repository         | Accepted (owner's decision, 2026-12-02); supersedes the denial in 016  |
 
 All records become Accepted when Bruce signs off on the PRD.
 
@@ -674,3 +675,19 @@ Other facts from the same structure: every table page repeats the column header 
 **Consequences.** Issue #35 is closed. The owner no longer needs to provide a CIBC dump.
 
 **Revisit when** a tester or the owner needs a second bank.
+
+---
+
+## ADR-029 — Claude may read and edit real statements
+
+**Context.** ADR-016 kept real statements in `~/Statements/` and denied them to Claude through permission rules, the sandbox and the guard hook. Layout facts reached Claude only through owner-run masked dumps and counts. On 2026-12-02 the owner removed the read ban from `CLAUDE.md` and asked for every rule to be changed so that Claude can read and edit those files freely.
+
+**Decision.**
+
+- Claude may read and edit files in `~/Statements/` and `private/`. The permission deny rules and `sandbox.filesystem.denyRead` for those paths are removed, the sandbox may write to `~/Statements/`, and the guard hook no longer checks paths (it still guards pushes, merges, repository settings and dependency installs).
+- Real statements still live in `~/Statements/`, outside the repository, and never enter it. These rules stay: no PDF outside `fixtures/synthetic/`; no real name, address, account or card number, merchant name or amount in code, tests, docs, commit messages or PR text; `.gitignore` and `npm run fixtures:check` in CI.
+- The repository is public. A real fixture still reaches it only after redaction and the owner's review.
+
+**Consequences.** Faster debugging against real layouts, without masked dumps. Statement contents that Claude reads are sent to the model provider's API; the owner accepts this. An edit to a file in `~/Statements/` changes the owner's only copy: keep a backup before asking for edits. Sessions started before this change keep the old sandbox until restarted. This supersedes the denial part of ADR-016 and the "never read by Claude" clauses of ADR-018 and ADR-019; where each file lives is unchanged.
+
+**Revisit when** a real name, number or amount reaches the repository or a PR, or the repository's visibility changes.

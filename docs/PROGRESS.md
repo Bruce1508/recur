@@ -203,6 +203,13 @@ Queued by the autonomous workflow. Claude does not attempt these.
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
 
+### 2026-12-02 — Claude may read real statements (ADR-029)
+
+- The owner removed the read ban from `CLAUDE.md` and asked for every rule to allow Claude to read and edit `~/Statements/` and `private/`. ADR-029 records this and supersedes the denial in ADR-016. Changes: the four permission deny rules and `sandbox.filesystem.denyRead` are removed from `.claude/settings.json`, and the sandbox may write to `~/Statements/`. The guard hook no longer checks paths; it still guards pushes, merges, repository settings and dependency installs.
+- Unchanged: statements stay outside the repository; no real data in code, tests, docs, commits or PRs; `fixtures:check` in CI.
+- Verified: `node --test .claude/hooks/guard.test.mjs` passes 3 of 3 (the private-path tests now assert "allowed"); typecheck, 703 unit tests, build and `fixtures:check` pass, and Biome is clean on the changed files. While making this change, a two-step edit of `guard.mjs` left the hook half-written; it failed closed and blocked every tool until the owner restored the file with `git checkout`. Edit the guard in one write.
+- Previous PR #77: one review round (sonnet APPROVE); CI green on the first run.
+
 ### 2026-12-02 — How to download your statements (M3 task 2)
 
 - A closed `<details>` under the drop zone, "How to download your statements", holds the TD chequing steps. The owner gave them on 2026-12-02 by answering multiple-choice questions, and confirmed the section name "Statements & Documents" and that a date range lists the statements by month. The steps cover a computer: sign in, open the chequing account, Statements & Documents, choose a date range, download each month as a PDF, going back several years. One line covers the TD app: account, then Statements, then save the PDF. A note says how much history the detector needs, and a line covers other banks (only TD chequing is read; a bank CSV may work). It is a native element with no state or effect, and `print:hidden`.

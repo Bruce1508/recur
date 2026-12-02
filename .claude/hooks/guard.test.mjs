@@ -4,25 +4,16 @@ import { test } from "node:test";
 import { check } from "./guard.mjs";
 
 const run = (tool_name, tool_input, branch = "m0/02-scaffold") =>
-  check({ tool_name, tool_input }, { projectDir: "/p", home: "/h", branch });
+  check({ tool_name, tool_input }, { projectDir: "/p", branch });
 const bash = (command, branch) => run("Bash", { command }, branch);
 
-test("private paths are blocked for file tools, Bash and MCP", () => {
-  assert.ok(run("Read", { file_path: "/p/private/a.pdf" }));
-  assert.ok(run("Read", { file_path: "private/a.pdf" }));
-  assert.ok(run("Read", { file_path: "/h/Statements/a.pdf" }));
-  assert.ok(run("Glob", { pattern: "private/**" }));
-  assert.ok(bash("cat private/a.txt"));
-  assert.ok(bash("git check-ignore private/x && cat private/x"));
-  assert.ok(run("mcp__plugin_playwright_playwright__browser_navigate", { url: "file:///h/Statements/a.pdf" }));
-});
-
-test("look-alikes and rule text are allowed", () => {
-  assert.equal(run("Read", { file_path: "/private/tmp/x.txt" }), null);
-  assert.equal(run("Write", { file_path: "/p/.gitignore", content: "private/\n" }), null);
-  assert.equal(bash("git check-ignore private/x.pdf"), null);
-  assert.equal(run("Agent", { prompt: "never read under private/ ever" }), null);
-  assert.equal(bash('git commit -m "keep private data out"'), null);
+test("statements and private/ may be read and edited (ADR-029)", () => {
+  assert.equal(run("Read", { file_path: "/p/private/a.pdf" }), null);
+  assert.equal(run("Read", { file_path: "/h/Statements/a.pdf" }), null);
+  assert.equal(run("Edit", { file_path: "/h/Statements/notes.txt" }), null);
+  assert.equal(run("Glob", { pattern: "private/**" }), null);
+  assert.equal(bash("cat ~/Statements/a.txt"), null);
+  assert.equal(run("mcp__plugin_playwright_playwright__browser_navigate", { url: "file:///h/Statements/a.pdf" }), null);
 });
 
 test("main is reachable only through PRs", () => {
