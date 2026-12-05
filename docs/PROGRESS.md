@@ -38,13 +38,13 @@ Living document. Update it at the end of every working session. Never record sta
 - #77: TD "How to download your statements" help, written from the owner's answers.
 - #78: ADR-029. Claude may read and edit `~/Statements/` and `private/`, and real data still never enters the repository.
 
-**M3 is code complete.** M2 is code complete; AC-7 recall still waits on the owner's missed count.
+**M3 is code complete.** M2 is code complete; AC-7 recall counted 2 of 3 on 2026-12-04 (below 80%); the owner decides whether to confirm the missed PayPal charge with a label.
 
 **Next session, in order (from 2026-12-02, second session):**
 
 1. Confirm the state: `git log --oneline -3 origin/main` and open PRs (REST curl if `gh` fails).
 2. **Owner, quick answers:**
-   - (a) How many real recurring charges the app missed (AC-7 recall). Since ADR-029, Claude can instead count this from the real statements if the owner asks.
+   - (a) ~~How many real recurring charges the app missed~~ Counted 2026-12-04 (2 of 3). Left for the owner: confirm the missed PayPal charge with a label, or accept the miss.
    - (b) The `UI/`, `.agents/`, `.codex/`, `AGENTS.md` decision: commit, gitignore or delete. They make the local `npm run verify` lint step fail.
    - (c) Final name and domain.
 3. ~~**Claude, small backlog PR (Sonnet), optional:**~~ Done 2026-12-02 (`m3/10-report-backlog`):
@@ -65,7 +65,7 @@ Living document. Update it at the end of every working session. Never record sta
 
 1. Confirm the state: `git log --oneline -3 origin/main` and open PRs (REST curl if `gh` fails, see the working notes).
 2. ~~**Claude, FR-11 "Report a problem with my file"** (ROADMAP M3 task 9, PRD FR-11): a button that builds a redacted fixture locally for the user to attach to a GitHub issue themselves; nothing is sent. Reuse the masking in `tools/pdfMask.ts` (`maskRun`, `maskDocument`: dates, amounts and column labels kept, everything else keeps its shape only; ARCHITECTURE.md fixture redaction) by moving its pure part into `src/core/` so the CLI and the UI share one implementation, with its existing tests. The user sees a preview of the masked content before downloading (data URL like the existing downloads). One Sonnet build agent; reviewer on `opus` plus `ecc:security-reviewer` (file handling); required skills `agent-skills:security-and-hardening` and `agent-skills:frontend-ui-engineering`.~~ **Done 2026-12-02 (`m3/09-report-problem`).**
-3. **Owner, when convenient:** (a) how many real recurring charges the app missed in the two statements (AC-7 recall; counts only); (b) the steps to download a statement PDF from TD, for the help text (ROADMAP M3 task 2); (c) the `UI/`, `.agents/`, `.codex/`, `AGENTS.md` decision (they are untracked and make the local `npm run verify` lint step fail); (d) final name and domain.
+3. **Owner, when convenient:** (a) ~~how many real recurring charges the app missed~~ counted 2026-12-04 (2 of 3); confirm the missed PayPal charge with a label or accept the miss; (b) the steps to download a statement PDF from TD, for the help text (ROADMAP M3 task 2); (c) the `UI/`, `.agents/`, `.codex/`, `AGENTS.md` decision (they are untracked and make the local `npm run verify` lint step fail); (d) final name and domain.
 4. **Claude, after (b):** the download help text. Then M4 (#37) with the owner's approval for each step (item 6 of the 2026-11-26 list below).
 
 **Cost note (2026-11-28 to 2026-12-02):** about $106 for six PRs in one long session. Start a fresh session per one or two PRs: the orchestrating context grows with every agent report.
@@ -74,7 +74,7 @@ Living document. Update it at the end of every working session. Never record sta
 
 **Next session, in order (2026-11-28):**
 
-1. Owner: the re-check after #70 to #73 is done except one number (see the 2026-12-02 log entry): still needed is how many real recurring charges the app missed (gives AC-7 recall). Counts in chat only; never screenshots of a real statement (one was shared on 2026-11-28; nothing from it went into the repo).
+1. Owner: the re-check after #70 to #73 is done except one number (see the 2026-12-02 log entry): the missed count was recorded on 2026-12-04 (2 of 3; see that log entry). Counts in chat only; never screenshots of a real statement (one was shared on 2026-11-28; nothing from it went into the repo).
 2. ~~Claude, small PR (Sonnet): the #72 notes and the #73 import-retry browser test.~~ Done 2026-12-02 (`m3/42-backlog-notes`).
 3. Claude, M3 leftovers: download help text (needs the owner's TD steps; ask him) and FR-11 "Report a parsing problem". Then M4 with the owner's approvals (item 6 below).
 
@@ -150,7 +150,7 @@ Created 2026-11-20 as GitHub issues, each with a "Model routing" section from `/
 | M5  | PDF extraction, line model, PDF fixture tooling       | Mostly done | 2026-11-14 |            | Extract, normalize, mask and dump built; first real page seen; real fixtures wait on the owner                                                           |
 | M6  | First PDF format (TD chequing) with reconciliation    | In progress | 2026-11-14 |            | Reconcile, profile, detect, parse built on synthetic data; UI (#28), property test (#29), chaining (#31) merged; real-statement checks wait on the owner |
 | M7  | Second PDF format (CIBC credit card)                  | Dropped     |            | 2026-11-25 | ADR-028: removed by the owner                                                                                                                            |
-| M2  | Recurring-charge detection                            | Code done   | 2026-11-25 | 2026-11-26 | Decoder, brand table, readout, recurring detection (AC-6, own suite); AC-7 waits on the real-data check                                                  |
+| M2  | Recurring-charge detection                            | Code done   | 2026-11-25 | 2026-11-26 | Decoder, brand table, readout, recurring detection (AC-6, own suite); AC-7 open: recall 2 of 3 on 2026-12-04                                             |
 | M3  | Product UI, demo mode, exports, trust features        | In progress | 2026-11-25 |            | Done: CSV, readout, labels, recurring list, demo, downloads, calendar, print, dark mode; left: download help text; FR-11 report done (2026-12-02)        |
 | M4  | Hardening, deployment, small launch, validation       | Not started |            |            | Ends with the launch and testers                                                                                                                         |
 
@@ -186,7 +186,7 @@ Queued by the autonomous workflow. Claude does not attempt these.
 - [ ] M5: keep at least three statement PDFs per account (TD chequing; CIBC dropped, ADR-028) in `~/Statements/`. Run `npm run pdf:dump -- /abs/path/statement.pdf` on one PDF per account (add `--deny-list /abs/path/deny.txt` with your own names and numbers). It writes `<name>.layout.json` next to the PDF, outside the repository, and refuses a PDF with no text layer. Read the output; if it holds no real names, numbers or merchants, paste it to Claude. Dates and amounts are kept as they are (the parser needs them), so look at those too.
 - [ ] Description census (ADR-021, pending): run `npm run census -- /abs/path/a.pdf /abs/path/b.pdf ...` on your real TD statements, outside the repository. It prints counts and percentages only, never a description (readable text, payment-processor prefix, opaque code; bank-code suffixes; digit runs). Paste the output to Claude.
 - [ ] Optional, only if you ever get a CSV: `npm run fixture:dump` still works (`--description <n>` for an extra text column, `--deny-list /abs/path/deny.txt` for your own names and numbers). Its merchant map holds real merchant names: keep it outside the repository.
-- [ ] AC-7, real-data check (replaces the written list unless you prefer it): `npm run dev`, drop your two real TD statements, and report counts only: recurring charges you expect, found, wrong; lines "Not recognised"; anything misread as a brand. Optionally write your list first (outside the repo) for a stricter check.
+- [ ] AC-7, real-data check (counted 2026-12-04: recall 2 of 3, still open) (replaces the written list unless you prefer it): `npm run dev`, drop your two real TD statements, and report counts only: recurring charges you expect, found, wrong; lines "Not recognised"; anything misread as a brand. Optionally write your list first (outside the repo) for a stricter check.
 - [ ] Open question 5: try one of your own statements in Digital ToolPad (and StatementSensei if convenient) and write down what each got right and wrong. Do not paste statement contents into any AI tool. Positioning only; matters for stage 2.
 - [ ] Keep real exports and statements in `~/Statements/` only (created, mode 700), never inside the repository.
 - [x] M0b-1: `npm run e2e` outside the sandbox. Covered by CI: the `verify` job runs the Playwright step and passed on PR #2.
