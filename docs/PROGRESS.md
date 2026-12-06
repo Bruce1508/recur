@@ -189,7 +189,7 @@ Queued by the autonomous workflow. Claude does not attempt these.
 - [x] AC-7, real-data check (settled 2026-12-06: recall 2 of 2) (replaces the written list unless you prefer it): `npm run dev`, drop your two real TD statements, and report counts only: recurring charges you expect, found, wrong; lines "Not recognised"; anything misread as a brand. Optionally write your list first (outside the repo) for a stricter check.
 - [ ] Open question 5: try one of your own statements in Digital ToolPad (and StatementSensei if convenient) and write down what each got right and wrong. Do not paste statement contents into any AI tool. Positioning only; matters for stage 2.
 - [ ] M4 (AC-12): record the README demo GIF from the synthetic demo data and add it to `README.md`.
-- [ ] M4 (task 1, AC-11): approve the Cloudflare Pages deploy and the `_headers` CSP; the README's privacy steps gain a CSP step once it is live.
+- [ ] M4 (task 1, AC-11): create the Cloudflare Pages project and deploy (steps in `docs/DEPLOY.md`), run the `curl -I` checks, then tell Claude the URL so the README gains the CSP step and the live link.
 - [ ] Keep real exports and statements in `~/Statements/` only (created, mode 700), never inside the repository.
 - [x] M0b-1: `npm run e2e` outside the sandbox. Covered by CI: the `verify` job runs the Playwright step and passed on PR #2.
 
@@ -231,6 +231,12 @@ Queued by the autonomous workflow. Claude does not attempt these.
 ## Session log
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
+
+### 2026-12-06 — Deploy prep (M4 task 1, AC-11)
+
+- The build now emits `dist/_headers` from the same CSP source as the `<meta>` tag (`tools/securityHeaders.ts`; one array, so they cannot drift). The header adds `frame-ancestors 'none'` (a meta tag cannot enforce it), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, and immutable caching for hashed `/assets/*`. The CSP itself is unchanged. `docs/DEPLOY.md` is the owner's runbook (Git integration, `NODE_VERSION=24`, the `curl -I` checks, rollback). Syntax checked against the Cloudflare Pages docs.
+- Not deployed. AC-11 stays open until the owner deploys and the `curl -I` checks pass on the live site; two behaviours (the `/assets/*` cache rule overriding the default, `/_headers` not being served) are only checkable live.
+- Verified: typecheck, Biome, 708 unit tests, build (`dist/_headers` printed), e2e 48 passed against the built preview. Skill: `agent-skills:security-and-hardening`. Previous PR #83: two review rounds (button label fixed, then APPROVE); CI green on the first run of each head.
 
 ### 2026-12-06 — README, CONTRIBUTING and dependency review (M4 tasks 2, 3, 5)
 

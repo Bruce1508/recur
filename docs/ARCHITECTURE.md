@@ -349,7 +349,7 @@ Coverage target: 90% of lines in `src/core/`. No coverage target for `src/ui/`; 
 
 ## 11. Deployment
 
-`main` → GitHub Actions (typecheck, lint, unit, fixtures, build, end-to-end) → Cloudflare Pages serves the built `dist/` folder. The exact deploy mechanism (Cloudflare's Git integration or an upload step from CI) is chosen in M4. No secrets are needed at runtime because there is no runtime server.
+`main` → GitHub Actions (typecheck, lint, unit, fixtures, build, end-to-end) → Cloudflare Pages serves the built `dist/` folder. The mechanism is Cloudflare's Git integration with no deploy step in CI (M4); the runbook is `docs/DEPLOY.md`. No secrets are needed at runtime because there is no runtime server.
 
 ## 12. Extensibility, scale and cost
 
