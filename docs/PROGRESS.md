@@ -188,6 +188,8 @@ Queued by the autonomous workflow. Claude does not attempt these.
 - [ ] Optional, only if you ever get a CSV: `npm run fixture:dump` still works (`--description <n>` for an extra text column, `--deny-list /abs/path/deny.txt` for your own names and numbers). Its merchant map holds real merchant names: keep it outside the repository.
 - [x] AC-7, real-data check (settled 2026-12-06: recall 2 of 2) (replaces the written list unless you prefer it): `npm run dev`, drop your two real TD statements, and report counts only: recurring charges you expect, found, wrong; lines "Not recognised"; anything misread as a brand. Optionally write your list first (outside the repo) for a stricter check.
 - [ ] Open question 5: try one of your own statements in Digital ToolPad (and StatementSensei if convenient) and write down what each got right and wrong. Do not paste statement contents into any AI tool. Positioning only; matters for stage 2.
+- [ ] M4 (AC-12): record the README demo GIF from the synthetic demo data and add it to `README.md`.
+- [ ] M4 (task 1, AC-11): approve the Cloudflare Pages deploy and the `_headers` CSP; the README's privacy steps gain a CSP step once it is live.
 - [ ] Keep real exports and statements in `~/Statements/` only (created, mode 700), never inside the repository.
 - [x] M0b-1: `npm run e2e` outside the sandbox. Covered by CI: the `verify` job runs the Playwright step and passed on PR #2.
 
@@ -229,6 +231,12 @@ Queued by the autonomous workflow. Claude does not attempt these.
 ## Session log
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
+
+### 2026-12-06 — README, CONTRIBUTING and dependency review (M4 tasks 2, 3, 5)
+
+- `README.md` rewritten to match what the app does today (TD chequing PDF; CSV accepted, synthetic layouts only): what and why, screenshot, supported files, steps to check that nothing is uploaded, how it works, limitations, credits. `CONTRIBUTING.md` added: how to add a bank layout with redacted fixtures, commands, contributor rules. No claims about other products (task 4). The README has no CSP step and no live link until the deploy exists; the demo GIF is queued under "Waiting on the owner".
+- Dependency review recorded in `docs/RESEARCH.md` §5: `npm audit` 0 vulnerabilities; four runtime dependencies, exact pins, MIT or Apache-2.0.
+- Verified: Biome on the three docs files; every command and test file named in the new docs exists. Docs only; no code changed. Previous PR #82: one review round (sonnet APPROVE); CI green on the first run.
 
 ### 2026-12-06 — AC-7 settled (docs only)
 
