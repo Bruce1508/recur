@@ -142,6 +142,8 @@ Throwaway code, not kept in the repository.
 
 **Finding — TypeScript 7 and linting.** `typescript@latest` is 7.0.2, and `typescript-eslint` 8.72.2 does not accept it. Biome avoids the conflict because it does not use the TypeScript package. If any other tool turns out to need the TypeScript 6 API, pin TypeScript to the 6.0.x line; nothing else in the stack changes. Verifying `tsc --noEmit` runs clean is an M0 acceptance item.
 
+**Dependency review, 2026-12-06.** `npm audit` (full tree and `--omit=dev`): found 0 vulnerabilities. `npm ls --prod --depth=0` lists exactly four runtime dependencies, all exact pins: `papaparse` 5.7.1 (MIT), `pdfjs-dist` 6.5.438 (Apache-2.0), `react` 19.3.1 (MIT), `react-dom` 19.3.1 (MIT). Versions match `package.json`; licences confirmed with `npm view <pkg>@<version> license` and the installed `package.json` files. `pdfjs-dist` also installs its optional native dependency `@napi-rs/canvas` 1.1.1 (MIT), unused by the app.
+
 ## 6. Hosting
 
 | Option                                                                             | Cost                                                                                                                | Custom response headers                                                                                  | Verdict                                                        |
