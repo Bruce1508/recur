@@ -21,7 +21,7 @@ Every import is checked against the file's own balances where it has them. When 
 1. Open your browser's DevTools and go to the Network tab. Load the page, drop a file, and watch: after the page and its scripts load, no request is made and nothing is sent. The end-to-end test `e2e/network.spec.ts` asserts the same (no cross-origin request, no request body).
 2. Load the page, switch the browser to offline (DevTools Network tab, throttling set to Offline), then drop a statement. It still parses and shows Verified. `e2e/offline-timing.spec.ts` runs this check.
 3. The code is in this repository. `src/pdf/extract.ts` is the only file that reads PDFs; `src/core/` is pure TypeScript with no browser or network access. Statement data is held in memory only and is never written to `localStorage`, `IndexedDB` or cookies.
-4. "Report a problem with my file" builds a masked preview locally. You read it first and download it yourself; nothing is sent.
+4. "Report a problem with this file" builds a masked preview locally. You read it first and download it yourself; nothing is sent.
 
 ## How it works
 

@@ -9,7 +9,7 @@ Real statements never enter this repository. The repository may hold synthetic f
 ## Adding a bank layout
 
 1. Open an issue first, naming the bank and account type.
-2. Learn the layout without sharing the statement. In the app, drop your PDF and choose "Report a problem with my file". It shows a masked preview built in your browser: dates, amounts and column labels are kept, all other text keeps only its shape. Read it, then download it and attach it to the issue yourself. Nothing is sent automatically. You can also run `npm run pdf:dump -- /abs/path/statement.pdf` locally for the same masked layout.
+2. Learn the layout without sharing the statement. In the app, drop your PDF and choose "Report a problem with this file". It shows a masked preview built in your browser: dates, amounts and column labels are kept, all other text keeps only its shape. Read it, then download it and attach it to the issue yourself. Nothing is sent automatically. You can also run `npm run pdf:dump -- /abs/path/statement.pdf` locally for the same masked layout.
 3. Add a profile in `src/core/profiles/` (see `tdChequing.ts` and the `BankProfile` type in `types.ts`) and register it in `src/core/profiles/index.ts`. Patterns match text, never coordinates.
 4. Add redacted fixtures under `fixtures/<bank>/<kind>/<name>/` with the expected transactions. For a CSV, `npm run fixture:dump -- /abs/path/export.csv --bank <b> --kind <k> --name <n>` builds a redacted fixture locally; read the output before committing. Tests must show the exact transaction list, reconciliation `verified`, and that removing one row gives `mismatch`.
 5. Run `npm run fixtures:check`.
