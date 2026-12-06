@@ -29,3 +29,15 @@ export function buildHeadersFile(): string {
     "  Cache-Control: public, max-age=31536000, immutable",
   ].join("\n")}\n`;
 }
+
+const HASHED = /-[A-Za-z0-9_-]{8}\.[a-z0-9]+$/;
+
+export function assertHashedAssets(fileNames: readonly string[]): void {
+  const bad = fileNames.filter(
+    (f) => f.startsWith("assets/") && !HASHED.test(f),
+  );
+  if (bad.length > 0)
+    throw new Error(
+      `Files under assets/ get a one-year immutable cache and must have a content hash in the name: ${bad.join(", ")}`,
+    );
+}

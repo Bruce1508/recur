@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
+  assertHashedAssets,
   buildHeadersFile,
   cspDirectives,
   headerCsp,
@@ -41,5 +43,19 @@ describe("buildHeadersFile", () => {
   it("stays within Cloudflare Pages limits", () => {
     expect(text.split("\n").every((l) => l.length <= 2000)).toBe(true);
     expect(text.match(/^\S/gm)?.length ?? 0).toBeLessThanOrEqual(100);
+  });
+
+  it("rejects an unhashed file under assets/", () => {
+    expect(() =>
+      assertHashedAssets(["assets/index-B5Yc7dP4.js", "index.html"]),
+    ).not.toThrow();
+    expect(() => assertHashedAssets(["assets/logo.png"])).toThrow(
+      /content hash/,
+    );
+  });
+
+  it("ships a 404 page with no inline script or style, so missing assets are not answered with the app", () => {
+    const html = readFileSync("public/404.html", "utf8");
+    expect(html).not.toMatch(/<script|<style|style=|\son[a-z]+=/i);
   });
 });

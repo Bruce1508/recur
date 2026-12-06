@@ -16,7 +16,8 @@ Replace `<site>` with the `*.pages.dev` or custom domain.
 ```
 curl -sI https://<site>/ | grep -i -E 'content-security-policy|x-content-type-options|referrer-policy|permissions-policy|cross-origin-opener-policy|cache-control'
 curl -sI https://<site>/assets/<any-hashed-file>.js | grep -i cache-control
-curl -s -o /dev/null -w '%{http_code}\n' https://<site>/_headers
+curl -s -o /dev/null -w '%{http_code}\n' https://<site>/assets/does-not-exist.js
+curl -s https://<site>/_headers | grep -c 'Content-Security-Policy'
 ```
 
 Expect:
@@ -28,7 +29,9 @@ Expect:
 - `cross-origin-opener-policy: same-origin`
 - HTML: `cache-control: public, max-age=0, must-revalidate` (Pages default, no override)
 - `/assets/*`: `cache-control: public, max-age=31536000, immutable`
-- `_headers` itself is not served (a 404 or the app's index page, never the file text)
+- a missing asset returns 404 (a 200 means the SPA fallback is active: check that `404.html` was deployed, otherwise an old tab's missing chunk would be cached as HTML for a year)
+- `_headers` itself is not served: the `grep -c` prints `0`
+- the HTML response's `cache-control` does not contain `immutable`
 
 ## AC-11
 

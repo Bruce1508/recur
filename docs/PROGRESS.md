@@ -235,8 +235,9 @@ Newest first. One entry per session: date, what changed, what was verified, what
 ### 2026-12-06 — Deploy prep (M4 task 1, AC-11)
 
 - The build now emits `dist/_headers` from the same CSP source as the `<meta>` tag (`tools/securityHeaders.ts`; one array, so they cannot drift). The header adds `frame-ancestors 'none'` (a meta tag cannot enforce it), `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, and immutable caching for hashed `/assets/*`. The CSP itself is unchanged. `docs/DEPLOY.md` is the owner's runbook (Git integration, `NODE_VERSION=24`, the `curl -I` checks, rollback). Syntax checked against the Cloudflare Pages docs.
+- Review round 1 (opus and security reviewer): a missing hashed asset could be answered by the SPA fallback with the immutable cache header. Fixed: `public/404.html` (real 404s for unknown paths), a build-time check that every file under `assets/` has a content hash, and DEPLOY.md curl checks for the missing-asset, `_headers` and HTML-cache cases.
 - Not deployed. AC-11 stays open until the owner deploys and the `curl -I` checks pass on the live site; two behaviours (the `/assets/*` cache rule overriding the default, `/_headers` not being served) are only checkable live.
-- Verified: typecheck, Biome, 708 unit tests, build (`dist/_headers` printed), e2e 48 passed against the built preview. Skill: `agent-skills:security-and-hardening`. Previous PR #83: two review rounds (button label fixed, then APPROVE); CI green on the first run of each head.
+- Verified: typecheck, Biome, 710 unit tests, build (`dist/_headers` and `dist/404.html` present), e2e 48 passed against the built preview. Skill: `agent-skills:security-and-hardening`. Previous PR #83: two review rounds (button label fixed, then APPROVE); CI green on the first run of each head.
 
 ### 2026-12-06 — README, CONTRIBUTING and dependency review (M4 tasks 2, 3, 5)
 

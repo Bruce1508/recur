@@ -1,7 +1,11 @@
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
-import { buildHeadersFile, metaCsp } from "./tools/securityHeaders";
+import {
+  assertHashedAssets,
+  buildHeadersFile,
+  metaCsp,
+} from "./tools/securityHeaders";
 
 // Dev server needs inline scripts/styles (React Refresh, HMR), so the CSP is added at build only.
 export default defineConfig({
@@ -18,7 +22,8 @@ export default defineConfig({
           injectTo: "head-prepend",
         },
       ],
-      generateBundle() {
+      generateBundle(_, bundle) {
+        assertHashedAssets(Object.keys(bundle));
         this.emitFile({
           type: "asset",
           fileName: "_headers",
