@@ -2,7 +2,7 @@
 
 Living document. Update it at the end of every working session. Never record statement contents, merchant names from real statements, or account details here; counts and pass/fail only.
 
-**Last updated:** 2026-12-02 (work through 2026-12-02)
+**Last updated:** 2026-12-08 (work through #84)
 
 ## Current status
 
@@ -32,7 +32,21 @@ Living document. Update it at the end of every working session. Never record sta
 
 **Direction (ADR-021, Accepted 2026-11-25, PR #52):** the owner wants the app to help read unfamiliar transaction descriptions (a readout of where the money went), without an LLM and without training a model. Read ADR-021 and PRD §1a before touching M2 or M3. It did not change M5 and M6. The census was run (counts in the session log) and the ADR completed; the decoder core is merged (#53).
 
-**State at the end of 2026-12-02, second session (read this first):** `main` is at PR #78 (`01d3817`), no open PRs, 703 unit tests and 47 Playwright tests, CI green on every merge. Merged this session:
+**State at the end of 2026-12-08 (read this first):** `main` is at PR #84 (`d41af27`), no open PRs, 710 unit tests and 48 Playwright tests, CI green on every merge. Merged since 2026-12-02: #79 (handoff), #80 (focus returns to Report on Close, refused-report e2e, help text on single charges), #81 and #82 (AC-7 recall counted from the real statements, then settled), #83 (README, CONTRIBUTING, dependency review: `npm audit` 0 vulnerabilities), #84 (build emits `dist/_headers` from the one CSP source, `public/404.html`, hashed-asset build check, `docs/DEPLOY.md`).
+
+**Acceptance state:** AC-7 Met (recall 2 of 2, 2026-12-06). AC-11 open: nothing is deployed, so the live headers are unchecked. AC-12 partly done: README has the supported-files table, privacy steps and fixture steps; the demo GIF is missing. AC-15 not started.
+
+**Next, in order (from 2026-12-08):**
+
+1. Confirm the state: `git log --oneline -3 origin/main` and open PRs (REST curl if `gh` fails). Merges through the REST API were refused by the auto-mode classifier on #82 and #84; the owner merged them with `gh pr merge <n> --squash --delete-branch --match-head-commit <sha>`.
+2. **Owner, deploy (AC-11):** create the Cloudflare Pages project from `docs/DEPLOY.md` (Git integration, build `npm run build`, output `dist`, `NODE_VERSION=24`), run the `curl -I` checks there, send Claude the URL. Then Claude adds the live link and a CSP step to the README and records AC-11.
+3. **Owner, quick answers:** (a) the `UI/`, `.agents/`, `.codex/`, `AGENTS.md` decision (commit, gitignore or delete; they make the local `npm run verify` lint step fail); (b) final name and domain.
+4. **Claude, when asked:** record the README demo GIF from the synthetic demo data (AC-12). Non-blocking notes from the #82 review: reword the leftover "confirm it with a label" sentence in the AC-7 row.
+5. **Owner, launch (M4 tasks 6 to 8):** small launch to friends and classmates, one community post (check its self-promotion rules), five outside testers recorded without financial details (AC-15), then resume bullet and portfolio entry. Use `agent-skills:shipping-and-launch` for the pre-launch checklist only.
+
+**Cost note (2026-12-04 to 2026-12-08):** about $12 for five PRs (#80 to #84). Docs PRs need one Sonnet review; CSP changes need `opus` plus `ecc:security-reviewer`.
+
+**State at the end of 2026-12-02, second session (older):** `main` is at PR #78 (`01d3817`), no open PRs, 703 unit tests and 47 Playwright tests, CI green on every merge. Merged this session:
 
 - #76: FR-11 "Report a problem with my file". The masked layout is previewed, then downloaded; the mask now lives in `src/core/pdfMask.ts`.
 - #77: TD "How to download your statements" help, written from the owner's answers.
@@ -40,7 +54,7 @@ Living document. Update it at the end of every working session. Never record sta
 
 **M3 is code complete.** M2 is code complete; AC-7 is Met: the owner confirmed on 2026-12-06 that the PayPal charges are purchases, not subscriptions, so recall is 2 of 2.
 
-**Next session, in order (from 2026-12-02, second session):**
+**Next session, in order (from 2026-12-02, second session; superseded):**
 
 1. Confirm the state: `git log --oneline -3 origin/main` and open PRs (REST curl if `gh` fails).
 2. **Owner, quick answers:**
@@ -152,7 +166,7 @@ Created 2026-11-20 as GitHub issues, each with a "Model routing" section from `/
 | M7  | Second PDF format (CIBC credit card)                  | Dropped     |            | 2026-11-25 | ADR-028: removed by the owner                                                                                                                            |
 | M2  | Recurring-charge detection                            | Code done   | 2026-11-25 | 2026-11-26 | Decoder, brand table, readout, recurring detection (AC-6, own suite); AC-7 Met: recall 2 of 2 on 2026-12-06                                              |
 | M3  | Product UI, demo mode, exports, trust features        | In progress | 2026-11-25 |            | Done: CSV, readout, labels, recurring list, demo, downloads, calendar, print, dark mode; left: download help text; FR-11 report done (2026-12-02)        |
-| M4  | Hardening, deployment, small launch, validation       | Not started |            |            | Ends with the launch and testers                                                                                                                         |
+| M4  | Hardening, deployment, small launch, validation       | In progress | 2026-12-06 |            | Done: README, CONTRIBUTING, dependency review, deploy prep. Left: deploy, GIF, launch and testers                                                        |
 
 ## What the planning phase established
 
