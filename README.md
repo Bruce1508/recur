@@ -2,6 +2,8 @@
 
 Recur is built first for TD. It turns the TD chequing PDF statements you download from online banking into a list of the recurring charges you are paying, what each costs per year, and one verified, merged CSV of every transaction. It exists because most people cannot say what they pay for every month, and the usual answer is to hand a bank login to a third party. Recur runs entirely in your browser: no bank login, no upload, no account.
 
+![Loading the sample data and opening a recurring charge](docs/evidence/demo.gif)
+
 ![The recurring charges list](docs/evidence/recurring-light.png)
 
 ## Supported files
