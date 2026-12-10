@@ -22,7 +22,7 @@ A record is changed only by adding a new record that supersedes it. Statuses: Pr
 | 014 | Rule-based recurring detection                                                          | Proposed                                                               |
 | 015 | Autonomous PR workflow and Claude Code automation                                       | Accepted                                                               |
 | 016 | Real statements live outside the repository                                             | Accepted                                                               |
-| 017 | Run `gh` and `git push/fetch/pull` as standalone commands                               | Accepted                                                               |
+| 017 | Run `gh` and `git push/fetch/pull` as standalone commands                               | Superseded by 031                                                      |
 | 018 | CSV import first, PDF parsing second; usefulness is the first goal                      | Accepted (owner's decision, 2026-11-10); stage order superseded by 019 |
 | 019 | PDF first for the owner's banks; no further CSV work                                    | Accepted (owner's decision, 2026-11-14)                                |
 | 020 | Checkpoint and totals reconciliation; amount columns found from the amounts             | Accepted (owner delegated the design, 2026-11-14)                      |
@@ -36,6 +36,7 @@ A record is changed only by adding a new record that supersedes it. Statuses: Pr
 | 028 | Drop the CIBC credit card format (M7); one PDF format ships                             | Accepted (owner, 2026-11-25)                                           |
 | 029 | Claude may read and edit real statements; they still never enter the repository         | Accepted (owner's decision, 2026-12-02); supersedes the denial in 016  |
 | 030 | TD first: deepen one bank before adding another                                         | Accepted (owner, 2026-12-10); narrows the "second bank" clause of 028  |
+| 031 | Run `gh` with the sandbox disabled and a harmless prefix; supersedes 017                | Accepted (owner asked for it, 2026-12-10)                              |
 
 All records become Accepted when Bruce signs off on the PRD.
 
@@ -715,3 +716,23 @@ Other facts from the same structure: every table page repeats the column header 
 **Consequences.** Smaller audience at launch (TD chequing customers), higher trust in the one claim made. Tester recruiting targets TD customers first. AC-13 and AC-15 are unchanged.
 
 **Revisit when** five outside testers are recorded (AC-15) or a contributor offers a verified layout for another bank.
+
+---
+
+## ADR-031 — Run `gh` with the sandbox disabled and a harmless prefix
+
+**Status.** Accepted (owner asked for the change, 2026-12-10). Supersedes ADR-017.
+
+**Context.** ADR-017 assumed `sandbox.excludedCommands` (`gh *` is listed) takes a standalone `gh` call out of the sandbox, and that chained forms stay in it. Measured on 2026-12-10 from Claude Code, each case repeated: a standalone `gh ...` call fails with `x509: OSStatus -26276` (with or without the sandbox flag), while `echo start && gh ...` run with `dangerouslyDisableSandbox: true` worked 15 of 15 for reads and for `gh pr create`; it was then also used for `gh pr edit`, `gh pr checks --watch` and the merge of PR #104. It is not fully reliable: on 2026-11-24 three `cd <dir> && gh pr merge` calls with the sandbox disabled failed with the same error, so the problem is intermittent. The Claude Code docs say an exclusion applies only when it covers every command in the call, which does not explain the standalone failure; the cause is not understood. A `--body` containing backticks also failed (read as command substitution); `--body-file` avoids it. `git push origin HEAD`, `git fetch` and `git pull` as their own commands work.
+
+| Option                                                                        | Cost                                                                             |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| A. Keep ADR-017 (standalone calls)                                            | Failed in every repeat on 2026-12-10; the owner merges by hand                   |
+| **B. `echo start && gh ...` with the flag, `--body-file`, one `gh` per call** | A prefix that looks odd; relies on a behaviour that is not understood            |
+| C. `enableWeakerNetworkIsolation: true` in the owner's settings               | Opens an exfiltration path through the trust service; owner's settings, not ours |
+
+**Decision.** B. `.claude/skills/ship-task/SKILL.md` steps 10 and 13 are changed to match. The flag still goes through the normal permission flow, so nothing is bypassed. No change to permissions or the sandbox.
+
+**Consequences.** Agents can open, update and merge PRs without the owner. If the recipe starts failing, stop after two tries and give the owner the exact command (full 40-character SHA from `git rev-parse HEAD`), as `docs/PROGRESS.md` already says.
+
+**Revisit when** a Claude Code update changes how excluded commands run, or the standalone form works again.

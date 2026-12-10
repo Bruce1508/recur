@@ -26,7 +26,7 @@ Living document. Update it at the end of every working session. Never record sta
 
 **M1 is code-complete:** tasks 1 to 11 are built (11 is the UI, PR #15; 8 and 9 are the fixture tools, PR #16; 312 tests on `main` at `e25ea6f`). The real-export criteria were dropped by ADR-019. Optional for the owner: try the UI with `npm run dev` on a synthetic CSV.
 
-**Tooling note (re-measured 2026-12-10):** `gh` fails with `x509: OSStatus -26276` (Go cannot verify the certificate through the macOS trust service). Measured from Claude Code on 2026-12-10, each case repeated: a call inside the sandbox fails; a standalone `gh ...` call fails even though `gh *` is in `sandbox.excludedCommands`, with or without `dangerouslyDisableSandbox`; a compound call run with the sandbox disabled (`echo start && gh ...`) worked 15 of 15 and for `gh pr create`. Working recipe: run `gh` with `dangerouslyDisableSandbox` and a harmless prefix such as `echo start && `, and pass long PR text with `--body-file`. The cause of the standalone failure is not understood; on 2026-11-24 three `cd <dir> && gh pr merge` calls with the sandbox disabled also failed, so it can be intermittent. `git push` as its own command works but cannot write `.git/config` (set the upstream by hand if needed). `curl` and Node tools are unaffected. ADR-017 and `.claude/skills/ship-task/SKILL.md` (steps 10 and 13) still say "standalone, never chained" for `gh`; that is now wrong for `gh` and needs a superseding ADR and a `.claude/` change in its own PR (not done here).
+**Tooling note (re-measured 2026-12-10):** `gh` fails with `x509: OSStatus -26276` (Go cannot verify the certificate through the macOS trust service). Measured from Claude Code on 2026-12-10, each case repeated: a call inside the sandbox fails; a standalone `gh ...` call fails even though `gh *` is in `sandbox.excludedCommands`, with or without `dangerouslyDisableSandbox`; a compound call run with the sandbox disabled (`echo start && gh ...`) worked 15 of 15 and for `gh pr create`. Working recipe: run `gh` with `dangerouslyDisableSandbox` and a harmless prefix such as `echo start && `, and pass long PR text with `--body-file`. The cause of the standalone failure is not understood; on 2026-11-24 three `cd <dir> && gh pr merge` calls with the sandbox disabled also failed, so it can be intermittent. `git push` as its own command works but cannot write `.git/config` (set the upstream by hand if needed). `curl` and Node tools are unaffected. ADR-031 supersedes ADR-017 and `.claude/skills/ship-task/SKILL.md` steps 10 and 13 now give this recipe.
 
 **CI note:** the earlier `verify` failures were not code. `npx playwright install --with-deps chromium` failed because the runner could not resolve `*.ubuntu.com` (apt, `Temporary failure resolving`). A rerun passed. If it recurs, cache the Playwright browsers or retry that step, in its own branch.
 
@@ -193,7 +193,7 @@ Created 2026-11-20 as GitHub issues, each with a "Model routing" section from `/
 
 ## Decisions pending sign-off
 
-ADR-006 (MIT), ADR-015 to ADR-017, ADR-018 (stage order superseded by ADR-019) and ADR-019 to ADR-028 are Accepted (see the index in `docs/DECISIONS.md`). ADR-001 to ADR-005, ADR-007 to ADR-014 stay Proposed until the owner signs off on the PRD.
+ADR-006 (MIT), ADR-015, ADR-016, ADR-018 (stage order superseded by ADR-019), ADR-019 to ADR-031 are Accepted; ADR-017 is Superseded by ADR-031 (see the index in `docs/DECISIONS.md`). ADR-001 to ADR-005, ADR-007 to ADR-014 stay Proposed until the owner signs off on the PRD.
 
 ## Waiting on the owner
 
@@ -249,6 +249,12 @@ Queued by the autonomous workflow. Claude does not attempt these.
 ## Session log
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
+
+### 2026-12-10 — ADR-031: gh recipe (supersedes ADR-017)
+
+- Docs and `.claude/` only. The `ship-task` skill now says `echo start && gh ...` with the sandbox disabled, `--body-file`, `git push origin HEAD` on its own. Merging a PR without the owner worked with this recipe (#104).
+- Review: `reviewer` on `opus` (touches `.claude/`); round 1 asked to limit the ADR's claims to the recorded evidence, use one `git push` form, and fix this log; done.
+- Previous merged PR (#104, tooling note): two review passes (one non-blocking round fixed), CI green on the first run of each commit.
 
 ### 2026-12-10 — TD-first focus (ADR-030, issue #90, docs and copy only)
 
