@@ -15,7 +15,8 @@ export function App() {
       <p className="mt-3 max-w-xl text-lg">
         Built for TD chequing PDF statements. Every figure is checked against
         the balances printed on the statement. Nothing leaves your browser. CSV
-        exports from other banks are accepted but untested.
+        exports from other banks are accepted but tested on synthetic files
+        only.
       </p>
       <Importer />
     </main>

@@ -708,7 +708,7 @@ Other facts from the same structure: every table page repeats the column header 
 
 **Decision.** B.
 
-- The first screen and the README say "TD chequing" and the three claims above, and only claims about this product (no named competitor) until each statement about another product is re-verified (M4 task 4).
+- The first screen and the README say "TD chequing", "nothing is uploaded" and "checked against the statement's own balances", and only claims about this product (no named competitor) until each statement about another product is re-verified (M4 task 4).
 - After launch the order is: a third real TD chequing fixture (AC-13), 12 or more months of real TD statements, fewer unrecognised lines, other TD account types, a TD credit card profile from a contributed layout (M8). Then what sets the app apart: a Canadian service catalog, more export formats, a TD guide page, offline install (M9).
 - Another bank is added only through contributed redacted layouts and a new ADR. CSV import for any bank stays, synthetic-tested only, with no new work.
 

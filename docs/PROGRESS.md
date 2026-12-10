@@ -43,7 +43,7 @@ Living document. Update it at the end of every working session. Never record sta
 1. Confirm the state: `git log --oneline -3 origin/main` and open PRs (REST curl if `gh` fails). Merges through the REST API were refused by the auto-mode classifier on #82 and #84; the owner merged them with `gh pr merge <n> --squash --delete-branch --match-head-commit <sha>`.
 2. **Owner, deploy (AC-11):** create the Cloudflare Pages project from `docs/DEPLOY.md` (Git integration, build `npm run build`, output `dist`, `NODE_VERSION=24`), run the `curl -I` checks there, send Claude the URL. Then Claude adds the live link and a CSP step to the README and records AC-11.
 3. **Owner, quick answers:** (a) the `UI/`, `.agents/`, `.codex/`, `AGENTS.md` decision (commit, gitignore or delete; they make the local `npm run verify` lint step fail); (b) final name and domain.
-4. **Claude, when asked:** record the README demo GIF from the synthetic demo data (AC-12). Non-blocking notes from the #82 review: reword the leftover "confirm it with a label" sentence in the AC-7 row.
+4. **Claude, when asked:** ~~record the README demo GIF~~ done 2026-12-10; the live link waits for the deploy. Non-blocking notes from the #82 review: reword the leftover "confirm it with a label" sentence in the AC-7 row.
 5. **Owner, launch (M4 tasks 6 to 8):** small launch to friends and classmates, one community post (check its self-promotion rules), five outside testers recorded without financial details (AC-15), then resume bullet and portfolio entry. Use `agent-skills:shipping-and-launch` for the pre-launch checklist only.
 
 **Cost note (2026-12-04 to 2026-12-08):** about $12 for five PRs (#80 to #84). Docs PRs need one Sonnet review; CSP changes need `opus` plus `ecc:security-reviewer`.
@@ -206,7 +206,7 @@ Queued by the autonomous workflow. Claude does not attempt these.
 - [ ] Optional, only if you ever get a CSV: `npm run fixture:dump` still works (`--description <n>` for an extra text column, `--deny-list /abs/path/deny.txt` for your own names and numbers). Its merchant map holds real merchant names: keep it outside the repository.
 - [x] AC-7, real-data check (settled 2026-12-06: recall 2 of 2) (replaces the written list unless you prefer it): `npm run dev`, drop your two real TD statements, and report counts only: recurring charges you expect, found, wrong; lines "Not recognised"; anything misread as a brand. Optionally write your list first (outside the repo) for a stricter check.
 - [ ] Open question 5: try one of your own statements in Digital ToolPad (and StatementSensei if convenient) and write down what each got right and wrong. Do not paste statement contents into any AI tool. Positioning only; matters for stage 2.
-- [ ] M4 (AC-12): record the README demo GIF from the synthetic demo data and add it to `README.md`.
+- [x] M4 (AC-12): README demo GIF recorded from the synthetic demo data (2026-12-10). The live link and CSP check step wait for the deploy.
 - [ ] M4 (task 1, AC-11): create the Cloudflare Pages project and deploy (steps in `docs/DEPLOY.md`), run the `curl -I` checks, then tell Claude the URL so the README gains the CSP step and the live link.
 - [ ] Keep real exports and statements in `~/Statements/` only (created, mode 700), never inside the repository.
 - [x] M0b-1: `npm run e2e` outside the sandbox. Covered by CI: the `verify` job runs the Playwright step and passed on PR #2.
@@ -248,6 +248,8 @@ Queued by the autonomous workflow. Claude does not attempt these.
 
 ## Session log
 
+Newest first. One entry per session: date, what changed, what was verified, what is next.
+
 ### 2026-12-10 — TD-first focus (ADR-030, issue #90, docs and copy only)
 
 - Re-checked the market (`docs/RESEARCH.md` section 16): comparable tools now exist, so PRD section 2 was narrowed. The owner confirmed TD offers no CSV download and that he has TD chequing only.
@@ -255,7 +257,11 @@ Queued by the autonomous workflow. Claude does not attempt these.
 - Copy: the first screen and the README now say "TD chequing" and name no other product.
 - Previous merged PR (#85, handoff): review rounds and first-run CI were not checked in this session.
 
-Newest first. One entry per session: date, what changed, what was verified, what is next.
+### 2026-12-10 — Demo GIF and #102 review notes (M4 task 2, AC-12 partly)
+
+- `docs/evidence/demo.gif` (four frames, 153 KB) recorded from the synthetic sample data only, and shown at the top of the README. AC-12 still needs the live link and the CSP check step, which wait for the deploy (#88).
+- #102 review notes fixed: first-screen CSV wording now matches the README ("tested on synthetic files only"), ADR-030 names the claims, session-log order.
+- Checked: `npm test` and `npx playwright test` results in the PR body.
 
 ### 2026-12-06 — Deploy prep (M4 task 1, AC-11)
 
