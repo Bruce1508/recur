@@ -13,8 +13,9 @@ export function App() {
         </span>
       </h1>
       <p className="mt-3 max-w-xl text-lg">
-        Add the PDF statements your bank lets you download, or its CSV exports.
-        Nothing leaves your browser.
+        Built for TD chequing PDF statements. Every figure is checked against
+        the balances printed on the statement. Nothing leaves your browser. CSV
+        exports from other banks are accepted but untested.
       </p>
       <Importer />
     </main>

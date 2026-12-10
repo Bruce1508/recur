@@ -1,6 +1,6 @@
 # Recur (working name)
 
-Recur turns the PDF statements your bank lets you download into a list of the recurring charges you are paying, what each costs per year, and one verified, merged CSV of every transaction. It exists because most people cannot say what they pay for every month, and the usual answer is to hand a bank login to a third party. Recur runs entirely in your browser: no bank login, no upload, no account.
+Recur is built first for TD. It turns the TD chequing PDF statements you download from online banking into a list of the recurring charges you are paying, what each costs per year, and one verified, merged CSV of every transaction. It exists because most people cannot say what they pay for every month, and the usual answer is to hand a bank login to a third party. Recur runs entirely in your browser: no bank login, no upload, no account.
 
 ![The recurring charges list](docs/evidence/recurring-light.png)
 
@@ -29,7 +29,7 @@ PDF: `extract` reads the text with pdf.js, `normalize` rebuilds lines, `detect` 
 
 ## Limitations
 
-- TD chequing PDF statements only. Another bank needs its own profile and redacted fixtures; see [CONTRIBUTING.md](CONTRIBUTING.md).
+- TD chequing PDF statements only, and TD is the focus (ADR-030): other TD account types and TD cards are untested until someone sends a layout. Another bank needs its own profile and redacted fixtures; see [CONTRIBUTING.md](CONTRIBUTING.md).
 - Two months of data cannot show a yearly charge. A large charge seen only once is listed separately as "could be yearly" and is not in the totals; the more months you drop in, the better yearly detection gets.
 - Recurring detection is a heuristic. Check the list against your own statements.
 - "Recur" is a working name and will change.
