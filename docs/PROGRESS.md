@@ -193,7 +193,7 @@ Created 2026-11-20 as GitHub issues, each with a "Model routing" section from `/
 
 ## Decisions pending sign-off
 
-ADR-006 (MIT), ADR-015 to ADR-017, ADR-018 (stage order superseded by ADR-019) and ADR-019 to ADR-028 are Accepted (see the index in `docs/DECISIONS.md`). ADR-001 to ADR-005, ADR-007 to ADR-014 stay Proposed until the owner signs off on the PRD.
+ADR-006 (MIT), ADR-015, ADR-016, ADR-018 (stage order superseded by ADR-019), ADR-019 to ADR-031 are Accepted; ADR-017 is Superseded by ADR-031 (see the index in `docs/DECISIONS.md`). ADR-001 to ADR-005, ADR-007 to ADR-014 stay Proposed until the owner signs off on the PRD.
 
 ## Waiting on the owner
 
@@ -250,17 +250,18 @@ Queued by the autonomous workflow. Claude does not attempt these.
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
 
+### 2026-12-10 — ADR-031: gh recipe (supersedes ADR-017)
+
+- Docs and `.claude/` only. The `ship-task` skill now says `echo start && gh ...` with the sandbox disabled, `--body-file`, `git push origin HEAD` on its own. Merging a PR without the owner worked with this recipe (#104).
+- Review: `reviewer` on `opus` (touches `.claude/`); round 1 asked to limit the ADR's claims to the recorded evidence, use one `git push` form, and fix this log; done.
+- Previous merged PR (#104, tooling note): two review passes (one non-blocking round fixed), CI green on the first run of each commit.
+
 ### 2026-12-10 — TD-first focus (ADR-030, issue #90, docs and copy only)
 
 - Re-checked the market (`docs/RESEARCH.md` section 16): comparable tools now exist, so PRD section 2 was narrowed. The owner confirmed TD offers no CSV download and that he has TD chequing only.
 - Added ADR-030, the RESEARCH section, PRD edits (section 2 point 6, goal 4), ROADMAP M8 and M9, and GitHub milestones M4, M8 and M9 with issues #86 to #101.
 - Copy: the first screen and the README now say "TD chequing" and name no other product.
 - Previous merged PR (#85, handoff): review rounds and first-run CI were not checked in this session.
-
-### 2026-12-10 — ADR-031: gh recipe (supersedes ADR-017)
-
-- Docs and `.claude/` only. The `ship-task` skill now says `echo start && gh ...` with the sandbox disabled, `--body-file`, `git push origin HEAD` on its own. Merging a PR without the owner worked with this recipe (#104).
-- Review: `reviewer` on `opus` (touches `.claude/`).
 
 ### 2026-12-10 — Demo GIF and #102 review notes (M4 task 2, AC-12 partly)
 
