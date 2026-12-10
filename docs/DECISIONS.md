@@ -35,6 +35,7 @@ A record is changed only by adding a new record that supersedes it. Statuses: Pr
 | 027 | Decoder cleaning rules found by the first evaluation run                                | Accepted (owner delegated, 2026-11-25)                                 |
 | 028 | Drop the CIBC credit card format (M7); one PDF format ships                             | Accepted (owner, 2026-11-25)                                           |
 | 029 | Claude may read and edit real statements; they still never enter the repository         | Accepted (owner's decision, 2026-12-02); supersedes the denial in 016  |
+| 030 | TD first: deepen one bank before adding another                                         | Accepted (owner, 2026-12-10); narrows the "second bank" clause of 028  |
 
 All records become Accepted when Bruce signs off on the PRD.
 
@@ -691,3 +692,26 @@ Other facts from the same structure: every table page repeats the column header 
 **Consequences.** Faster debugging against real layouts, without masked dumps. Statement contents that Claude reads are sent to the model provider's API; the owner accepts this. An edit to a file in `~/Statements/` changes the owner's only copy: keep a backup before asking for edits. Sessions started before this change keep the old sandbox until restarted. This supersedes the denial part of ADR-016 and the "never read by Claude" clauses of ADR-018 and ADR-019; where each file lives is unchanged.
 
 **Revisit when** a real name, number or amount reaches the repository or a PR, or the repository's visibility changes.
+
+---
+
+## ADR-030 — TD first: deepen one bank before adding another
+
+**Status.** Accepted (owner's decision, 2026-12-10). Narrows ADR-028's "second bank returns only through a new ADR" clause: another bank still needs a new ADR, but the order of work is now fixed.
+
+**Context.** The owner has TD chequing only (no TD card) and re-checked on 2026-12-10 that TD offers no CSV download, so PDF is the only route for TD customers. A market re-check on 2026-12-08 (`docs/RESEARCH.md` section 16) found that the gap in PRD section 2 is narrower than written: a browser-only subscription scanner for US banks and a paid, server-side statement converter for Canadian banks now exist. What neither was found to offer together: TD PDF support, nothing uploaded, no analytics, free and open source, and every figure checked against the statement's own balances.
+
+| Option                                    | Cost                                                                                           |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| A. Add banks next (RBC, Scotiabank, CIBC) | Needs real statements the owner does not have; each profile is unverified until a tester helps |
+| **B. Make TD solid first, then widen**    | Narrower claim at launch; the first public promise is "TD chequing" only                       |
+
+**Decision.** B.
+
+- The first screen and the README say "TD chequing" and the three claims above, and only claims about this product (no named competitor) until each statement about another product is re-verified (M4 task 4).
+- After launch the order is: a third real TD chequing fixture (AC-13), 12 or more months of real TD statements, fewer unrecognised lines, other TD account types, a TD credit card profile from a contributed layout (M8). Then what sets the app apart: a Canadian service catalog, more export formats, a TD guide page, offline install (M9).
+- Another bank is added only through contributed redacted layouts and a new ADR. CSV import for any bank stays, synthetic-tested only, with no new work.
+
+**Consequences.** Smaller audience at launch (TD chequing customers), higher trust in the one claim made. Tester recruiting targets TD customers first. AC-13 and AC-15 are unchanged.
+
+**Revisit when** five outside testers are recorded (AC-15) or a contributor offers a verified layout for another bank.

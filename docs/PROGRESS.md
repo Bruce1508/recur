@@ -2,7 +2,7 @@
 
 Living document. Update it at the end of every working session. Never record statement contents, merchant names from real statements, or account details here; counts and pass/fail only.
 
-**Last updated:** 2026-12-08 (work through #84)
+**Last updated:** 2026-12-10 (work through #85; ADR-030 TD first)
 
 ## Current status
 
@@ -31,6 +31,8 @@ Living document. Update it at the end of every working session. Never record sta
 **CI note:** the earlier `verify` failures were not code. `npx playwright install --with-deps chromium` failed because the runner could not resolve `*.ubuntu.com` (apt, `Temporary failure resolving`). A rerun passed. If it recurs, cache the Playwright browsers or retry that step, in its own branch.
 
 **Direction (ADR-021, Accepted 2026-11-25, PR #52):** the owner wants the app to help read unfamiliar transaction descriptions (a readout of where the money went), without an LLM and without training a model. Read ADR-021 and PRD §1a before touching M2 or M3. It did not change M5 and M6. The census was run (counts in the session log) and the ADR completed; the decoder core is merged (#53).
+
+**Direction (ADR-030, owner, 2026-12-10):** TD first. The owner has TD chequing only and TD offers no CSV, so the focus is making TD chequing solid, then differentiation. GitHub milestones and issues: **M4: Launch** (#37, #86 to #92), **M8: TD depth** (#93 to #97), **M9: Differentiation** (#98 to #101); each issue states its order. M8 and M9 are summarised in `docs/ROADMAP.md`.
 
 **State at the end of 2026-12-08 (read this first):** `main` is at PR #84 (`d41af27`), no open PRs, 710 unit tests and 48 Playwright tests, CI green on every merge. Merged since 2026-12-02: #79 (handoff), #80 (focus returns to Report on Close, refused-report e2e, help text on single charges), #81 and #82 (AC-7 recall counted from the real statements, then settled), #83 (README, CONTRIBUTING, dependency review: `npm audit` 0 vulnerabilities), #84 (build emits `dist/_headers` from the one CSP source, `public/404.html`, hashed-asset build check, `docs/DEPLOY.md`).
 
@@ -167,6 +169,8 @@ Created 2026-11-20 as GitHub issues, each with a "Model routing" section from `/
 | M2  | Recurring-charge detection                            | Code done   | 2026-11-25 | 2026-11-26 | Decoder, brand table, readout, recurring detection (AC-6, own suite); AC-7 Met: recall 2 of 2 on 2026-12-06                                              |
 | M3  | Product UI, demo mode, exports, trust features        | In progress | 2026-11-25 |            | Done: CSV, readout, labels, recurring list, demo, downloads, calendar, print, dark mode; left: download help text; FR-11 report done (2026-12-02)        |
 | M4  | Hardening, deployment, small launch, validation       | In progress | 2026-12-06 |            | Done: README, CONTRIBUTING, dependency review, deploy prep. Left: deploy, GIF, launch and testers                                                        |
+| M8  | TD depth (ADR-030)                                    | Open        |            |            | Issues #93 to #97; starts after the M4 launch                                                                                                            |
+| M9  | Differentiation (ADR-030)                             | Open        |            |            | Issues #98 to #101                                                                                                                                       |
 
 ## What the planning phase established
 
@@ -243,6 +247,13 @@ Queued by the autonomous workflow. Claude does not attempt these.
 | `gh` TLS failure (`x509 -26276`)                                             | Intermittent, also with the sandbox off; see Tooling note | Each session                               |
 
 ## Session log
+
+### 2026-12-10 — TD-first focus (ADR-030, issue #90, docs and copy only)
+
+- Re-checked the market (`docs/RESEARCH.md` section 16): comparable tools now exist, so PRD section 2 was narrowed. The owner confirmed TD offers no CSV download and that he has TD chequing only.
+- Added ADR-030, the RESEARCH section, PRD edits (section 2 point 6, goal 4), ROADMAP M8 and M9, and GitHub milestones M4, M8 and M9 with issues #86 to #101.
+- Copy: the first screen and the README now say "TD chequing" and name no other product.
+- Previous merged PR (#85, handoff): review rounds and first-run CI were not checked in this session.
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
 

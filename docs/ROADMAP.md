@@ -18,6 +18,8 @@ The earlier order was CSV first, PDF second (ADR-018). Stage 1 ships a useful pr
 | M5  | PDF extraction, line model, PDF fixture tooling           | 2     | 10–12 h | Dec 9–15     | M1         |
 | M6  | First PDF format (TD chequing) with reconciliation        | 2     | 14–16 h | Dec 16–23    | M5         |
 | M7  | ~~Second PDF format (CIBC credit card)~~ dropped, ADR-028 | 2     | —       | —            | —          |
+| M8  | TD depth (ADR-030)                                        | 3     | open    | after M4     | M4         |
+| M9  | Differentiation (ADR-030)                                 | 3     | open    | after M8     | M4         |
 
 **Stage 1 total: 52–64 hours (M2 and M3 grew with ADR-021). Stage 2 total: 24–28 hours (M7 dropped, ADR-028).** The owner reported more than 20 hours a week (2026-11-10). The dates are estimates, and mid-December exams will likely stretch stage 2.
 
@@ -260,6 +262,35 @@ The owner removed the CIBC credit card from the plan. Nothing below is scheduled
 
 ---
 
+## M8 — TD depth (ADR-030)
+
+**Objective.** Make TD chequing solid before any other bank. Tracked as GitHub milestone "M8: TD depth".
+
+**Tasks (issue order)**
+
+1. #93 Third real TD chequing statement and redacted fixtures (AC-13).
+2. #94 Twelve or more months of real TD statements: yearly charges, chain, speed.
+3. #95 Fewer "Not recognised" lines, from sourced rules only (ADR-021).
+4. #96 Other TD chequing types and TD savings, from tester layouts.
+5. #97 TD credit card profile, from a contributed layout (the owner has no TD card).
+
+**Done when** AC-13 is Met and the re-check counts on 12 or more real months are recorded in `docs/PROGRESS.md`.
+
+---
+
+## M9 — Differentiation (ADR-030)
+
+**Objective.** What sets the app apart once TD works. Tracked as GitHub milestone "M9: Differentiation".
+
+**Tasks (issue order)**
+
+1. #98 Canadian service catalog: plain names and cancel links (needs an ADR on the data source).
+2. #99 OFX export and an Actual Budget-ready CSV.
+3. #100 TD guide page: how to download statements.
+4. #101 Offline install (PWA; needs an ADR and the owner's approval for any CSP change).
+
+---
+
 ## Post-MVP backlog (unordered)
 
-More bank layouts through contributed fixtures · French-language files · offline PWA · dedicated worker for large batches · opt-in local persistence · password-protected PDFs · scanned PDFs (OCR) · OFX/QIF import and export · spending categories · a small published parser package for other developers.
+More bank layouts through contributed fixtures (after M8, new ADR) · French-language files · dedicated worker for large batches · opt-in local persistence · password-protected PDFs · scanned PDFs (OCR) · QIF import and export · spending categories · a small published parser package for other developers. Offline PWA and OFX export moved to M9.
