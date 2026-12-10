@@ -29,7 +29,9 @@ A second persona is added: **P4, the person who loses track of spending and cann
 4. Open-source statement parsers that support Canadian banks exist, but they need Python and native libraries, or they run on a server that receives the PDF (see `docs/RESEARCH.md` §2).
 5. Canada's consumer-driven banking framework had no confirmed launch date when checked on 2026-11-10, so automatic detection still means sharing bank credentials with an aggregator (`docs/RESEARCH.md` §12).
 
-The gap: no tool found is (a) fully client-side, (b) usable with Canadian banks' own files, and (c) able to detect recurring charges automatically.
+The gap, as first found on 2026-11-10: no tool found is (a) fully client-side, (b) usable with Canadian banks' own files, and (c) able to detect recurring charges automatically.
+
+6. **Narrowed on 2026-12-08** (`docs/RESEARCH.md` section 16, to be re-verified before public copy): a browser-only subscription scanner for US banks exists, and so does a paid, server-side converter for Canadian statements. What was not found together is TD PDF support, nothing uploaded, no analytics, free and open source, and figures checked against the statement's own balances. ADR-030 builds on that and puts TD first.
 
 ## 3. Users and use cases
 
@@ -50,6 +52,7 @@ P1 is the primary persona since ADR-018. P3 still matters: a recruiter, and a ca
 1. A product that is useful to the people who use it: someone with any Canadian bank can find their recurring charges in about a minute, at zero marginal cost.
 2. A tool that is correct or says it is not. Wrong numbers presented confidently are the worst outcome for a finance tool.
 3. A resume-grade project with one hard, explainable technical component: verified extraction of tabular financial data from PDFs, in the browser (stage 2).
+4. TD first (ADR-030): TD offers no CSV download, so a TD customer's only route is the PDF. Make TD chequing solid, and say so plainly, before adding another bank.
 
 **Non-goals**
 
