@@ -31,7 +31,7 @@ test("the merged ledger downloads as a CSV with formulas neutralised and sends n
   const link = page.getByRole("link", { name: "Download transactions (CSV)" });
   await expect(link).toBeVisible();
   await page.screenshot({
-    path: "docs/evidence/export-csv.png",
+    path: "docs/internal/evidence/export-csv.png",
     fullPage: true,
   });
 

@@ -200,7 +200,7 @@ test("two CSVs of one account chain; a missing first row of the second is report
     "a.csv then c.csv",
   );
   await page.screenshot({
-    path: "docs/evidence/chain-boundary.png",
+    path: "docs/internal/evidence/chain-boundary.png",
     fullPage: true,
   });
 });

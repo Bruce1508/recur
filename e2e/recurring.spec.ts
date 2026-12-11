@@ -27,7 +27,7 @@ test("the sample shows its recurring charges with evidence, a price change and a
     "Price changed from $45.00 to $49.00",
   );
   await page.getByTestId("recurring").screenshot({
-    path: "docs/evidence/recurring-light.png",
+    path: "docs/internal/evidence/recurring-light.png",
   });
   await row(page, "Streamflix")
     .getByText(/charge\(s\)/)
@@ -74,7 +74,7 @@ test("dark recurring section has no accessibility violations", async ({
   await page.getByRole("button", { name: "Try with sample data" }).click();
   await expect(rec(page)).toBeVisible();
   await page.getByTestId("recurring").screenshot({
-    path: "docs/evidence/recurring-dark.png",
+    path: "docs/internal/evidence/recurring-dark.png",
   });
   await scan(page);
 });
@@ -219,7 +219,7 @@ test("a large one-off sits in a collapsed section, outside the list, the total a
     "$20.00",
   );
   await rec(page).screenshot({
-    path: "docs/evidence/recurring-singles-open.png",
+    path: "docs/internal/evidence/recurring-singles-open.png",
   });
   await scan(page);
 

@@ -72,7 +72,7 @@ test("a PDF that reads can be reported: masked preview, same download, nothing s
   await expect(preview).toContainText("XXXX XXXXXX");
   await page.getByTestId("report-panel").scrollIntoViewIfNeeded();
   await page.screenshot({
-    path: "docs/evidence/report-preview.png",
+    path: "docs/internal/evidence/report-preview.png",
     fullPage: true,
   });
 

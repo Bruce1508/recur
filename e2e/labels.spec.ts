@@ -39,7 +39,7 @@ test("a name applies to every line with the same key and to no other", async ({
   await expect(row(page, "Not recognised")).toContainText("1$3.00");
   await expect(row(page, "^Total")).toContainText("$13.00");
   await page.screenshot({
-    path: "docs/evidence/labels-light.png",
+    path: "docs/internal/evidence/labels-light.png",
     fullPage: true,
   });
   const { violations } = await new AxeBuilder({ page })

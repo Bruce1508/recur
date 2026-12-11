@@ -17,3 +17,9 @@ private/
 # Built by the tools/ scripts (npm run fixture:dump, fixtures:check)
 .tooling/
 .playwright-mcp/
+
+# Local assistant and design-reference files that are not part of the product
+/.agents/
+/.codex/
+/AGENTS.md
+/UI/

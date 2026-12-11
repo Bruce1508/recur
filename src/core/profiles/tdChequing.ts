@@ -1,6 +1,6 @@
 import type { BankProfile } from "./types";
 
-// Written from the first masked layout dump (docs/PROGRESS.md, 2026-11-14). The dump masks names,
+// Written from the first masked layout dump (docs/internal/PROGRESS.md, 2026-11-14). The dump masks names,
 // so detection is by structure (the five column labels, a period, a starting balance), not by a
 // bank name. Revisit when a second deposit-account format needs telling apart.
 const PERIOD =

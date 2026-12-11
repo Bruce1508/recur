@@ -1,5 +1,5 @@
 // Synthetic TD-chequing-style statement, built from the geometry of the first reviewed dump
-// (docs/PROGRESS.md, 2026-11-14): amounts right-aligned at fixed right edges, header labels centred
+// (docs/internal/PROGRESS.md, 2026-11-14): amounts right-aligned at fixed right edges, header labels centred
 // over their columns (so their left edges are further left), month+day dates with no space, a
 // balance only on the last row of each day, and (ADR-026) the header at the same height on every
 // page, a balance-forward row at the top of pages 2 and later, a page total at a fixed height drawn

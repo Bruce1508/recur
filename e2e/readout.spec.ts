@@ -63,7 +63,7 @@ test("the readout groups by name, keeps unknown visible and adds up", async ({
     "Pay Acme, Tim Hortons",
   );
   await page.screenshot({
-    path: "docs/evidence/readout-light.png",
+    path: "docs/internal/evidence/readout-light.png",
     fullPage: true,
   });
   await scan(page);
@@ -86,7 +86,7 @@ test("dark readout has no accessibility violations", async ({ page }) => {
   await drop(page, "a.csv", csv);
   await expect(page.getByTestId("readout")).toBeVisible();
   await page.screenshot({
-    path: "docs/evidence/readout-dark.png",
+    path: "docs/internal/evidence/readout-dark.png",
     fullPage: true,
   });
   await scan(page);

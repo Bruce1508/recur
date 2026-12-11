@@ -23,7 +23,10 @@ const tdPdf = makeTextPdf(
 );
 
 const shot = (page: Page, name: string) =>
-  page.screenshot({ path: `docs/evidence/theme-${name}.png`, fullPage: true });
+  page.screenshot({
+    path: `docs/internal/evidence/theme-${name}.png`,
+    fullPage: true,
+  });
 
 const scan = async (page: Page) => {
   const { violations } = await new AxeBuilder({ page })
@@ -51,7 +54,7 @@ test("download help opens with the TD steps and has none", async ({ page }) => {
   await help.getByText("How to download your statements").click();
   await expect(help.getByText("Go to Statements & Documents.")).toBeVisible();
   await page.screenshot({
-    path: "docs/evidence/download-help.png",
+    path: "docs/internal/evidence/download-help.png",
     fullPage: true,
   });
   await scan(page);
@@ -108,7 +111,7 @@ test("results state does not scroll sideways at phone width (320 px)", async ({
   );
   expect(overflow).toBeLessThanOrEqual(0);
   await page.screenshot({
-    path: "docs/evidence/phone-width.png",
+    path: "docs/internal/evidence/phone-width.png",
     fullPage: true,
   });
 });
