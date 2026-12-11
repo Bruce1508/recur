@@ -2,12 +2,12 @@
 
 A static, client-only web app: drop the transaction files a Canadian bank lets you download (CSV exports first, PDF statements second; ADR-018), get a list of recurring charges and a verified, merged transaction CSV. No backend, no telemetry, no LLM at runtime. Statement data never leaves the browser.
 
-Read on demand, not every session: `docs/PRD.md` (scope, acceptance criteria), `docs/ARCHITECTURE.md` (design), `docs/DECISIONS.md` (ADRs), `docs/RESEARCH.md` (verified versions and prior art), `docs/ROADMAP.md` (milestones), `docs/PROGRESS.md` (current state).
+Read on demand, not every session: `docs/PRD.md` (scope, acceptance criteria), `docs/ARCHITECTURE.md` (design), `docs/DECISIONS.md` (ADRs), `docs/RESEARCH.md` (verified versions and prior art), `docs/internal/ROADMAP.md` (milestones), `docs/internal/PROGRESS.md` (current state).
 
 ## Start of every session
 
-1. Read `docs/PROGRESS.md` to find the current milestone.
-2. Read that milestone's section in `docs/ROADMAP.md`.
+1. Read `docs/internal/PROGRESS.md` to find the current milestone.
+2. Read that milestone's section in `docs/internal/ROADMAP.md`.
 3. Work only on that milestone. Anything else goes in the backlog, not the code.
 
 ## Architecture in brief
@@ -74,7 +74,7 @@ A change is finished only when all of these pass: `npm run typecheck`, `npm run 
 
 ## Documentation rules
 
-- End of every session: update `docs/PROGRESS.md` (milestone table, acceptance tracker, a session-log entry).
+- End of every session: update `docs/internal/PROGRESS.md` (milestone table, acceptance tracker, a session-log entry).
 - Decision changed: add a new ADR in `docs/DECISIONS.md`; do not edit accepted ones.
 - Dependency added or bumped: update `docs/RESEARCH.md` §5.
 - Scope changed: update `docs/PRD.md` and say so in the session log.
@@ -105,6 +105,6 @@ Work ships through pull requests. `main` changes only by squash-merge.
 
 - Use the `ship-task` skill for every task: branch, tests first, `npm run verify`, PR, `reviewer` agent, CI green, squash-merge.
 - Merge only when CI is green and the `reviewer` agent returns APPROVE. At most two fix rounds; then leave the PR open and report.
-- Update `docs/PROGRESS.md` inside the task's own PR.
-- Tasks that need the owner (real statements, fixture review, manual checks, accounts, launch posts) go under "Waiting on the owner" in `docs/PROGRESS.md`. Do not attempt them.
+- Update `docs/internal/PROGRESS.md` inside the task's own PR.
+- Tasks that need the owner (real statements, fixture review, manual checks, accounts, launch posts) go under "Waiting on the owner" in `docs/internal/PROGRESS.md`. Do not attempt them.
 - Claude Code configuration lives in `.claude/`: `settings.json` (permissions, sandbox, hooks), `hooks/` (guard and formatter, tested by `node --test .claude/hooks/guard.test.mjs`), `agents/reviewer.md`, `skills/ship-task/`, `rules/skill-selection.md` (which installed skill to use for which task; ADR-023). Change it through a PR with an ADR.

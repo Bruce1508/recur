@@ -1,6 +1,7 @@
 {
   "name": "recur",
   "version": "0.0.0",
+  "description": "Client-only web app: TD chequing PDF statements to a verified transaction CSV and a recurring-charge list. Nothing is uploaded.",
   "private": true,
   "type": "module",
   "license": "MIT",

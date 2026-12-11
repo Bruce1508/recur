@@ -40,18 +40,18 @@ The earlier order was CSV first, PDF second (ADR-018). Stage 1 ships a useful pr
 
 A milestone is done only when all of these are true:
 
-- [ ] Its acceptance criteria pass, with the evidence noted in `docs/PROGRESS.md`.
+- [ ] Its acceptance criteria pass, with the evidence noted in `docs/internal/PROGRESS.md`.
 - [ ] `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` pass locally and in CI.
 - [ ] New logic in `src/core/` has tests; core coverage is at or above 90% of lines.
 - [ ] No real statement or export data is in the repository; the fixture privacy check passes.
-- [ ] Docs are updated: `docs/PROGRESS.md` always; `docs/DECISIONS.md` if a decision changed; `docs/RESEARCH.md` if a dependency was added.
+- [ ] Docs are updated: `docs/internal/PROGRESS.md` always; `docs/DECISIONS.md` if a decision changed; `docs/RESEARCH.md` if a dependency was added.
 - [ ] Work is merged to `main` in small commits with clear messages.
 
 ---
 
 ## M0 — Validation gate and project bootstrap (done 2026-11-10)
 
-Scaffold, CSP placeholder, CI job `verify`, privacy probe, and the gate decision **go**. Target formats then: TD chequing and CIBC credit card (CIBC dropped later, ADR-028). Details are in `docs/PROGRESS.md`. One item stays open and does not block anything: the owner's test of existing tools (open question 5).
+Scaffold, CSP placeholder, CI job `verify`, privacy probe, and the gate decision **go**. Target formats then: TD chequing and CIBC credit card (CIBC dropped later, ADR-028). Details are in `docs/internal/PROGRESS.md`. One item stays open and does not block anything: the owner's test of existing tools (open question 5).
 
 ---
 
@@ -178,7 +178,7 @@ ADR-021: the main results screen is the readout (FR-17): where the money went by
 - AC-11, AC-12 and AC-15.
 - All stage 1 acceptance criteria pass on the deployed build.
 
-**Verification.** Release checklist and the validation notes in `docs/PROGRESS.md`.
+**Verification.** Release checklist and the validation notes in `docs/internal/PROGRESS.md`.
 
 **Done when** the site is live and the validation result (support more banks, change scope, or stop) is recorded. PDF stage 2 already ran before M4 (ADR-019).
 
@@ -205,7 +205,7 @@ ADR-021: the main results screen is the readout (FR-17): where the money went by
 - The CSP question from `docs/RESEARCH.md` §8 is answered and the policy updated: is `connect-src 'none'` possible, and is `'wasm-unsafe-eval'` needed?
 - Minimum supported browser versions are recorded.
 
-**Verification.** Unit tests for `normalize`; the round-trip test; a short written note of real-PDF quirks in `docs/PROGRESS.md`.
+**Verification.** Unit tests for `normalize`; the round-trip test; a short written note of real-PDF quirks in `docs/internal/PROGRESS.md`.
 
 **Done when** a real statement's text is available as a reviewed, redacted fixture and the pipeline up to `LineDocument` is tested.
 
@@ -274,7 +274,7 @@ The owner removed the CIBC credit card from the plan. Nothing below is scheduled
 4. #96 Other TD chequing types and TD savings, from tester layouts.
 5. #97 TD credit card profile, from a contributed layout (the owner has no TD card).
 
-**Done when** AC-13 is Met and the re-check counts on 12 or more real months are recorded in `docs/PROGRESS.md`.
+**Done when** AC-13 is Met and the re-check counts on 12 or more real months are recorded in `docs/internal/PROGRESS.md`.
 
 ---
 

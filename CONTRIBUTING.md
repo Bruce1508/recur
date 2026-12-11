@@ -29,3 +29,7 @@ Real statements never enter this repository. The repository may hold synthetic f
 - Parsing and reconciliation fail closed: return `mismatch` or `unverifiable`, never guess.
 - No new dependency without approval; pin exact versions. No analytics, remote fonts, CDN scripts or requests to another origin.
 - New logic in `src/core/` comes with tests in the same change. Never weaken or skip a failing test.
+
+## How this repository is developed
+
+The project is built with an AI coding assistant working through pull requests, under rules a person wrote and reviews. `CLAUDE.md` and `.claude/` hold those rules: a guard hook that blocks pushes to `main`, force pushes and unapproved dependencies, a separate `reviewer` agent that must approve every pull request, and a skill that fixes the order of work. Decisions are recorded in [docs/DECISIONS.md](docs/DECISIONS.md). The running log, roadmap and test screenshots live in [docs/internal/](docs/internal/). You do not need any of this to contribute: the commands above and `npm run verify` are enough.

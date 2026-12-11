@@ -64,7 +64,7 @@ test("dark empty and results states have no accessibility violations", async ({
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
   await page.screenshot({
-    path: "docs/evidence/dark-empty.png",
+    path: "docs/internal/evidence/dark-empty.png",
     fullPage: true,
   });
   await scan(page);
@@ -76,7 +76,7 @@ test("dark empty and results states have no accessibility violations", async ({
   await expect(page.getByText(/^Verified:/).first()).toBeVisible();
   await expect(page.getByRole("alert")).toBeVisible();
   await page.screenshot({
-    path: "docs/evidence/dark-results.png",
+    path: "docs/internal/evidence/dark-results.png",
     fullPage: true,
   });
   await scan(page);

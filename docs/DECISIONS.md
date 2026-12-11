@@ -37,6 +37,7 @@ A record is changed only by adding a new record that supersedes it. Statuses: Pr
 | 029 | Claude may read and edit real statements; they still never enter the repository         | Accepted (owner's decision, 2026-12-02); supersedes the denial in 016  |
 | 030 | TD first: deepen one bank before adding another                                         | Accepted (owner, 2026-12-10); narrows the "second bank" clause of 028  |
 | 031 | Run `gh` with the sandbox disabled and a harmless prefix; supersedes 017                | Accepted (owner asked for it, 2026-12-10)                              |
+| 032 | Working documents move to `docs/internal/`; local assistant files are ignored           | Accepted (owner, 2026-12-11)                                           |
 
 All records become Accepted when Bruce signs off on the PRD.
 
@@ -266,7 +267,7 @@ All records become Accepted when Bruce signs off on the PRD.
 - The sandbox excludes `gh`, `git push/fetch/pull` and Playwright runs (macOS TLS and local-server constraints). These run with full access, so the guard hook is their only check.
 - The pre-approved dependency list equals the "Use" rows of `docs/RESEARCH.md` §5. Anything else needs the owner.
 - The claude-mem plugin is disabled for this project because it sends tool output to a third-party inference service. The ECC GateGuard hook is turned off with `ECC_GATEGUARD=off` to remove per-call gates.
-- Tasks that need the owner are queued in `docs/PROGRESS.md`.
+- Tasks that need the owner are queued in `docs/internal/PROGRESS.md`.
 
 **Consequences.** Faster delivery with no human in the merge loop. A model reviewing a model is weaker than a human reviewer; CI, golden and mutation tests and the fresh-context reviewer carry the weight. Each PR costs roughly two or three agent runs. Hooks run outside the sandbox and are a text heuristic.
 
@@ -344,7 +345,7 @@ All records become Accepted when Bruce signs off on the PRD.
 
 ## ADR-020 — Checkpoint and totals reconciliation; amount columns found from the amounts
 
-**Context.** The first real layout dump (TD chequing, 2026-11-14, see `docs/PROGRESS.md`) showed two facts that the design in ADR-003 and ADR-004 did not foresee.
+**Context.** The first real layout dump (TD chequing, 2026-11-14, see `docs/internal/PROGRESS.md`) showed two facts that the design in ADR-003 and ADR-004 did not foresee.
 
 1. A balance is printed only on the last row of each day, plus on the opening row, not on every row. `reconcile` returns `unverifiable` as soon as one row lacks a balance, so this statement could never be Verified. By hand, every printed balance equals the previous printed balance plus the deposits minus the withdrawals of the rows between them, and the total row equals the sums, so the data does support a check.
 2. The header labels are centred over their columns while the amounts are right-aligned, 16 to 24 points further right. Matching an amount to the header whose right edge is nearest picks the wrong column.
@@ -733,6 +734,25 @@ Other facts from the same structure: every table page repeats the column header 
 
 **Decision.** B. `.claude/skills/ship-task/SKILL.md` steps 10 and 13 are changed to match. The flag still goes through the normal permission flow, so nothing is bypassed. No change to permissions or the sandbox.
 
-**Consequences.** Agents can open, update and merge PRs without the owner. If the recipe starts failing, stop after two tries and give the owner the exact command (full 40-character SHA from `git rev-parse HEAD`), as `docs/PROGRESS.md` already says.
+**Consequences.** Agents can open, update and merge PRs without the owner. If the recipe starts failing, stop after two tries and give the owner the exact command (full 40-character SHA from `git rev-parse HEAD`), as `docs/internal/PROGRESS.md` already says.
 
 **Revisit when** a Claude Code update changes how excluded commands run, or the standalone form works again.
+
+---
+
+## ADR-032 — Working documents move to `docs/internal/`; local assistant files are ignored
+
+**Status.** Accepted (owner's decision, 2026-12-11).
+
+**Context.** The repository is the project's public face, and a recruiter or contributor opens it first. The root `docs/` mixed the design documents a reader wants (requirements, architecture, decisions, research, deployment) with working material: an 800-line session log with cost notes and waiting-on-owner lists, the roadmap, and 19 test screenshots. Four untracked paths (`UI/`, `.agents/`, `.codex/`, `AGENTS.md`) held another assistant's configuration and a style reference extracted from a third-party product, which has no licence to be republished.
+
+**Decision.**
+
+- `docs/PROGRESS.md`, `docs/ROADMAP.md` and `docs/evidence/` move to `docs/internal/`. Every path in code, tests, `CLAUDE.md`, `.claude/`, the pull request template and the documents is updated; the history of the moved files is kept (`git mv`). Mentions of the old paths inside accepted ADRs are updated as pointers only; no decision text changed.
+- `UI/`, `.agents/`, `.codex/` and `AGENTS.md` are added to `.gitignore`. They stay on the owner's machine.
+- `CLAUDE.md` and `.claude/` stay, because they carry the review and guard rules that make the pull-request workflow safe. `CONTRIBUTING.md` explains them in one paragraph.
+- The README gains a CI badge and links the design documents; working notes are linked once as `docs/internal/`.
+
+**Consequences.** The top level of the repository shows source, tests, tooling and a small set of design documents. Git history still contains every earlier version of every file; it is not rewritten (rewriting published history needs the owner's separate approval). Closes issue #86.
+
+**Revisit when** the history itself needs to be cleaned, or the repository moves to an organisation.

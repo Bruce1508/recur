@@ -24,7 +24,7 @@ test("the sample data loads with one click, verifies, and makes no request", asy
     page.getByTestId("readout").getByRole("row", { name: /Ironworks Gym/ }),
   ).toBeVisible();
   await page.getByTestId("readout").screenshot({
-    path: "docs/evidence/demo-loaded.png",
+    path: "docs/internal/evidence/demo-loaded.png",
   });
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
