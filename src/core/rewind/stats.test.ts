@@ -358,4 +358,69 @@ describe("buildRewind properties", () => {
       }),
     );
   });
+  test("the streak is the longest run of covered days with no spending line", () => {
+    fc.assert(
+      fc.property(arbRows, (rows) => {
+        const r = run(rows);
+        const spendDates = new Set(
+          rows
+            .filter(
+              (t) =>
+                t.amount < 0 &&
+                !isNonPlace(decodeDescription(t.description, ctx).merchantKey),
+            )
+            .map((t) => t.date),
+        );
+        const covered = new Set<string>();
+        for (const { period } of stmts(rows))
+          for (let d = period.start; d <= period.end; d = addDays(d, 1))
+            covered.add(d);
+        let best = 0;
+        let cur = 0;
+        let prev = "";
+        for (const d of [...covered].sort()) {
+          cur = spendDates.has(d)
+            ? 0
+            : prev !== "" && addDays(prev, 1) === d
+              ? cur + 1
+              : 1;
+          prev = d;
+          best = Math.max(best, cur);
+        }
+        expect(r?.noSpendStreak?.days ?? 0).toBe(best);
+        expect(r?.coveredDays).toBe(covered.size);
+      }),
+    );
+  });
+
+  test("places are ranked by visits, money, name; the top fives are the heads of those rankings", () => {
+    fc.assert(
+      fc.property(arbRows, (rows) => {
+        const r = run(rows);
+        if (!r) return;
+        const byMoney = [...r.places].sort(
+          (a, b) =>
+            b.money - a.money ||
+            b.visits - a.visits ||
+            (a.name < b.name ? -1 : 1),
+        );
+        for (let i = 1; i < r.places.length; i++) {
+          const a = r.places[i - 1];
+          const b = r.places[i];
+          if (!a || !b) continue;
+          expect(
+            a.visits > b.visits ||
+              (a.visits === b.visits &&
+                (a.money > b.money ||
+                  (a.money === b.money && a.name < b.name))),
+          ).toBe(true);
+        }
+        expect(r.topByVisits).toEqual(r.places.slice(0, 5));
+        expect(r.topByMoney).toEqual(byMoney.slice(0, 5));
+        expect(r.spendingByDay.reduce((s, d) => s + d.amount, 0)).toBe(
+          r.moneyOut.value - r.nonPlace.money,
+        );
+      }),
+    );
+  });
 });
