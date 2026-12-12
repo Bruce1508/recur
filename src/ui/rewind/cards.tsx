@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { formatCents } from "../../core/money";
 import type { RecurringSeries } from "../../core/recurring/types";
 import type {
@@ -38,13 +38,31 @@ export function Checked({ verified }: { verified: boolean }) {
   return (
     <p className="mt-4 inline-block rounded-pill bg-paper/85 px-3 py-1 text-sm font-bold text-ink">
       {verified
-        ? "✓ Verified against the statement"
+        ? "Verified against the statement"
         : "Not verified: from a statement that did not check out"}
     </p>
   );
 }
 
-const BIG = "font-display text-4xl font-black leading-tight sm:text-5xl";
+const BIG =
+  "story-reveal font-display text-4xl font-black leading-[1.02] tracking-tight sm:text-5xl";
+const H2 = "font-display text-3xl font-black leading-tight tracking-tight";
+const FIGURE =
+  "story-reveal font-display text-4xl font-black leading-[1.02] tracking-tight";
+
+/** A whole number that counts up from zero (CSS only); the real number is what assistive tech reads. */
+function CountUp({ to }: { to: number }) {
+  return (
+    <>
+      <span className="sr-only">{to}</span>
+      <span
+        aria-hidden="true"
+        className="count-up"
+        style={{ "--to": to } as CSSProperties}
+      />
+    </>
+  );
+}
 
 /** The story's cards, in order. */
 export function rewindCards(
@@ -67,7 +85,6 @@ export function rewindCards(
       tone: "bg-blurple text-paper",
       body: (
         <div className="space-y-4">
-          <p className="font-hand text-lg">Rewind</p>
           <h2 className={BIG}>Your year, from your statements.</h2>
           <p className="text-lg">
             {longDate(r.period.start)} to {longDate(r.period.end)},{" "}
@@ -86,10 +103,9 @@ export function rewindCards(
       tone: "bg-canary-note",
       body: (
         <div className="space-y-4">
-          <p className="font-hand text-lg">It all started on</p>
           <h2 className={BIG}>{longDate(first.date)}</h2>
           <p className="text-xl">
-            at <strong>{first.place}</strong>:
+            Your first purchase of the year, at <strong>{first.place}</strong>:
           </p>
           <Receipt className="text-xl" ids={first.ids}>
             {formatCents(first.amount)}
@@ -108,7 +124,6 @@ export function rewindCards(
     tone: "bg-mint-note",
     body: (
       <div className="space-y-4">
-        <p className="font-hand text-lg">Money moved</p>
         <Receipt as="h2" className={BIG} ids={r.moneyOut.ids} after=" went out">
           {formatCents(r.moneyOut.value)}
         </Receipt>
@@ -145,7 +160,6 @@ export function rewindCards(
         "visits",
         "Your top places",
         "bg-sky-wash",
-        "The places you went back to",
         [],
         r.unnamed.count,
         r.unnamed.verified,
@@ -157,7 +171,6 @@ export function rewindCards(
         "visits",
         "Your top places",
         "bg-sky-wash",
-        "The places you went back to",
         r.topByVisits.map((p) => ({
           ...p,
           figure: `${p.visits} visit${p.visits === 1 ? "" : "s"}`,
@@ -169,7 +182,6 @@ export function rewindCards(
         "spend",
         "Where the money went",
         "bg-salmon-wash",
-        "The places that got the most",
         r.topByMoney.map((p) => ({
           ...p,
           figure: <Receipt ids={p.ids}>{formatCents(p.money)}</Receipt>,
@@ -246,9 +258,9 @@ function raceCard(race: Rewind["race"]): StoryCard {
     tone: "bg-canary-note",
     body: (
       <div className="space-y-4">
-        <p className="font-hand text-lg">The race</p>
-        <h2 className="font-display text-3xl font-black">{raceStory(race)}</h2>
-        <table className="w-full table-fixed text-center text-xs">
+        <h2 className={H2}>The race for number one</h2>
+        <p className="text-xl">{raceStory(race)}</p>
+        <table className="w-full table-fixed text-center text-sm">
           <caption className="sr-only">
             Rank by visits each month among your top places; a dash means no
             visit that month
@@ -314,14 +326,13 @@ function repeatCard(series: readonly RecurringSeries[]): StoryCard {
     tone: "bg-sky-wash",
     body: (
       <div className="space-y-4">
-        <p className="font-hand text-lg">On repeat</p>
         {series.length === 0 ? (
-          <h2 className="font-display text-3xl font-black">
+          <h2 className={H2}>
             No subscriptions turned up in these statements.
           </h2>
         ) : (
           <>
-            <h2 className="font-display text-3xl font-black">
+            <h2 className={H2}>
               {confirmed.length} charge{confirmed.length === 1 ? "" : "s"} on
               repeat, {formatCents(total)} a year
             </h2>
@@ -367,10 +378,8 @@ function daysCard(r: Rewind): StoryCard {
       <div className="space-y-4">
         {day && (
           <>
-            <p className="font-hand text-lg">Your biggest day</p>
-            <h2 className="font-display text-3xl font-black">
-              {longDate(day.date)}
-            </h2>
+            <h2 className={H2}>Your biggest day</h2>
+            <p className={FIGURE}>{longDate(day.date)}</p>
             <Receipt className="text-xl" ids={day.ids} after=" in one day.">
               {formatCents(day.amount)}
             </Receipt>
@@ -379,10 +388,11 @@ function daysCard(r: Rewind): StoryCard {
         )}
         {streak && (
           <>
-            <p className="font-hand text-lg">Your longest quiet stretch</p>
-            <h2 className="font-display text-3xl font-black">
-              {streak.days} day{streak.days === 1 ? "" : "s"} without spending
-            </h2>
+            <h2 className={`${H2} pt-4`}>Your longest quiet stretch</h2>
+            <p className={FIGURE}>
+              <CountUp to={streak.days} /> day{streak.days === 1 ? "" : "s"}{" "}
+              without spending
+            </p>
             <p>
               {longDate(streak.start)} to {longDate(streak.end)}.
             </p>
@@ -405,18 +415,18 @@ function weekCard(r: Rewind): StoryCard {
       <div className="space-y-4">
         {wd && (
           <>
-            <p className="font-hand text-lg">Your busiest day of the week</p>
-            <h2 className={BIG}>{WEEKDAYS[wd.weekday]}s</h2>
+            <h2 className={H2}>Your busiest day of the week</h2>
+            <p className={BIG}>{WEEKDAYS[wd.weekday]}s</p>
             <p className="text-xl">{wd.lines} purchases.</p>
           </>
         )}
         {month && (
           <>
-            <p className="font-hand text-lg">Your busiest month</p>
-            <h2 className="font-display text-3xl font-black">
+            <h2 className={`${H2} pt-4`}>Your busiest month</h2>
+            <p className={FIGURE}>
               {monthName(month.month)}
               {month.partial ? " (part of the month loaded)" : ""}
-            </h2>
+            </p>
             <Receipt className="text-xl" ids={month.ids} after=" spent.">
               {formatCents(month.amount)}
             </Receipt>
@@ -433,7 +443,6 @@ function placesCard(
   id: string,
   title: string,
   tone: string,
-  kicker: string,
   rows: readonly { name: string; figure: ReactNode; verified: boolean }[],
   unnamed: number,
   verified: boolean,
@@ -444,8 +453,7 @@ function placesCard(
     tone,
     body: (
       <div className="space-y-4">
-        <p className="font-hand text-lg">{kicker}</p>
-        <h2 className="font-display text-3xl font-black">{title}</h2>
+        <h2 className={H2}>{title}</h2>
         {rows.length === 0 && (
           <p className="text-xl">
             We could not name any of the places this time.
@@ -462,7 +470,7 @@ function placesCard(
               <span className="text-right">
                 <span className="block">{p.figure}</span>
                 {!p.verified && (
-                  <span className="block text-xs">not verified</span>
+                  <span className="block text-sm">not verified</span>
                 )}
               </span>
             </li>
@@ -512,10 +520,9 @@ export function personalityCard(
     tone: "bg-sky-wash",
     body: (
       <div className="space-y-4">
-        <p className="font-hand text-lg">Your money personality</p>
         <Illustration id={p.id} />
         <h2 className={BIG}>{p.name}</h2>
-        <p className="text-xl">{p.line}</p>
+        <p className="text-xl">Your money personality. {p.line}</p>
         <p className="text-sm">{personalityWhy(p, f)}</p>
       </div>
     ),
@@ -529,13 +536,16 @@ function titleCard(title: string): StoryCard {
     tone: "bg-salmon-wash",
     body: (
       <div className="space-y-4">
-        <p className="font-hand text-lg">If your year were a book</p>
-        <div className="rounded-2xl border-4 border-ink bg-paper p-6 shadow-sheet">
-          <h2 className="font-display text-4xl font-black leading-tight">
+        <h2 className={H2}>Your year as a title</h2>
+        <div className="rounded-2xl border-4 border-ink bg-paper p-6">
+          <p className="font-display text-2xl font-black leading-tight tracking-tight sm:text-3xl">
             {title}
-          </h2>
+          </p>
           <p className="mt-6 text-sm">Written by your statements</p>
         </div>
+        <p className="text-xl">
+          If your year were a book, this would be its title.
+        </p>
       </div>
     ),
   };
@@ -562,8 +572,7 @@ export function verifiedCard(checks: readonly StatementCheck[]): StoryCard {
     tone: "bg-mint-note",
     body: (
       <div className="space-y-4">
-        <p className="font-hand text-lg">Every number, checked</p>
-        <h2 className="font-display text-3xl font-black">
+        <h2 className={H2}>
           {ok} of {checks.length} statement{checks.length === 1 ? "" : "s"}{" "}
           Verified
         </h2>

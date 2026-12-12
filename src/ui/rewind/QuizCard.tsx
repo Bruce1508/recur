@@ -16,8 +16,10 @@ export function QuizCard({ quiz, visits }: { quiz: Quiz; visits: number }) {
 
   return (
     <div className="space-y-4">
-      <p className="font-hand text-lg">Quick quiz</p>
-      <h2 className="font-display text-3xl font-black" id="quiz-question">
+      <h2
+        className="font-display text-3xl font-black leading-tight tracking-tight"
+        id="quiz-question"
+      >
         Which place did you visit most?
       </h2>
       <ul className="space-y-2" aria-labelledby="quiz-question">
@@ -34,7 +36,7 @@ export function QuizCard({ quiz, visits }: { quiz: Quiz; visits: number }) {
                 onClick={() => setPicked(i)}
               >
                 {name}
-                {isRight && " ✓ number one"}
+                {isRight && ": the number one"}
                 {isWrong && " (not this one)"}
               </button>
             </li>

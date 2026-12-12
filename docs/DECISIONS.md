@@ -811,3 +811,22 @@ Other facts from the same structure: every table page repeats the column header 
 **Consequences.** PRD goals, personas and acceptance criteria are rewritten (M10 step 1). New milestones M10 to M12. Open issues #108, #99 and #98 are re-ordered behind Rewind.
 
 **Revisit when** five outside testers have tried it (AC-15), or the demo shows people do not go on to load their own statements.
+
+---
+
+## ADR-035 — Route `taste-skill:design-taste-frontend` for the Rewind visual system
+
+**Status.** Accepted (owner's decision, 2026-12-12, on the #111 review question 5). Amends ADR-023's routing table; no earlier decision is reversed.
+
+**Context.** Issue #122 (the Rewind visual and motion system) names `taste-skill:design-taste-frontend`. `.claude/rules/skill-selection.md` lists `taste-skill:*` as not routed, so using it needs this process. Asked on 2026-12-12 whether to drop it or route it, the owner chose to route it.
+
+| Option                                                      | Cost                                                                                         |
+| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| A. Drop it; use `agent-skills:frontend-ui-engineering` only | No art-direction pass; the story keeps its first-draft look                                  |
+| **B. Route it for Rewind visual work only**                 | One more skill to read; its stack-specific advice must be filtered through this repo's rules |
+
+**Decision.** B. `taste-skill:design-taste-frontend` is routed for visual and motion work on the Rewind story in `src/ui/rewind/` and `src/index.css` (#122, and later Rewind visual changes). `agent-skills:frontend-ui-engineering` stays required for all `src/ui/` work. Repo rules beat the skill: no remote fonts or CDN assets (CSP, ADR-009), no `useEffect` or timers (ADR-022), no new dependency without the owner, no unsolicited `.md` files.
+
+**Consequences.** One new row in `.claude/rules/skill-selection.md`; the "not routed" list names the exception.
+
+**Revisit when** the skill misleads twice (skill-selection policy 5), or Rewind's visual work is done.
