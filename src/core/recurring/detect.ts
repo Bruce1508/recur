@@ -21,7 +21,7 @@ const CARD_WORDS = new Set([
   "THANK",
 ]);
 /** Moving money, not buying: transfers, cash and card payments (a bill named "PAYMENT" is a charge). */
-const notACharge = (key: string): boolean => {
+export const notACharge = (key: string): boolean => {
   const words = key.split(/[^A-Z0-9]+/);
   return (
     words.some((w) => NOT_A_CHARGE.has(w)) ||
