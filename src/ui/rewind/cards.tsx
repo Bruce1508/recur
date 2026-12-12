@@ -574,9 +574,9 @@ export function verifiedCard(checks: readonly StatementCheck[]): StoryCard {
         </p>
         {bad.length > 0 && (
           <ul className="space-y-2">
-            {bad.map((c) => (
+            {bad.map((c, i) => (
               <li
-                key={`${c.period.start}-${c.period.end}`}
+                key={`${c.period.start}-${c.period.end}-${i}`}
                 className="rounded-2xl bg-paper/70 px-3 py-2"
               >
                 {longDate(c.period.start)} to {longDate(c.period.end)}:{" "}

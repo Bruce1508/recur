@@ -31,7 +31,9 @@ export function Rewind({
 }) {
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
+  // Built only while the story is open: loading files must not pay for a story nobody plays (AC-9).
   const cards = useMemo(() => {
+    if (!open) return [];
     const ctx = { brands: BRANDS, labels: labelMap(labels) };
     const r = buildRewind(transactions, statements, ctx, verifiedStatementIds);
     const series = splitSingleCharge(detectRecurring(transactions, ctx)).main;
@@ -49,15 +51,15 @@ export function Rewind({
         status: reconcile(s).status,
       })),
     });
-  }, [transactions, statements, verifiedStatementIds, labels]);
+  }, [open, transactions, statements, verifiedStatementIds, labels]);
   const book = useMemo(
     () => ({
-      byId: new Map(transactions.map((t) => [t.id, t])),
+      byId: open ? new Map(transactions.map((t) => [t.id, t])) : new Map(),
       verifiedIds: verifiedStatementIds,
     }),
-    [transactions, verifiedStatementIds],
+    [open, transactions, verifiedStatementIds],
   );
-  if (cards.length === 0) return null;
+  if (transactions.length === 0) return null;
 
   return (
     <section className="rounded-3xl bg-blurple p-5 text-paper shadow-sheet sm:p-8 print:hidden">
@@ -74,7 +76,7 @@ export function Rewind({
       >
         Play your Rewind
       </button>
-      {open && (
+      {open && cards.length > 0 && (
         <Receipts value={book}>
           <StoryPlayer
             cards={cards}

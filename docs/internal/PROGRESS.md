@@ -276,6 +276,7 @@ Newest first. One entry per session: date, what changed, what was verified, what
   - Screenshots: `rewind-receipt-390.png`, `rewind-verified-390.png`, `rewind-unverified-390.png`.
 - Not wired: On repeat's yearly costs are projections, not sums of lines, so they have no receipt. The series evidence is already in the recurring list.
 - PR #136 (#120) review: approved on the first round. CI passed on the first run.
+- **CI failure on the first run, fixed:** AC-9 (twelve one-year CSVs under 5 s) measured 5,626 ms on CI. `Rewind.tsx` rebuilt the stats, recurring series, a second ledger and every statement's reconciliation on each file change, even when the story was never opened. The cards are now built only while the story is open. Locally, the 12-CSV time fell from 2.2–3.3 s to 1.25–1.34 s (`main` at #136: 2.2 s). Review note done: the Verified card's list keys include the index.
 - Verified: `npm run verify` (830 tests); `npx playwright test` (55 passed).
 - Next: #122, the visual and motion system (taste-skill routed by ADR, as the owner chose).
 
