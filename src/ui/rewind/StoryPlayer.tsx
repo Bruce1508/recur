@@ -50,9 +50,12 @@ const isControl = (t: EventTarget) =>
  */
 export function StoryPlayer({
   cards,
+  summary,
   onClose,
 }: {
   cards: readonly StoryCard[];
+  /** Shown under the summary's buttons (the share card). */
+  summary?: ReactNode;
   onClose: () => void;
 }) {
   const [state, dispatch] = useReducer(
@@ -194,6 +197,7 @@ export function StoryPlayer({
                     See the details
                   </button>
                 </div>
+                {summary}
               </div>
             )}
           </div>

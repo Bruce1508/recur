@@ -12,10 +12,13 @@ import {
   trustedBalanceChange,
 } from "../../core/rewind/personality";
 import { buildRewind } from "../../core/rewind/stats";
+import { yearTitle } from "../../core/rewind/story";
 import type { ParsedStatement, Transaction } from "../../core/types";
 import { rewindCards } from "./cards";
 import { Receipts } from "./receipts";
+import { ShareCard } from "./ShareCard";
 import { StoryPlayer } from "./StoryPlayer";
+import type { ShareInput } from "./shareImage";
 
 /** The "Play your Rewind" entry point and the story it opens. */
 export function Rewind({
@@ -32,25 +35,34 @@ export function Rewind({
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   // Built only while the story is open: loading files must not pay for a story nobody plays (AC-9).
-  const cards = useMemo(() => {
-    if (!open) return [];
+  const story = useMemo(() => {
+    if (!open) return null;
     const ctx = { brands: BRANDS, labels: labelMap(labels) };
     const r = buildRewind(transactions, statements, ctx, verifiedStatementIds);
     const series = splitSingleCharge(detectRecurring(transactions, ctx)).main;
-    if (!r) return [];
+    if (!r) return null;
     const features = personalityFeatures(
       r,
       series.length,
       trustedBalanceChange(statements, buildLedger(statements)),
     );
     const type = pickPersonality(features);
-    return rewindCards(r, series, {
+    const cards = rewindCards(r, series, {
       personality: type ? { type, features } : null,
       checks: statements.map((s) => ({
         period: s.period,
         status: reconcile(s).status,
       })),
     });
+    const share: ShareInput = {
+      rewind: r,
+      statementsVerified: statements.every(
+        (s) => reconcile(s).status === "verified",
+      ),
+      title: yearTitle(r),
+      ...(type ? { personality: type.name } : {}),
+    };
+    return { cards, share };
   }, [open, transactions, statements, verifiedStatementIds, labels]);
   const book = useMemo(
     () => ({
@@ -76,10 +88,11 @@ export function Rewind({
       >
         Play your Rewind
       </button>
-      {open && cards.length > 0 && (
+      {open && story && (
         <Receipts value={book}>
           <StoryPlayer
-            cards={cards}
+            cards={story.cards}
+            summary={<ShareCard input={story.share} />}
             onClose={() => {
               setOpen(false);
               opener.current?.focus();
