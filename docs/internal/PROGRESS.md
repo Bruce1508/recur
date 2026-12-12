@@ -269,6 +269,7 @@ Newest first. One entry per session: date, what changed, what was verified, what
 
 - **Scope changed.** `docs/PRD.md` v0.6 reads as Rewind: summary, personas (P1 is now the curious TD customer on a phone), goals, non-goals (no comparisons with other people, no Spotify branding, no judgement), §8 scope, new §9a (shared definitions, the fifteen v1 cards, the six personality types with starting thresholds), NFR-8 phone first, NFR-9 motion, AC-19 to AC-33.
 - Owner answers to the #111 review questions: name **Rewind** (no trademark search yet); unnamed and non-place lines left out of place cards with a count shown; day-based cards say "by the date on your statement"; Steady Saver from the balance change; phone-first story in scope. Still open: `taste-skill` routing for #122.
+- Review round 1 (REQUEST_CHANGES, fixed): missing months no longer count as no-spend days or months ("covered day"); personality types qualify only at or above threshold with minimum data, All-Rounder when none qualifies; Steady Saver only on verified, gap-free statements; non-place list widened (ATM, card payments, cheques, loans); first purchase says "a place we could name".
 - Verified: `npm run verify` (docs only).
 - Next: #112, the stats core.
 
