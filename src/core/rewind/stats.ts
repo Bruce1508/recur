@@ -23,6 +23,13 @@ export interface Rewind {
   readonly moneyIn: Evidence & { readonly value: Cents };
   readonly spendingLines: number;
   readonly spendingDays: number;
+  /** Spending per day with spending, oldest first. */
+  readonly spendingByDay: readonly {
+    readonly date: PlainDate;
+    readonly amount: Cents;
+  }[];
+  /** Days inside a loaded statement's period. */
+  readonly coveredDays: number;
   /** Every place, ranked by visits. */
   readonly places: readonly Place[];
   readonly topByVisits: readonly Place[];
@@ -115,12 +122,11 @@ function push<K, V>(m: Map<K, V[]>, k: K, v: V): void {
   else m.set(k, [v]);
 }
 
-/** Days inside some statement's period or holding a transaction, sorted. */
+/** Days inside some statement's period (PRD §9a "covered day"), sorted. */
 function coveredDays(
   statements: readonly Pick<ParsedStatement, "period">[],
-  transactions: readonly Transaction[],
 ): PlainDate[] {
-  const days = new Set<PlainDate>(transactions.map((t) => t.date));
+  const days = new Set<PlainDate>();
   for (const { period } of statements)
     for (let d = period.start; d <= period.end; d = addDays(d, 1)) days.add(d);
   return [...days].sort(cmp);
@@ -212,7 +218,7 @@ export function buildRewind(
       biggestDay = { date, amount, ...evidence(rows, verifiedIds) };
   }
 
-  const covered = coveredDays(statements, transactions);
+  const covered = coveredDays(statements);
   let noSpendStreak: Rewind["noSpendStreak"];
   let run: { start: PlainDate; days: number } | undefined;
   let prev: PlainDate | undefined;
@@ -295,6 +301,10 @@ export function buildRewind(
     moneyIn: { value: -spent(inn), ...evidence(inn, verifiedIds) },
     spendingLines: spending.length,
     spendingDays: byDay.size,
+    spendingByDay: [...byDay]
+      .map(([date, rows]) => ({ date, amount: spent(rows) }))
+      .sort((a, b) => cmp(a.date, b.date)),
+    coveredDays: covered.length,
     places,
     topByVisits,
     topByMoney,
