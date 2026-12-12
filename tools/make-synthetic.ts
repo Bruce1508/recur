@@ -15,7 +15,7 @@ export interface Entry {
 }
 
 // mulberry32: a tiny seeded generator, so a seed always gives the same ledger.
-function prng(seed: number): () => number {
+export function prng(seed: number): () => number {
   let s = seed | 0;
   return () => {
     s = (s + 0x6d2b79f5) | 0;

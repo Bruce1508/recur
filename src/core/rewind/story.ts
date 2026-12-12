@@ -36,18 +36,22 @@ export interface Quiz {
   readonly answer: number;
 }
 
-/**
- * "Guess your number one place" (AC-26): the number one by visits and up to three others from the
- * top five, in an order fixed by a hash of the names. Null with fewer than two places.
- */
-export function quizOf(r: Pick<Rewind, "topByVisits">): Quiz | null {
-  const top = r.topByVisits.slice(0, 4).map((p) => p.name);
-  const right = top[0];
-  if (right === undefined || top.length < 2) return null;
-  const seed = top.join("\n");
-  const options = top
+const byHash = (seed: string) => (names: readonly string[]) =>
+  names
     .map((name) => ({ name, key: hash53(`${seed}\n${name}`) }))
     .sort((x, y) => (x.key < y.key ? -1 : x.key > y.key ? 1 : 0))
     .map((o) => o.name);
+
+/**
+ * "Guess your number one place" (AC-26): the number one by visits and three others picked from
+ * the rest of the top five, in an order fixed by a hash of the names. Null with fewer than two
+ * places.
+ */
+export function quizOf(r: Pick<Rewind, "topByVisits">): Quiz | null {
+  const top = r.topByVisits.slice(0, 5).map((p) => p.name);
+  const right = top[0];
+  if (right === undefined || top.length < 2) return null;
+  const order = byHash(top.join("\n"));
+  const options = order([right, ...order(top.slice(1)).slice(0, 3)]);
   return { options, answer: options.indexOf(right) };
 }

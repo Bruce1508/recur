@@ -61,7 +61,27 @@ describe("quizOf", () => {
     const q = quizOf(r(["A", "B", "C", "D", "E"]));
     expect(q?.options).toHaveLength(4);
     expect(q?.options[q.answer]).toBe("A");
-    expect(new Set(q?.options)).toEqual(new Set(["A", "B", "C", "D"]));
+    for (const o of q?.options ?? [])
+      expect(["A", "B", "C", "D", "E"]).toContain(o);
+    expect(new Set(q?.options).size).toBe(4);
+  });
+
+  test("the wrong options come from the rest of the top five, so the fifth can appear", () => {
+    const sets = [
+      ["A", "B", "C", "D", "E"],
+      ["Q", "R", "S", "T", "U"],
+      ["Acme", "Bay", "Cloud", "Demo", "Echo"],
+      ["V", "W", "X", "Y", "Z"],
+      ["M", "N", "O", "P", "K"],
+    ];
+    const fifths = sets.filter((s) => {
+      const q = quizOf(r(s));
+      expect(q?.options).toHaveLength(4);
+      expect(q?.options[q.answer]).toBe(s[0]);
+      for (const o of q?.options ?? []) expect(s).toContain(o);
+      return q?.options.includes(s[4] ?? "");
+    });
+    expect(fifths.length).toBeGreaterThan(0);
   });
 
   test("two or three places give that many options", () => {

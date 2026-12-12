@@ -21,21 +21,22 @@ test("the sample shows its recurring charges with evidence, a price change and a
   await page.getByRole("button", { name: "Try with sample data" }).click();
   await expect(rec(page)).toBeVisible();
   await expect(row(page, "Streamflix")).toContainText("Monthly");
-  await expect(row(page, "Streamflix")).toContainText("$16.99");
-  await expect(row(page, "Maple Rent")).toContainText("$1,200.00");
-  await expect(row(page, "Ironworks Gym")).toContainText(
-    "Price changed from $45.00 to $49.00",
+  await expect(row(page, "Streamflix")).toContainText("$18.99");
+  await expect(row(page, "Streamflix")).toContainText(
+    "Price changed from $16.99 to $18.99",
   );
+  await expect(row(page, "Cloudbox Storage")).toContainText("$2.99");
+  await expect(row(page, "Ironworks Gym")).toContainText("$49.00");
   await page.getByTestId("recurring").screenshot({
     path: "docs/internal/evidence/recurring-light.png",
   });
   await row(page, "Streamflix")
     .getByText(/charge\(s\)/)
     .click();
-  await expect(row(page, "Streamflix").getByRole("listitem")).toHaveCount(15);
+  await expect(row(page, "Streamflix").getByRole("listitem")).toHaveCount(12);
   await expect(row(page, "Domainhouse")).toContainText("Yearly");
-  await expect(row(page, "Domainhouse")).toContainText("2027-02-14");
-  await expect(rec(page)).not.toContainText("13 months or more");
+  await expect(row(page, "Domainhouse")).toContainText("2026-12-30");
+  await expect(rec(page)).toContainText("The files cover about 12 month(s)");
   await expect(rec(page).getByTestId("recurring-total")).toBeVisible();
   await scan(page);
 });
@@ -112,7 +113,7 @@ test("the downloads match what is on screen, and the calendar reads back", async
   expect(csvRows).toEqual(onScreen);
   expect(csvRows).not.toContain("Streamflix");
   expect(csv).toContain(
-    "Maple Rent,Monthly,1200.00,no,,1200.00,14400.00,2026-04-01,High",
+    "Ironworks Gym,Monthly,49.00,no,,49.00,588.00,2026-01-12,High",
   );
 
   const icsDownload = page.waitForEvent("download");
@@ -121,8 +122,8 @@ test("the downloads match what is on screen, and the calendar reads back", async
     .click();
   const ics = readFileSync(await (await icsDownload).path(), "utf8");
   expect(ics.startsWith("BEGIN:VCALENDAR\r\n")).toBe(true);
-  expect(ics).toContain("SUMMARY:Maple Rent\r\n");
-  expect(ics).toContain("DTSTART;VALUE=DATE:20260401\r\n");
+  expect(ics).toContain("SUMMARY:Ironworks Gym\r\n");
+  expect(ics).toContain("DTSTART;VALUE=DATE:20260112\r\n");
   expect(ics).not.toContain("Streamflix");
   expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(onScreen.length);
 });
