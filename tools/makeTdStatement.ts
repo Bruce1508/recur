@@ -149,7 +149,7 @@ export function makeTdStatement(spec: TdSpec): TdStatement {
     };
     const printBalance = (cents: number, y: number) =>
       amount(cents, BALANCE_RIGHT, y, cents < 0 ? "OD" : "");
-    put(`Page ${p + 1} of ${pageCount}`, 270, 760);
+    put(`Page ${p + 1} of ${pageCount}`, 270, HEADER_Y - 14);
     if (p === 0) {
       put("FAKE BANK CHEQUING STATEMENT", 69.1, 80);
       put(spec.period, 300, 100);

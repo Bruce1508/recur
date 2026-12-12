@@ -131,8 +131,11 @@ export function parse(doc: LineDocument, profile: BankProfile): ParseResult {
       continue;
     }
 
+    // Only lines above the table header: a transaction description is below it and must never
+    // stand in for the page counter.
     const counter = profile.pageCounter
       ? lines
+          .slice(0, header.index)
           .map((l) => profile.pageCounter?.exec(l.text))
           .find((m) => m != null)
       : null;

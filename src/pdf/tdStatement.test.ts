@@ -715,4 +715,36 @@ describe("a total row printed without its label", () => {
     const got = await bareRun(bareMade.pdf, noCounter);
     expect(got.result?.status).toBe("unverifiable");
   });
+
+  test("a description that looks like a page counter cannot hide a missing last page", async () => {
+    const spoofed = makeTdStatement({
+      ...SPEC,
+      unlabelledTotal: true,
+      lastPageTotalOnce: true,
+      days: SPEC.days.map((d, i) =>
+        i === 0
+          ? {
+              ...d,
+              rows: d.rows.map((r, k) =>
+                k === 0 ? { ...r, desc: "FAKE COFFEE PAGE 1 OF 1" } : r,
+              ),
+            }
+          : d,
+      ),
+    });
+    const pdf = clone(spoofed.pdf);
+    pdf.pages.pop();
+    const first = pdf.pages[0];
+    if (!first) throw new Error("no page");
+    // The real counter of the surviving page is unreadable; the description must not replace it.
+    first.items = first.items.filter((i) => !/^Page \d+ of \d+$/.test(i.str));
+    const got = await bareRun(pdf);
+    expect(got.result?.status).not.toBe("verified");
+  });
+
+  test("a labelled statement with a once-printed last total verifies on complete page counters", async () => {
+    const labelled = makeTdStatement({ ...SPEC, lastPageTotalOnce: true });
+    const got = await bareRun(labelled.pdf);
+    expect(got.result?.status).toBe("verified");
+  });
 });
