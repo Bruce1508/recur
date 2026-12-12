@@ -14,8 +14,10 @@ import {
   personalityWhy,
   raceStory,
   rewindCards,
+  verifiedCard,
 } from "./cards";
 import { ILLUSTRATION_ALT } from "./illustrations";
+import { receiptLines } from "./receipts";
 
 let n = 0;
 const tx = (
@@ -320,10 +322,74 @@ describe("personality and title cards", () => {
       new Set(["s"]),
     );
     if (!r) throw new Error("no rewind");
-    const ids = rewindCards(r, [], { type, features: f }).map((c) => c.id);
+    const ids = rewindCards(r, [], { personality: { type, features: f } }).map(
+      (c) => c.id,
+    );
     expect(ids.slice(-2)).toEqual(["personality", "title"]);
     expect(rewindCards(r, []).map((c) => c.id)).not.toContain("personality");
     const title = rewindCards(r, []).at(-1);
     expect(renderToString(title?.body)).toContain("Acme Coffee");
+  });
+});
+
+describe("receipts and the Verified card", () => {
+  test("receipt lines add up to the figure to the cent, oldest first", () => {
+    const rows = [
+      tx("2025-01-03", "ACME COFFEE #1_V", -450),
+      tx("2025-01-02", "STREAMLY* 14.99_V", -1499),
+      tx("2025-01-04", "PAYROLL ACME", 100000),
+    ];
+    const r = buildRewind(
+      rows,
+      [{ id: "s", period: { start: "2025-01-01", end: "2025-01-31" } }],
+      { brands: DEMO_ALIASES },
+      new Set(["s"]),
+    );
+    if (!r) throw new Error("no rewind");
+    const book = {
+      byId: new Map(rows.map((t) => [t.id, t])),
+      verifiedIds: new Set(["s"]),
+    };
+    const out = receiptLines(r.moneyOut.ids, book);
+    expect(out.total).toBe(r.moneyOut.value);
+    expect(out.rows.map((t) => t.date)).toEqual(["2025-01-02", "2025-01-03"]);
+    expect(receiptLines(r.moneyIn.ids, book).total).toBe(r.moneyIn.value);
+    for (const p of r.places)
+      expect(receiptLines(p.ids, book).total).toBe(p.money);
+  });
+
+  test("the Verified card counts statements and names the ones that did not check out", () => {
+    const all = renderToString(
+      verifiedCard([
+        {
+          period: { start: "2025-01-01", end: "2025-01-31" },
+          status: "verified",
+        },
+      ]).body,
+    ).replaceAll("<!-- -->", "");
+    expect(all).toContain("1 of 1 statement Verified");
+    expect(all).toContain("every figure in this story is checked");
+    const mixed = renderToString(
+      verifiedCard([
+        {
+          period: { start: "2025-01-01", end: "2025-01-31" },
+          status: "verified",
+        },
+        {
+          period: { start: "2025-02-01", end: "2025-02-28" },
+          status: "unverifiable",
+        },
+        {
+          period: { start: "2025-03-01", end: "2025-03-31" },
+          status: "mismatch",
+        },
+      ]).body,
+    ).replaceAll("<!-- -->", "");
+    expect(mixed).toContain("1 of 3 statements Verified");
+    expect(mixed).toContain(
+      "February 1, 2025 to February 28, 2025: <strong>Cannot verify</strong>",
+    );
+    expect(mixed).toContain("<strong>Mismatch</strong>");
+    expect(mixed).not.toContain("January 1, 2025 to");
   });
 });

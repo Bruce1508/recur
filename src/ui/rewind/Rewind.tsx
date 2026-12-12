@@ -3,6 +3,7 @@ import { buildLedger } from "../../core/ledger";
 import { BRANDS } from "../../core/merchant/brands";
 import { labelMap } from "../../core/merchant/labels";
 import type { LabelFile } from "../../core/merchant/types";
+import { reconcile } from "../../core/reconcile";
 import { detectRecurring } from "../../core/recurring/detect";
 import { splitSingleCharge } from "../../core/recurring/split";
 import {
@@ -13,6 +14,7 @@ import {
 import { buildRewind } from "../../core/rewind/stats";
 import type { ParsedStatement, Transaction } from "../../core/types";
 import { rewindCards } from "./cards";
+import { Receipts } from "./receipts";
 import { StoryPlayer } from "./StoryPlayer";
 
 /** The "Play your Rewind" entry point and the story it opens. */
@@ -40,8 +42,21 @@ export function Rewind({
       trustedBalanceChange(statements, buildLedger(statements)),
     );
     const type = pickPersonality(features);
-    return rewindCards(r, series, type ? { type, features } : null);
+    return rewindCards(r, series, {
+      personality: type ? { type, features } : null,
+      checks: statements.map((s) => ({
+        period: s.period,
+        status: reconcile(s).status,
+      })),
+    });
   }, [transactions, statements, verifiedStatementIds, labels]);
+  const book = useMemo(
+    () => ({
+      byId: new Map(transactions.map((t) => [t.id, t])),
+      verifiedIds: verifiedStatementIds,
+    }),
+    [transactions, verifiedStatementIds],
+  );
   if (cards.length === 0) return null;
 
   return (
@@ -60,13 +75,15 @@ export function Rewind({
         Play your Rewind
       </button>
       {open && (
-        <StoryPlayer
-          cards={cards}
-          onClose={() => {
-            setOpen(false);
-            opener.current?.focus();
-          }}
-        />
+        <Receipts value={book}>
+          <StoryPlayer
+            cards={cards}
+            onClose={() => {
+              setOpen(false);
+              opener.current?.focus();
+            }}
+          />
+        </Receipts>
       )}
     </section>
   );
