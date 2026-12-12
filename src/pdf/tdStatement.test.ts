@@ -242,8 +242,10 @@ describe("TD chequing, synthetic PDF through the whole path", () => {
     const r = await extractPdf(makeTextPdf(pdf));
     if (!r.ok) throw new Error(r.reason);
     const doc = normalize(r.doc);
-    const strict = parse(doc, tdChequing);
-    const lax = parse(doc, { ...tdChequing, lastPageRepeatsTotal: false });
+    // Without a page counter the repeated total is the only end marker, so the rule bites.
+    const { pageCounter: _counter, ...noCounter } = tdChequing;
+    const strict = parse(doc, noCounter);
+    const lax = parse(doc, { ...noCounter, lastPageRepeatsTotal: false });
     if (!strict.ok || !lax.ok) throw new Error("parse failed");
     expect(strict.statement.warnings).toContain(
       "the last page of the statement was not found",
@@ -577,5 +579,172 @@ describe("TD chequing, synthetic PDF through the whole path", () => {
       });
       expect(ok.result).toEqual({ status: "verified", method: "checkpoints" });
     });
+  });
+});
+
+describe("a total row printed without its label", () => {
+  // Like the real statements: no Total label, and the last page's total drawn once.
+  const bareMade = makeTdStatement({
+    ...SPEC,
+    unlabelledTotal: true,
+    lastPageTotalOnce: true,
+  });
+  const bareRun = async (pdf: PdfSpec, profile = tdChequing) => {
+    const r = await extractPdf(makeTextPdf(pdf));
+    if (!r.ok) throw new Error(r.reason);
+    const parsed = parse(normalize(r.doc), profile);
+    return { parsed, result: parsed.ok ? reconcile(parsed.statement) : null };
+  };
+
+  test("reads the same transactions as the labelled statement and verifies", async () => {
+    const want = await bareRun(made.pdf);
+    const got = await bareRun(bareMade.pdf);
+    if (!want.parsed.ok || !got.parsed.ok) throw new Error("parse failed");
+    expect(got.parsed.statement.warnings).toEqual([]);
+    expect(
+      got.parsed.statement.transactions.map((t) => [
+        t.date,
+        t.description,
+        t.amount,
+        t.balanceAfter,
+      ]),
+    ).toEqual(
+      want.parsed.statement.transactions.map((t) => [
+        t.date,
+        t.description,
+        t.amount,
+        t.balanceAfter,
+      ]),
+    );
+    expect(got.result?.status).toBe("verified");
+  });
+
+  test("the fees block below the total is still not read as a transaction", async () => {
+    const got = await bareRun(bareMade.pdf);
+    if (!got.parsed.ok) throw new Error("parse failed");
+    expect(got.parsed.statement.transactions).toHaveLength(7);
+  });
+
+  test("every transaction row removed gives a mismatch", async () => {
+    for (const r of bareMade.rows) {
+      const pdf = clone(bareMade.pdf);
+      const page = pdf.pages[r.page];
+      if (!page) throw new Error("no page");
+      const drop = new Set(onRow(pdf, r));
+      page.items = page.items.filter((i) => !drop.has(i));
+      const got = await bareRun(pdf);
+      expect(got.result?.status).not.toBe("verified");
+    }
+  });
+
+  test("a total that is one cent off gives a mismatch, not verified", async () => {
+    const pdf = clone(bareMade.pdf);
+    const t = bareMade.totals[0];
+    const page = pdf.pages[0];
+    if (!t || !page) throw new Error("no page");
+    const item = page.items.find(
+      (i) =>
+        t.ys.some((y) => Math.abs(i.y - y) < 1) &&
+        i.str === formatAmount(t.withdrawals),
+    );
+    if (!item) throw new Error("no total figure");
+    item.str = formatAmount(t.withdrawals + 1);
+    const got = await bareRun(pdf);
+    expect(got.result?.status).not.toBe("verified");
+  });
+
+  test("a page whose total lines are all missing stays unverifiable", async () => {
+    const pdf = clone(bareMade.pdf);
+    const page = pdf.pages[0];
+    const t = bareMade.totals[0];
+    if (!page || !t) throw new Error("no page");
+    page.items = page.items.filter(
+      (i) => !t.ys.some((y) => Math.abs(i.y - y) < 1),
+    );
+    const got = await bareRun(pdf);
+    if (!got.parsed.ok) throw new Error("parse failed");
+    expect(got.parsed.statement.warnings).toContain(
+      "page 1 has rows but no total row",
+    );
+    expect(got.result?.status).toBe("unverifiable");
+  });
+
+  test("a profile that does not allow it still fails closed", async () => {
+    const got = await bareRun(bareMade.pdf, {
+      ...tdChequing,
+      unlabelledTotal: false,
+    });
+    expect(got.result?.status).not.toBe("verified");
+  });
+
+  test("a labelled statement is read exactly as before", async () => {
+    const strict = await bareRun(made.pdf, {
+      ...tdChequing,
+      unlabelledTotal: false,
+    });
+    const lax = await bareRun(made.pdf);
+    expect(lax.parsed).toEqual(strict.parsed);
+  });
+
+  test("with the total drawn twice on the last page it verifies too", async () => {
+    const both = makeTdStatement({ ...SPEC, unlabelledTotal: true });
+    const got = await bareRun(both.pdf);
+    expect(got.result?.status).toBe("verified");
+  });
+
+  test("a last page that is missing gives unverifiable, never verified", async () => {
+    const pdf = clone(bareMade.pdf);
+    pdf.pages.pop();
+    const got = await bareRun(pdf);
+    expect(got.result?.status).toBe("unverifiable");
+  });
+
+  test("page counters that skip a page give unverifiable", async () => {
+    const pdf = clone(bareMade.pdf);
+    const item = pdf.pages[1]?.items.find((i) =>
+      /^Page \d+ of \d+$/.test(i.str),
+    );
+    if (!item) throw new Error("no page counter");
+    item.str = "Page 3 of 3";
+    const got = await bareRun(pdf);
+    expect(got.result?.status).toBe("unverifiable");
+  });
+
+  test("a profile with no page counter cannot accept a single last-page total", async () => {
+    const { pageCounter: _drop, ...noCounter } = tdChequing;
+    const got = await bareRun(bareMade.pdf, noCounter);
+    expect(got.result?.status).toBe("unverifiable");
+  });
+
+  test("a description that looks like a page counter cannot hide a missing last page", async () => {
+    const spoofed = makeTdStatement({
+      ...SPEC,
+      unlabelledTotal: true,
+      lastPageTotalOnce: true,
+      days: SPEC.days.map((d, i) =>
+        i === 0
+          ? {
+              ...d,
+              rows: d.rows.map((r, k) =>
+                k === 0 ? { ...r, desc: "FAKE COFFEE PAGE 1 OF 1" } : r,
+              ),
+            }
+          : d,
+      ),
+    });
+    const pdf = clone(spoofed.pdf);
+    pdf.pages.pop();
+    const first = pdf.pages[0];
+    if (!first) throw new Error("no page");
+    // The real counter of the surviving page is unreadable; the description must not replace it.
+    first.items = first.items.filter((i) => !/^Page \d+ of \d+$/.test(i.str));
+    const got = await bareRun(pdf);
+    expect(got.result?.status).not.toBe("verified");
+  });
+
+  test("a labelled statement with a once-printed last total verifies on complete page counters", async () => {
+    const labelled = makeTdStatement({ ...SPEC, lastPageTotalOnce: true });
+    const got = await bareRun(labelled.pdf);
+    expect(got.result?.status).toBe("verified");
   });
 });

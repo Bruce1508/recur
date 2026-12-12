@@ -38,6 +38,7 @@ A record is changed only by adding a new record that supersedes it. Statuses: Pr
 | 030 | TD first: deepen one bank before adding another                                         | Accepted (owner, 2026-12-10); narrows the "second bank" clause of 028  |
 | 031 | Run `gh` with the sandbox disabled and a harmless prefix; supersedes 017                | Accepted (owner asked for it, 2026-12-10)                              |
 | 032 | Working documents move to `docs/internal/`; local assistant files are ignored           | Accepted (owner, 2026-12-11)                                           |
+| 033 | TD statements without a Total label: unlabelled total row and a page counter            | Accepted (owner asked for the real-data run, 2026-12-12)               |
 
 All records become Accepted when Bruce signs off on the PRD.
 
@@ -756,3 +757,31 @@ Other facts from the same structure: every table page repeats the column header 
 **Consequences.** The top level of the repository shows source, tests, tooling and a small set of design documents. Git history still contains every earlier version of every file; it is not rewritten (rewriting published history needs the owner's separate approval). Closes issue #86.
 
 **Revisit when** the history itself needs to be cleaned, or the repository moves to an organisation.
+
+---
+
+## ADR-033 — TD statements without a Total label: unlabelled total row and a page counter
+
+**Status.** Accepted (2026-12-12). Extends ADR-020 and ADR-026; no earlier decision is reversed.
+
+**Context.** The owner added twelve consecutive real TD chequing statements (one account, about a year). Eight read and verified; four (consecutive, Nov to Mar of the owner's file) failed with "no transactions were read". Counts only, no statement text: on those four statements the `Total` label is missing from the extracted text of every page, and the last page shows its total once, at the bottom, instead of twice. The parser could not find the total row, so the table body ran into the fees summary below it, the amount columns looked ragged, and the page failed closed (ADR-004). Nothing was wrong with the transaction rows.
+
+| Option                                                                | Cost                                                                                          |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| A. Leave as is                                                        | A third of a year of real statements cannot be read at all                                    |
+| B. Accept a total row without a label, and nothing else               | Loses the end marker (the doubled last-page total), so a missing last page would go unnoticed |
+| **C. Unlabelled total row plus a page counter as the new end marker** | Two new profile fields; the page counter must be trusted only when it is complete             |
+
+**Decision.** C.
+
+- `unlabelledTotal` (profile flag): when no line anywhere in the statement carries a total label, a line holding exactly one withdrawals figure and one deposits figure, and nothing else, is the total row. A label lost on one page of a statement that has labels elsewhere stays unverifiable. A wrong guess cannot verify: the sum of the page totals must equal the sum of the parsed amounts (ADR-026), so it shows as a mismatch.
+- `pageCounter` (profile pattern): when every table page carries "Page N of M", N runs 1 to M with no gap and M is the number of table pages, the statement is complete. This replaces the repeated last-page total as the end marker when that is absent. A missing last page leaves "Page 1 of 2" alone and stays unverifiable.
+- The page counter is read only from lines above the table header, so a transaction description that contains "Page 1 of 1" cannot stand in for it (found in review).
+- The TD profile sets both. The unlabelled rule applies only when there is no label at all. The page counter is a second end marker for every TD statement, labelled or not: a labelled statement whose last page prints its total once now verifies when the counters are complete, where it used to be unverifiable.
+- Tests: a generator option for each behaviour, golden, mutation (row removed, amount altered, total off by one cent), missing last page, skipped page counter, and a property test that mixes both styles. Two existing tests were adjusted, not weakened: the end-marker test now runs on a profile without a page counter so it keeps testing the repeated-total rule.
+
+**Result.** All twelve real statements read and verify (972 rows), and all eleven boundaries between them chain, so every statement's start and end are covered (counts only).
+
+**Known limits.** One account, one year, one layout family. A total row that lost its label and also holds an extra figure on the same line would not be recognised and the statement stays unverifiable. A statement whose page counters are missing stays on the repeated-total rule.
+
+**Revisit when** another TD layout (savings, other chequing plans) shows a different total or page marker.

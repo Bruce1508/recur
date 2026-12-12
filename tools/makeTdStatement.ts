@@ -51,6 +51,10 @@ export interface TdSpec {
   days: TdDay[];
   /** Table slots (the starting-balance or balance-forward row, rows and continuation lines) per page; at least 2. */
   slotsPerPage?: number;
+  /** Draw each Total line without its label, as some real statements do. */
+  unlabelledTotal?: boolean;
+  /** Draw the last page's total once, at the bottom only, as some real statements do. */
+  lastPageTotalOnce?: boolean;
 }
 
 // Helvetica advance widths per 1000 em, for the characters amounts use.
@@ -145,7 +149,7 @@ export function makeTdStatement(spec: TdSpec): TdStatement {
     };
     const printBalance = (cents: number, y: number) =>
       amount(cents, BALANCE_RIGHT, y, cents < 0 ? "OD" : "");
-    put(`Page ${p + 1} of ${pageCount}`, 270, 760);
+    put(`Page ${p + 1} of ${pageCount}`, 270, HEADER_Y - 14);
     if (p === 0) {
       put("FAKE BANK CHEQUING STATEMENT", 69.1, 80);
       put(spec.period, 300, 100);
@@ -196,7 +200,7 @@ export function makeTdStatement(spec: TdSpec): TdStatement {
             [0.2, 0.65],
           ] as const)
         : ([[0, 0]] as const)) {
-        put("Total", DESC_X + dx, at + dy);
+        if (spec.unlabelledTotal !== true) put("Total", DESC_X + dx, at + dy);
         const w = formatAmount(withdrawals);
         const d = formatAmount(deposits);
         put(w, WITHDRAWALS_RIGHT - width(w) + dx, at + dy);
@@ -204,7 +208,7 @@ export function makeTdStatement(spec: TdSpec): TdStatement {
       }
     };
     const ys: number[] = [];
-    if (p === pageCount - 1) {
+    if (p === pageCount - 1 && spec.lastPageTotalOnce !== true) {
       drawTotal(y, false);
       ys.push(y);
     }

@@ -26,7 +26,9 @@ export const tdChequing: BankProfile = {
   openingLabel: /^starting balance$/i,
   totalLabel: /^total$/i,
   pageTotals: true,
+  unlabelledTotal: true,
   lastPageRepeatsTotal: true,
+  pageCounter: /\bPage\s+(\d+)\s+of\s+(\d+)\b/i,
   overdrawnSuffix: "OD",
   requiredAnchors: ["printedTotals"],
   // UNVERIFIED: no public TD source explains the one-letter tails (docs/RESEARCH.md section 13).

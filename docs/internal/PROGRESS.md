@@ -250,6 +250,14 @@ Queued by the autonomous workflow. Claude does not attempt these.
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
 
+### 2026-12-12 — Twelve real TD statements: four failed, fixed (ADR-033, #94, #93)
+
+- Owner added twelve consecutive TD chequing statements (one account). First run: 8 verified, 4 "recognised but not parsed" (counts only). Cause: on those four the `Total` label is missing from the extracted text and the last page shows its total once; the parser could not find the total row and failed closed.
+- Fix (ADR-033): an unlabelled total row (profile flag) and a page counter ("Page N of M", every table page, 1 to M, M = table pages) as the end marker. Generator options, golden, mutation and property tests added; two existing tests adjusted without weakening (end-marker test isolated from the page counter). Review round 1 (opus) found that a transaction description containing "Page 1 of 1" could stand in for the page counter on a statement that lost its last page; the counter is now read only above the table header, with a test that fails without that rule.
+- Result on the twelve statements: 12 of 12 verified, 972 rows, 11 of 11 boundaries chained, all ends covered. AC-13 still needs three redacted fixtures; the real statements stay in `~/Statements/`.
+- Description census on the twelve: 775 transactions seen in the first eight (88% readable-looking, 8% code-like, 4% processor prefix); a re-run on all twelve and the "Not recognised" count are the next step (#95).
+- Previous merged PR (#109, launch prep): one review round (non-blocking notes), CI green on the first run.
+
 ### 2026-12-12 — Launch prep (#107) and the pre-deploy upgrade plan
 
 - Owner asked for a fuller upgrade before the deploy: launch prep (#107), first-use experience (#108), export formats and service catalog (#99, #98, moved into the M4 milestone). Order: #107, #108, #99, #98, then deploy (#88).

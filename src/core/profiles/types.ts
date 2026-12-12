@@ -25,10 +25,23 @@ export interface BankProfile {
   readonly openingLabel: RegExp;
   /** Matches the first item of the total row. */
   readonly totalLabel: RegExp;
+  /**
+   * Some statements print every total row without the `Total` label (seen on real TD statements). When
+   * no line of the statement carries a total label, a line holding exactly one withdrawals figure
+   * and one deposits figure is the total row. The statement still has to reconcile, so a wrong guess
+   * shows as a mismatch.
+   */
+  readonly unlabelledTotal?: boolean;
   /** Every table page ends with its own `Total` row (ADR-026); `printedTotals` is their sum. */
   readonly pageTotals: boolean;
   /** Only the last table page shows its total on two separate lines, which marks the end of the statement. */
   readonly lastPageRepeatsTotal: boolean;
+  /**
+   * Matches a page counter in a line's text, with the page number and the page count as the two
+   * groups. When every table page carries one, the numbers run 1 to N and N is the number of table
+   * pages, the statement is complete, which stands in for the repeated total of the last page.
+   */
+  readonly pageCounter?: RegExp;
   /** A balance printed as an amount directly followed by this suffix is negative. */
   readonly overdrawnSuffix?: string;
   readonly requiredAnchors: NonNullable<ParsedStatement["requiredAnchors"]>;
