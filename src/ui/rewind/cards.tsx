@@ -36,7 +36,7 @@ export function Checked({ verified }: { verified: boolean }) {
 
 const BIG = "font-display text-4xl font-black leading-tight sm:text-5xl";
 
-/** The story's cards, in order (#116 starts with three; #117 and later add the rest). */
+/** The story's cards, in order. */
 export function rewindCards(r: Rewind): StoryCard[] {
   const cards: StoryCard[] = [
     {
@@ -96,5 +96,72 @@ export function rewindCards(r: Rewind): StoryCard[] {
       </div>
     ),
   });
+  if (r.topByVisits.length > 0)
+    cards.push(
+      placesCard(
+        "visits",
+        "Your top places",
+        "bg-sky-wash",
+        "The places you went back to",
+        r.topByVisits.map((p) => ({
+          ...p,
+          figure: `${p.visits} visit${p.visits === 1 ? "" : "s"}`,
+        })),
+        r.unnamed.count,
+      ),
+      placesCard(
+        "money",
+        "Where the money went",
+        "bg-salmon-wash",
+        "The places that got the most",
+        r.topByMoney.map((p) => ({ ...p, figure: formatCents(p.money) })),
+        r.unnamed.count,
+      ),
+    );
   return cards;
+}
+
+function placesCard(
+  id: string,
+  title: string,
+  tone: string,
+  kicker: string,
+  rows: readonly { name: string; figure: string; verified: boolean }[],
+  unnamed: number,
+): StoryCard {
+  return {
+    id,
+    title,
+    tone,
+    body: (
+      <div className="space-y-4">
+        <p className="font-hand text-lg">{kicker}</p>
+        <h2 className="font-display text-3xl font-black">{title}</h2>
+        <ol className="space-y-2">
+          {rows.map((p, i) => (
+            <li
+              key={p.name}
+              className="flex items-baseline gap-3 rounded-2xl bg-paper/70 px-3 py-2"
+            >
+              <span className="font-display text-2xl font-black">{i + 1}</span>
+              <span className="flex-1 font-bold">{p.name}</span>
+              <span className="text-right">
+                {p.figure}
+                {!p.verified && (
+                  <span className="block text-xs">not verified</span>
+                )}
+              </span>
+            </li>
+          ))}
+        </ol>
+        {unnamed > 0 && (
+          <p className="text-sm">
+            {unnamed} line{unnamed === 1 ? "" : "s"} we couldn't name{" "}
+            {unnamed === 1 ? "isn't" : "aren't"} counted.
+          </p>
+        )}
+        <Checked verified={rows.every((p) => p.verified)} />
+      </div>
+    ),
+  };
 }

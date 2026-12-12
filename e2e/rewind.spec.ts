@@ -22,6 +22,16 @@ const openStory = async (page: Page) => {
 };
 
 const story = (page: Page) => page.getByTestId("story");
+
+/** Steps with the arrow key until the summary, so adding a card does not change these tests. */
+const toSummary = async (page: Page) => {
+  for (let i = 0; i < 40; i++) {
+    if (await card(page, "Summary").isVisible()) return;
+    await page.keyboard.press("ArrowRight");
+  }
+  throw new Error("the summary never came");
+};
+const lastCard = /^Card (\d+) of \1$/;
 const card = (page: Page, name: string) =>
   story(page).getByRole("region", { name });
 
@@ -45,7 +55,7 @@ test.describe("at 390 px", () => {
       "January 1, 2025 to December 30, 2025",
     );
     await expect(
-      story(page).getByRole("list", { name: "Card 1 of 3" }),
+      story(page).getByRole("list", { name: /^Card 1 of \d+$/ }),
     ).toBeVisible();
     expect(
       await story(page).evaluate(
@@ -80,6 +90,22 @@ test.describe("at 390 px", () => {
     await page.keyboard.press("ArrowRight");
     await expect(card(page, "Money moved")).toContainText("went out");
     await page.screenshot({ path: `${EVIDENCE}/rewind-money-390.png` });
+
+    await page.keyboard.press("ArrowRight");
+    const visits = card(page, "Your top places");
+    await expect(visits.getByRole("listitem")).toHaveCount(5);
+    await expect(visits.getByRole("listitem").first()).toContainText(
+      "Corner Cafe",
+    );
+    await expect(visits).not.toContainText("couldn't name");
+    await axe(page);
+    await page.screenshot({ path: `${EVIDENCE}/rewind-top-visits-390.png` });
+
+    await page.keyboard.press("ArrowRight");
+    const money = card(page, "Where the money went");
+    await expect(money.getByRole("listitem")).toHaveCount(5);
+    await expect(money).toContainText("Verified against the statement");
+    await page.screenshot({ path: `${EVIDENCE}/rewind-top-money-390.png` });
 
     await page.keyboard.press("Escape");
     await expect(card(page, "Summary")).toContainText("That was your year.");
@@ -123,12 +149,12 @@ test.describe("at 390 px", () => {
     await expect(card(page, "Money moved")).toBeVisible();
     await story(page).getByRole("button", { name: "Back" }).click();
     await expect(card(page, "Your first purchase")).toBeVisible();
-    await story(page).getByRole("button", { name: "Next" }).click();
-    await story(page).getByRole("button", { name: "Next" }).click();
-    await expect(card(page, "Summary")).toBeVisible();
-
+    await toSummary(page);
     await page.keyboard.press("ArrowLeft");
-    await expect(card(page, "Money moved")).toBeVisible();
+    await expect(
+      story(page).getByRole("list", { name: lastCard }),
+    ).toBeVisible();
+    await story(page).getByRole("button", { name: "Next" }).click();
     await page.keyboard.press("ArrowRight");
     await expect(card(page, "Summary")).toBeVisible();
 
@@ -152,7 +178,7 @@ test("a card moves on by itself when its progress ends, unless motion is reduced
   await openStory(page);
   await expect(card(page, "Your first purchase")).toBeVisible();
   await expect(card(page, "Money moved")).toBeVisible();
-  await expect(card(page, "Summary")).toBeVisible();
+  await expect(card(page, "Summary")).toBeVisible({ timeout: 30_000 });
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await story(page).getByRole("button", { name: "Watch again" }).click();
