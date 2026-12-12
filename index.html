@@ -3,10 +3,30 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Recur</title>
+    <title>Recur: find the recurring charges in your TD statements</title>
+    <meta
+      name="description"
+      content="Drop your TD chequing PDF statements, get a list of recurring charges and a verified CSV. Every figure is checked against the statement's own balances. Nothing is uploaded."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#5522fa" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Recur: find the recurring charges in your TD statements" />
+    <meta
+      property="og:description"
+      content="TD chequing PDF statements to a verified CSV and a recurring-charge list, in your browser. Nothing is uploaded."
+    />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <p>
+        Recur needs JavaScript to read your statements in the browser. Nothing is
+        sent anywhere: it runs on your device.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
