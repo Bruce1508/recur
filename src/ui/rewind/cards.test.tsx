@@ -53,7 +53,7 @@ describe("rewindCards", () => {
     expect(cards.get("visits")).toContain("Acme Coffee");
     expect(cards.get("visits")).toContain("2 visits");
     expect(cards.get("visits")).toContain("2 lines we couldn&#x27;t name");
-    expect(cards.get("money")).toContain("$14.99");
+    expect(cards.get("spend")).toContain("$14.99");
   });
 
   test("a single unnamed line reads in the singular; no unnamed line, no note", () => {
@@ -69,9 +69,38 @@ describe("rewindCards", () => {
 
   test("figures from a statement that is not verified are labelled", () => {
     const cards = html([tx("2025-01-02", "ACME COFFEE #1_V", -450)], false);
-    for (const id of ["first", "money", "visits"])
+    for (const id of ["first", "money", "visits", "spend"])
       expect(cards.get(id)).toContain("Not verified");
     expect(cards.get("visits")).toContain("not verified");
+    expect(cards.get("spend")).toContain("not verified");
+  });
+
+  test("only unnamed spending still shows how many lines were left out", () => {
+    const cards = html([
+      tx("2025-01-05", "XQZ 12345", -700),
+      tx("2025-01-06", "XQZ 12346", -700),
+    ]);
+    expect([...cards.keys()]).toEqual(["intro", "money", "visits"]);
+    expect(cards.get("visits")).toContain("2 lines we couldn&#x27;t name");
+    expect(cards.get("visits")).toContain("could not name any");
+  });
+
+  test("six places show only the top five, by money as well", () => {
+    const names = [
+      "ACME COFFEE #1_V",
+      "STREAMLY* 14.99_V",
+      "NORTHWIND GYM* 49.99_V",
+      "FAKEMART #901 TORONTO ON_V",
+      "BAYVIEW BAKERY #12 TORONTO ON_V",
+      "CLOUDBOX*STORAGE 2.99_V",
+    ];
+    const cards = cardsOf(
+      names.map((d, i) => tx(`2025-01-0${i + 2}`, d, -(100 + i))),
+    );
+    const ids = cards.map((c) => c.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const c of cards.filter((c) => c.id === "visits" || c.id === "spend"))
+      expect(renderToString(c.body).match(/<li /g)).toHaveLength(5);
   });
 
   test("no spending gives only the intro and money moved", () => {

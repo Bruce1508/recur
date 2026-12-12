@@ -96,6 +96,17 @@ export function rewindCards(r: Rewind): StoryCard[] {
       </div>
     ),
   });
+  if (r.topByVisits.length === 0 && r.unnamed.count > 0)
+    cards.push(
+      placesCard(
+        "visits",
+        "Your top places",
+        "bg-sky-wash",
+        "The places you went back to",
+        [],
+        r.unnamed.count,
+      ),
+    );
   if (r.topByVisits.length > 0)
     cards.push(
       placesCard(
@@ -110,7 +121,7 @@ export function rewindCards(r: Rewind): StoryCard[] {
         r.unnamed.count,
       ),
       placesCard(
-        "money",
+        "spend",
         "Where the money went",
         "bg-salmon-wash",
         "The places that got the most",
@@ -137,6 +148,11 @@ function placesCard(
       <div className="space-y-4">
         <p className="font-hand text-lg">{kicker}</p>
         <h2 className="font-display text-3xl font-black">{title}</h2>
+        {rows.length === 0 && (
+          <p className="text-xl">
+            We could not name any of the places this time.
+          </p>
+        )}
         <ol className="space-y-2">
           {rows.map((p, i) => (
             <li

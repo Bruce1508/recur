@@ -271,6 +271,7 @@ Newest first. One entry per session: date, what changed, what was verified, what
 - `src/ui/rewind/cards.test.tsx` (server render): visits and money figures, the unnamed note in singular, plural and absent, unverified labels, and a ledger with no spending.
 - `e2e/rewind.spec.ts` no longer depends on the number of cards: it steps to the summary with the arrow key and checks the last card as "Card N of N". New screenshots: `rewind-top-visits-390.png` and `rewind-top-money-390.png`. axe is clean on the places card.
 - Owner told Claude to continue past the $60 cap (session at about $200 when this PR started).
+- Review round 1 (REQUEST_CHANGES, fixed): with no named place at all, the unnamed count was never shown; the visits card now appears with that count alone. Also found and fixed: the top-by-money card shared the id `money` with Money moved (duplicate React keys); a test now requires unique card ids. Added a six-place cap test and a per-row label test on the money card.
 - PR #132 (#116) review: one round (REQUEST_CHANGES: keyboard focus lost when a focused button unmounted; fixed). CI passed on the first run.
 - Verified: `npm run verify` (808 tests); `npx playwright test` (52 passed).
 - Next: #118, cards B.
