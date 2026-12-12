@@ -59,12 +59,14 @@ test("random ledger round-trips through the PDF path and verifies", async () => 
       fc.integer({ min: -3000000, max: 17000000 }),
       days,
       fc.integer({ min: 5, max: 40 }),
-      async (opening, ds, slotsPerPage) => {
+      fc.boolean(),
+      async (opening, ds, slotsPerPage, unlabelledTotal) => {
         const spec: TdSpec = {
           period: "SEP 01/25 - OCT 01/25",
           opening,
           days: ds,
           slotsPerPage,
+          unlabelledTotal,
         };
         const r = await extractPdf(makeTextPdf(makeTdStatement(spec).pdf));
         if (!r.ok) throw new Error(r.reason);

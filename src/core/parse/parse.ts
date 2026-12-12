@@ -96,6 +96,7 @@ export function parse(doc: LineDocument, profile: BankProfile): ParseResult {
   let totalRows = 0;
   const pageTotals: { withdrawals: Cents; deposits: Cents }[] = [];
   const headerPages: { repeated: boolean }[] = [];
+  const counters: ({ n: number; m: number } | null)[] = [];
   let totalsBad = false;
   let previousDate: PlainDate | undefined;
 
@@ -116,6 +117,9 @@ export function parse(doc: LineDocument, profile: BankProfile): ParseResult {
     return null;
   };
 
+  const anyLabelledTotal = doc.lines.some((l) =>
+    profile.totalLabel.test(l.items[0]?.str.trim() ?? ""),
+  );
   const pageNumbers = [...new Set(doc.lines.map((l) => l.page))];
   for (const page of pageNumbers) {
     const lines = doc.lines.filter((l) => l.page === page);
@@ -126,6 +130,15 @@ export function parse(doc: LineDocument, profile: BankProfile): ParseResult {
       }
       continue;
     }
+
+    const counter = profile.pageCounter
+      ? lines
+          .map((l) => profile.pageCounter?.exec(l.text))
+          .find((m) => m != null)
+      : null;
+    counters.push(
+      counter ? { n: Number(counter[1]), m: Number(counter[2]) } : null,
+    );
 
     // Spans: each amount label's left edge to the next label's left edge.
     const sorted = [...header.labels].sort((a, b) => a.x - b.x);
@@ -159,11 +172,26 @@ export function parse(doc: LineDocument, profile: BankProfile): ParseResult {
       const n = parseMoney(i.str.trim().slice(0, -(suffix?.length ?? 0)));
       return n === null ? null : 0 - n;
     };
-    const isTotal = (l: Line) =>
+    const isLabelledTotal = (l: Line) =>
       profile.totalLabel.test(l.items[0]?.str.trim() ?? "");
+    // A total row printed without its label: exactly one withdrawals figure and one deposits
+    // figure, nothing else on the line. Only used when no line anywhere in the statement carries
+    // a total label, so a label lost on one page stays unverifiable. The statement must still
+    // reconcile, so a wrong guess shows as a mismatch, never as verified.
+    const isBareTotal = (l: Line) => {
+      const items = l.items.filter((i) => i.str.trim() !== "");
+      if (items.length !== 2) return false;
+      const cols = [...items]
+        .sort((a, b) => a.x - b.x)
+        .map((i) => (isAmount(i) ? columnOf(i) : null));
+      return cols[0] === "withdrawals" && cols[1] === "deposits";
+    };
 
     // The body runs to the total row, or else to the last line with an amount in a column.
     const after = lines.slice(header.index + 1);
+    const bareTotals = profile.unlabelledTotal === true && !anyLabelledTotal;
+    const isTotal = (l: Line) =>
+      isLabelledTotal(l) || (bareTotals && isBareTotal(l));
     const totalAt = after.findIndex(isTotal);
     let end = totalAt;
     if (end < 0) {
@@ -331,7 +359,13 @@ export function parse(doc: LineDocument, profile: BankProfile): ParseResult {
     const endMarked =
       last?.repeated === true &&
       headerPages.slice(0, -1).every((p) => !p.repeated);
-    if (profile.lastPageRepeatsTotal && !endMarked) {
+    const countedComplete =
+      profile.pageCounter !== undefined &&
+      counters.length > 0 &&
+      counters.every(
+        (c, i) => c !== null && c.n === i + 1 && c.m === counters.length,
+      );
+    if (profile.lastPageRepeatsTotal && !endMarked && !countedComplete) {
       warnings.push("the last page of the statement was not found");
       totalsBad = true;
     }
