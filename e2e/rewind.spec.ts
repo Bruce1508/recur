@@ -1,3 +1,4 @@
+import { readFileSync, writeFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
@@ -273,14 +274,44 @@ test("a card moves on by itself when its progress ends, unless motion is reduced
 test("the story fills a desktop window and stays readable", async ({
   page,
 }) => {
+  const offenders = watchRequests(page);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await openStory(page);
   await page.screenshot({ path: `${EVIDENCE}/rewind-intro-desktop.png` });
   await axe(page);
-  await page.keyboard.press("Escape");
+  const seen: string[] = [];
+  for (let i = 0; i < 40; i++) {
+    if (await card(page, "Summary").isVisible()) break;
+    const name = await page
+      .getByTestId("story-card")
+      .getAttribute("aria-label");
+    if (name) seen.push(name);
+    if (name === "Quiz: your number one place")
+      await card(page, name)
+        .getByRole("button", { name: "Skip and show me" })
+        .click();
+    await page.keyboard.press("ArrowRight");
+  }
+  expect(seen).toEqual([
+    "Your Rewind",
+    "Your first purchase",
+    "Money moved",
+    "Quiz: your number one place",
+    "Your top places",
+    "Where the money went",
+    "The race",
+    "On repeat",
+    "Your biggest day and your quiet stretch",
+    "Your busiest times",
+    "Checked against your statements",
+    "Your money personality",
+    "Your year as a title",
+  ]);
+  await expect(card(page, "Summary")).toBeVisible();
   await expect(card(page, "Summary")).toBeVisible();
   await page.screenshot({ path: `${EVIDENCE}/rewind-summary-desktop.png` });
+  expect(offenders).toEqual([]);
 });
 
 test.describe("the quiz at 390 px", () => {
@@ -370,4 +401,67 @@ test("a receipt opens and closes by touch, and an unverifiable statement is name
   await expect(verified).toContainText("Cannot verify");
   await axe(page);
   await page.screenshot({ path: `${EVIDENCE}/rewind-unverified-390.png` });
+});
+
+test("the share card saves a 1080 by 1920 PNG with no amount unless the switch is on, and sends nothing", async ({
+  page,
+}) => {
+  const offenders = watchRequests(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openStory(page);
+  await page.keyboard.press("Escape");
+  const summary = card(page, "Summary");
+  const toggle = summary.getByRole("switch", {
+    name: "Show amounts on the card",
+  });
+  const preview = summary.getByTestId("share-preview");
+  await expect(toggle).not.toBeChecked();
+  await expect(preview).toHaveAttribute("aria-label", /Corner Cafe/);
+  await expect(preview).not.toHaveAttribute("aria-label", /\$/);
+  await axe(page);
+  await page.screenshot({ path: `${EVIDENCE}/rewind-share-390.png` });
+
+  const pngSize = (bytes: Buffer) => ({
+    signature: bytes.subarray(1, 4).toString("ascii"),
+    width: bytes.readUInt32BE(16),
+    height: bytes.readUInt32BE(20),
+  });
+  const save = async () => {
+    const download = page.waitForEvent("download");
+    await summary.getByRole("button", { name: "Save the card (PNG)" }).click();
+    const file = await download;
+    expect(file.suggestedFilename()).toBe("my-rewind.png");
+    return readFileSync(await file.path());
+  };
+  const hidden = await save();
+  expect(pngSize(hidden)).toEqual({
+    signature: "PNG",
+    width: 1080,
+    height: 1920,
+  });
+  writeFileSync(`${EVIDENCE}/rewind-share-card.png`, hidden);
+
+  await toggle.check();
+  await expect(preview).toHaveAttribute(
+    "aria-label",
+    /\$[\d,]+\.\d\d went out/,
+  );
+  const shown = await save();
+  expect(pngSize(shown)).toEqual({
+    signature: "PNG",
+    width: 1080,
+    height: 1920,
+  });
+  expect(shown.equals(hidden)).toBe(false);
+
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Play your Rewind" }).click();
+  await page.keyboard.press("Escape");
+  await expect(
+    card(page, "Summary").getByRole("switch", {
+      name: "Show amounts on the card",
+    }),
+  ).not.toBeChecked();
+  expect(offenders).toEqual([]);
 });
