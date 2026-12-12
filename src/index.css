@@ -159,8 +159,18 @@
 .story-progress {
   animation: story-progress var(--story-duration, 7s) linear forwards;
 }
+@keyframes race-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+.race-cell {
+  animation: race-in 400ms ease-out backwards;
+}
 @media (prefers-reduced-motion: reduce) {
-  .story-progress {
+  .story-progress,
+  .race-cell {
     animation: none;
   }
 }

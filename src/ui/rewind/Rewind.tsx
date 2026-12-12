@@ -1,5 +1,9 @@
 import { useMemo, useRef, useState } from "react";
 import { BRANDS } from "../../core/merchant/brands";
+import { labelMap } from "../../core/merchant/labels";
+import type { LabelFile } from "../../core/merchant/types";
+import { detectRecurring } from "../../core/recurring/detect";
+import { splitSingleCharge } from "../../core/recurring/split";
 import { buildRewind } from "../../core/rewind/stats";
 import type { ParsedStatement, Transaction } from "../../core/types";
 import { rewindCards } from "./cards";
@@ -10,22 +14,21 @@ export function Rewind({
   transactions,
   statements,
   verifiedStatementIds,
+  labels,
 }: {
   transactions: readonly Transaction[];
   statements: readonly Pick<ParsedStatement, "id" | "period">[];
   verifiedStatementIds: ReadonlySet<string>;
+  labels: LabelFile;
 }) {
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
   const cards = useMemo(() => {
-    const r = buildRewind(
-      transactions,
-      statements,
-      { brands: BRANDS },
-      verifiedStatementIds,
-    );
-    return r ? rewindCards(r) : [];
-  }, [transactions, statements, verifiedStatementIds]);
+    const ctx = { brands: BRANDS, labels: labelMap(labels) };
+    const r = buildRewind(transactions, statements, ctx, verifiedStatementIds);
+    const series = splitSingleCharge(detectRecurring(transactions, ctx)).main;
+    return r ? rewindCards(r, series) : [];
+  }, [transactions, statements, verifiedStatementIds, labels]);
   if (cards.length === 0) return null;
 
   return (

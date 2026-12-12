@@ -693,6 +693,7 @@ export function Importer() {
             transactions={transactions}
             statements={statements}
             verifiedStatementIds={verifiedStatementIds}
+            labels={labels}
           />
 
           {transactions.length > 0 && (
