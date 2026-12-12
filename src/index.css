@@ -159,6 +159,63 @@
 .story-progress {
   animation: story-progress var(--story-duration, 7s) linear forwards;
 }
+/* Rewind motion tokens (#122): one easing, one entrance, one reveal, a count-up. CSS only (ADR-022). */
+:root {
+  --story-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --story-enter: 480ms;
+  --story-stagger: 70ms;
+}
+@property --count {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+@keyframes story-enter {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+@keyframes story-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.92);
+  }
+}
+@keyframes count-up {
+  from {
+    --count: 0;
+  }
+}
+.story-enter > * > * {
+  animation: story-enter var(--story-enter) var(--story-ease) backwards;
+}
+.story-enter > * > .story-reveal {
+  animation-name: story-reveal;
+}
+.story-enter > * > :nth-child(2) {
+  animation-delay: calc(var(--story-stagger) * 1);
+}
+.story-enter > * > :nth-child(3) {
+  animation-delay: calc(var(--story-stagger) * 2);
+}
+.story-enter > * > :nth-child(4) {
+  animation-delay: calc(var(--story-stagger) * 3);
+}
+.story-enter > * > :nth-child(5) {
+  animation-delay: calc(var(--story-stagger) * 4);
+}
+.story-enter > * > :nth-child(n + 6) {
+  animation-delay: calc(var(--story-stagger) * 5);
+}
+.count-up {
+  --count: var(--to);
+  counter-reset: count var(--count);
+  animation: count-up 900ms var(--story-ease) 200ms backwards;
+}
+.count-up::after {
+  content: counter(count);
+}
 @keyframes race-in {
   from {
     opacity: 0;
@@ -170,7 +227,9 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .story-progress,
-  .race-cell {
+  .race-cell,
+  .story-enter > * > *,
+  .count-up {
     animation: none;
   }
 }

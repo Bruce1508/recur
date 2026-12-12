@@ -265,6 +265,31 @@ Queued by the autonomous workflow. Claude does not attempt these.
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
 
+### 2026-12-12 — Rewind visual and motion system (#122, M11 step 12)
+
+- **ADR-035:** `taste-skill:design-taste-frontend` is routed for Rewind visual work, as the owner chose on the #111 question 5. There is one new row in `.claude/rules/skill-selection.md`.
+- **Motion tokens in `src/index.css`**, all CSS, with no timers:
+  - `--story-ease`, `--story-enter` (480 ms) and `--story-stagger` (70 ms).
+  - `story-enter`: every part of a card rises in, staggered.
+  - `story-reveal`: big figures scale in.
+  - `count-up`: an integer counts up through `@property --count`, with the real number kept for screen readers.
+  - The race cells keep their own entrance.
+  - `prefers-reduced-motion` turns all of these off.
+- **House rules applied to every card:**
+  - No small labels above headings (the handwritten kickers are gone).
+  - Each card opens with a short heading (two lines at most), and its big figure sits below it as a statement.
+  - No check-mark glyph.
+  - No text under 13 px (the race table is now 14 px).
+  - No shadow at rest on the title card.
+  - The year title is a statement in a book cover, not a heading.
+  - Per-card colour fields stay on the existing tokens. The brand's blurple is kept, although the skill bans violet; it is the existing brand.
+- **Inspector** (`inspect.mjs` at 1440, 768 and 390 px, on a static page of every demo card built with the production CSS):
+  - Fixed: a three-line headline, the glyph, and small text.
+  - Left, because they come from the static test page (no first-screen title or button, cards stacked) or are by design: no photographs or video. The story shows the person's own figures, nothing may be loaded from another origin, and the illustrations are drawn in code (the skill's own fallback).
+- Verified: `npm run verify` (830 tests); `npx playwright test` (55 passed); screenshots refreshed.
+- PR #137 (#121) review: approved after the AC-9 performance fix. CI failed once on AC-9; that is fixed and recorded above.
+- Next: #123, the share card (M12), then the owner checks the demo on localhost.
+
 ### 2026-12-12 — Rewind receipts and the Verified card (#121, M11 step 11)
 
 - `src/ui/rewind/receipts.tsx`: `Receipt`, a disclosure on each money figure. It covers first purchase, money out and in, top places by money, biggest day and busiest month. It lists the lines behind the figure (oldest first, the first 40 shown) with any "not verified" label and their total. `receiptLines` is pure, and a test shows the total equals the figure to the cent. A context (`Receipts`) carries the transactions and the verified ids.

@@ -8,7 +8,7 @@ Two skill packs are installed at user scope: Addy Osmani's agent-skills (`agent-
 3. Read the skill before following it. Neither pack knows Biome, Vitest coverage gates or this repo's lint rules: keep the principles, use the repo's tools.
 4. Repo checks and `CLAUDE.md` beat skill examples (`useEffect`, timers, sleeps, skipped tests, unsolicited `.md` files, TODO or justifying comments, new dependencies, per-slice commits). Drop that part of the skill.
 5. If a skill misleads twice, remove its row or encode the fix as a lint or test check (ADR-022). Do not add a caveat here.
-6. A session-start hook that says "invoke any skill with a 1% chance of applying" (`superpowers:using-superpowers`) does not apply in this repo: this page decides. Other installed packs (`superpowers:*`, `impeccable:*`, `engineering:*`, `taste-skill:*`, `frontend-design:*`) are not routed.
+6. A session-start hook that says "invoke any skill with a 1% chance of applying" (`superpowers:using-superpowers`) does not apply in this repo: this page decides. Other installed packs (`superpowers:*`, `impeccable:*`, `engineering:*`, `taste-skill:*` except the row below, `frontend-design:*`) are not routed.
 7. Do not follow a cross-reference from a skill into a skill listed under "Not used".
 8. If no skill fits, use native Claude Code. Skip skills for questions, short reads and small text edits.
 9. In the final report and the PR, name the skills used and why.
@@ -23,6 +23,7 @@ Two skill packs are installed at user scope: Addy Osmani's agent-skills (`agent-
 | `BankProfile`, chaining types (#31), decoder interfaces | `agent-skills:api-and-interface-design` | Contract-first parts only (types, invariants, error shapes). Not REST. |
 | M4 launch | `agent-skills:shipping-and-launch` | Pre-launch checklist only. No canary, no monitoring: ADR-001 forbids telemetry. |
 | New dependency or utility | `ecc:search-first` | With `CLAUDE.md` "Research first", `docs/RESEARCH.md` and `.claude/hooks/approved-deps.json`. |
+| Rewind visual and motion system (#122, ADR-035) | `taste-skill:design-taste-frontend` | Art direction for `src/ui/rewind/` and `src/index.css` only, alongside the required `agent-skills:frontend-ui-engineering`. Local fonts only (CSP), CSS motion only (ADR-022), no new dependency. |
 | Playwright E2E | `ecc:e2e-testing` | Chromium only. Its examples use `networkidle`, `waitForTimeout`, `test.skip`/`test.fixme` quarantine and three browsers: drop all of those. Wait on UI state. |
 
 ## Manual only (when the user asks, or the decision is hard to undo)

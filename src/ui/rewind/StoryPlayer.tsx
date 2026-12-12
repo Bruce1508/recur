@@ -166,7 +166,7 @@ export function StoryPlayer({
             dispatch({ type: back ? "back" : "next" });
           }}
         >
-          <div className="my-auto">
+          <div className="story-enter my-auto">
             {card ? (
               card.body
             ) : (
