@@ -8,6 +8,8 @@ export interface StoryCard {
   /** Tailwind classes for the card's colour field. */
   readonly tone: string;
   readonly body: ReactNode;
+  /** Waits for the reader (the quiz): no auto-advance. */
+  readonly hold?: boolean;
 }
 
 /** Stable, so React calls it once per mount: opens the dialog as a modal (focus trap, inert page). */
@@ -17,8 +19,8 @@ function openModal(el: HTMLDialogElement | null): void {
   el.querySelector<HTMLElement>("[data-testid=story-card]")?.focus();
 }
 
-/** Stable: the card section is keyed on playing/summary, so this runs whenever the buttons that held focus unmount. */
-function focusOnMount(el: HTMLElement | null): void {
+/** Stable: the card section is keyed per card, so focus moves to each new card and never falls to the page when focused content unmounts. */
+export function focusOnMount(el: HTMLElement | null): void {
   el?.focus();
 }
 
@@ -95,7 +97,7 @@ export function StoryPlayer({
                 key={c.id}
                 className="h-1 flex-1 overflow-hidden rounded-pill bg-white/30"
               >
-                {current ? (
+                {current && !c.hold ? (
                   <span
                     key={state.index}
                     data-testid="story-progress"
@@ -107,7 +109,7 @@ export function StoryPlayer({
                   />
                 ) : (
                   <span
-                    className={`block h-full bg-white ${done ? "" : "scale-x-0"}`}
+                    className={`block h-full bg-white ${done || current ? "" : "scale-x-0"}`}
                   />
                 )}
               </li>
@@ -136,7 +138,7 @@ export function StoryPlayer({
           aria-live="polite"
           aria-label={card ? card.title : "Summary"}
           data-testid="story-card"
-          key={state.kind}
+          key={state.kind === "playing" ? `card-${state.index}` : "summary"}
           ref={focusOnMount}
           tabIndex={-1}
           className={`m-3 flex flex-1 flex-col justify-center overflow-y-auto rounded-3xl p-6 ${card ? card.tone : "bg-white-sheet"}`}

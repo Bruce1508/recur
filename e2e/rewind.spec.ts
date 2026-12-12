@@ -32,6 +32,14 @@ const toSummary = async (page: Page) => {
   throw new Error("the summary never came");
 };
 const lastCard = /^Card (\d+) of \1$/;
+const QUIZ = "Quiz: your number one place";
+const toQuiz = async (page: Page) => {
+  for (let i = 0; i < 10; i++) {
+    if (await card(page, QUIZ).isVisible()) return card(page, QUIZ);
+    await page.keyboard.press("ArrowRight");
+  }
+  throw new Error("no quiz card");
+};
 const card = (page: Page, name: string) =>
   story(page).getByRole("region", { name });
 
@@ -91,6 +99,8 @@ test.describe("at 390 px", () => {
     await expect(card(page, "Money moved")).toContainText("went out");
     await page.screenshot({ path: `${EVIDENCE}/rewind-money-390.png` });
 
+    await page.keyboard.press("ArrowRight");
+    await expect(card(page, QUIZ)).toBeVisible();
     await page.keyboard.press("ArrowRight");
     const visits = card(page, "Your top places");
     await expect(visits.getByRole("listitem")).toHaveCount(5);
@@ -207,6 +217,12 @@ test("a card moves on by itself when its progress ends, unless motion is reduced
   await openStory(page);
   await expect(card(page, "Your first purchase")).toBeVisible();
   await expect(card(page, "Money moved")).toBeVisible();
+  await expect(card(page, QUIZ)).toBeVisible();
+  await expect(page.getByTestId("story-progress")).toHaveCount(0);
+  await card(page, QUIZ)
+    .getByRole("button", { name: "Skip and show me" })
+    .click();
+  await page.keyboard.press("ArrowRight");
   await expect(card(page, "Summary")).toBeVisible({ timeout: 30_000 });
 
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -229,4 +245,54 @@ test("the story fills a desktop window and stays readable", async ({
   await page.keyboard.press("Escape");
   await expect(card(page, "Summary")).toBeVisible();
   await page.screenshot({ path: `${EVIDENCE}/rewind-summary-desktop.png` });
+});
+
+test.describe("the quiz at 390 px", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("right, wrong and skip each reveal the number one; keys go on afterwards", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openStory(page);
+    let quiz = await toQuiz(page);
+    const buttons = quiz.getByRole("button");
+    await expect(buttons).toHaveCount(5);
+    await expect(buttons.last()).toHaveText("Skip and show me");
+    await axe(page);
+    await page.screenshot({ path: `${EVIDENCE}/rewind-quiz-390.png` });
+
+    await quiz.getByRole("button", { name: "Corner Cafe" }).focus();
+    await page.keyboard.press("Enter");
+    const reveal = quiz.getByRole("status");
+    await expect(reveal).toContainText("You got it!");
+    await expect(reveal).toContainText("Corner Cafe");
+    await expect(reveal).toBeFocused();
+    await axe(page);
+    await page.screenshot({ path: `${EVIDENCE}/rewind-quiz-right-390.png` });
+    await page.keyboard.press("ArrowRight");
+    await expect(card(page, "Your top places")).toBeVisible();
+
+    await page.keyboard.press("ArrowLeft");
+    quiz = card(page, QUIZ);
+    const wrong = quiz
+      .getByRole("button")
+      .filter({ hasNotText: /Corner Cafe|Skip/ })
+      .first();
+    await wrong.click();
+    await expect(quiz.getByRole("status")).toContainText("Not quite");
+    await expect(quiz.getByRole("status")).toContainText("Corner Cafe");
+    await page.screenshot({ path: `${EVIDENCE}/rewind-quiz-wrong-390.png` });
+
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowLeft");
+    await card(page, QUIZ)
+      .getByRole("button", { name: "Skip and show me" })
+      .click();
+    await expect(card(page, QUIZ).getByRole("status")).toContainText(
+      "Your number one was Corner Cafe",
+    );
+    await page.keyboard.press("ArrowRight");
+    await expect(card(page, "Your top places")).toBeVisible();
+  });
 });

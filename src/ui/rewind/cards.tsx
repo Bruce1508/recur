@@ -1,7 +1,9 @@
 import { formatCents } from "../../core/money";
 import type { RecurringSeries } from "../../core/recurring/types";
 import type { Rewind } from "../../core/rewind/stats";
+import { quizOf } from "../../core/rewind/story";
 import type { PlainDate } from "../../core/types";
+import { QuizCard } from "./QuizCard";
 import type { StoryCard } from "./StoryPlayer";
 
 const MONTHS = [
@@ -100,6 +102,15 @@ export function rewindCards(
       </div>
     ),
   });
+  const quiz = quizOf(r);
+  if (quiz)
+    cards.push({
+      id: "quiz",
+      title: "Quiz: your number one place",
+      tone: "bg-canary-note",
+      hold: true,
+      body: <QuizCard quiz={quiz} visits={r.topByVisits[0]?.visits ?? 0} />,
+    });
   if (r.topByVisits.length === 0 && r.unnamed.count > 0)
     cards.push(
       placesCard(
@@ -173,15 +184,24 @@ export function raceStory(race: Rewind["race"]): string {
   const leaders = race.months.map(
     (_, m) => race.places.find((p) => p.ranks[m] === 1)?.name,
   );
-  const first = leaders.find((l) => l !== undefined);
-  const last = leaders.findLast((l) => l !== undefined);
-  if (first === undefined || last === undefined) return "";
-  if (first === last)
-    return leaders.every((l) => l === first || l === undefined)
-      ? `${first} led every month.`
-      : `${first} led at the start and took the lead back by the end.`;
-  const since = leaders.findLastIndex((l) => l !== last);
-  return `${first} led in ${monthName(race.months[0] ?? "")}. ${last} took the lead in ${monthName(race.months[since + 1] ?? "")}.`;
+  const start = leaders.findIndex((l) => l !== undefined);
+  const first = leaders[start];
+  if (first === undefined) return "";
+  // The month the final leader took over: a month with no leader never counts as a change.
+  let prev = first;
+  let last = first;
+  let since = start;
+  for (const [m, l] of leaders.entries()) {
+    if (l === undefined || l === prev) continue;
+    prev = l;
+    last = l;
+    since = m;
+  }
+  if (since === start)
+    return `${first} led every month${leaders.includes(undefined) ? " with a visit" : ""}.`;
+  if (last === first)
+    return `${first} led at the start and took the lead back by the end.`;
+  return `${first} led in ${monthName(race.months[start] ?? "")}. ${last} took the lead in ${monthName(race.months[since] ?? "")}.`;
 }
 
 function raceCard(race: Rewind["race"]): StoryCard {
@@ -251,7 +271,9 @@ function raceCard(race: Rewind["race"]): StoryCard {
 }
 
 function repeatCard(series: readonly RecurringSeries[]): StoryCard {
-  const total = series.reduce((sum, s) => sum + s.annualCost, 0);
+  const total = series
+    .filter((s) => s.cadence !== "annual-possible")
+    .reduce((sum, s) => sum + s.annualCost, 0);
   return {
     id: "repeat",
     title: "On repeat",

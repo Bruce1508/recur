@@ -108,6 +108,32 @@ describe("rewindCards", () => {
       expect(renderToString(c.body).match(/<li /g)).toHaveLength(5);
   });
 
+  test("the quiz comes before the top places, waits for the reader, and offers every top place", () => {
+    const cards = cardsOf(
+      [
+        "ACME COFFEE #1_V",
+        "ACME COFFEE #1_V",
+        "STREAMLY* 14.99_V",
+        "NORTHWIND GYM* 49.99_V",
+      ].map((d, i) => tx(`2025-01-0${i + 2}`, d, -100)),
+    );
+    const ids = cards.map((c) => c.id);
+    expect(ids.indexOf("quiz")).toBeLessThan(ids.indexOf("visits"));
+    const quiz = cards.find((c) => c.id === "quiz");
+    expect(quiz?.hold).toBe(true);
+    const out = renderToString(quiz?.body);
+    for (const name of ["Acme Coffee", "Streamly", "Northwind Gym"])
+      expect(out).toContain(name);
+    expect(out).toContain("Skip and show me");
+    expect(out).not.toContain("number one was");
+  });
+
+  test("one place gives no quiz", () => {
+    expect(
+      cardsOf([tx("2025-01-02", "ACME COFFEE #1_V", -450)]).map((c) => c.id),
+    ).not.toContain("quiz");
+  });
+
   test("no spending gives the intro, money moved, an empty On repeat and the quiet stretch", () => {
     expect(
       cardsOf([tx("2025-01-02", "PAYROLL ACME", 1000)]).map((c) => c.id),
@@ -131,6 +157,7 @@ describe("rewindCards", () => {
     ).find((c) => c.id === "repeat");
     const out = renderToString(card?.body).replaceAll("<!-- -->", "");
     expect(out).toContain("2 charges on repeat, $815.88 a year");
+    expect(out).toContain("Price went from");
     expect(out).toContain("Price went from $16.99 to $18.99 on July 5, 2025");
     expect(
       renderToString(
@@ -182,6 +209,30 @@ describe("raceStory", () => {
       ),
     ).toBe("Cafe led every month.");
   });
+  test("a month with no leader does not count as the change", () => {
+    expect(
+      raceStory({
+        months: ["2025-01", "2025-02", "2025-03", "2025-04"],
+        places: [
+          { name: "A", ranks: [1, 2, null, 2] },
+          { name: "B", ranks: [2, 1, null, 1] },
+        ],
+      }),
+    ).toBe("A led in January. B took the lead in February.");
+  });
+
+  test("the first leader is named for the first month with a leader", () => {
+    expect(
+      raceStory({
+        months: ["2025-01", "2025-02", "2025-03"],
+        places: [
+          { name: "A", ranks: [null, 1, 2] },
+          { name: "B", ranks: [null, 2, 1] },
+        ],
+      }),
+    ).toBe("A led in February. B took the lead in March.");
+  });
+
   test("a lead lost and won back", () => {
     expect(
       raceStory(
