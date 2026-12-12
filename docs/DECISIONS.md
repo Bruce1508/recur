@@ -39,6 +39,7 @@ A record is changed only by adding a new record that supersedes it. Statuses: Pr
 | 031 | Run `gh` with the sandbox disabled and a harmless prefix; supersedes 017                | Accepted (owner asked for it, 2026-12-10)                              |
 | 032 | Working documents move to `docs/internal/`; local assistant files are ignored           | Accepted (owner, 2026-12-11)                                           |
 | 033 | TD statements without a Total label: unlabelled total row and a page counter            | Accepted (owner asked for the real-data run, 2026-12-12)               |
+| 034 | Reframe as Rewind, a year-in-review of your statements; the finder becomes one card     | Accepted (owner, 2026-12-12)                                           |
 
 All records become Accepted when Bruce signs off on the PRD.
 
@@ -785,3 +786,28 @@ Other facts from the same structure: every table page repeats the column header 
 **Known limits.** One account, one year, one layout family. A total row that lost its label and also holds an extra figure on the same line would not be recognised and the statement stays unverifiable. A statement whose page counters are missing stays on the repeated-total rule.
 
 **Revisit when** another TD layout (savings, other chequing plans) shows a different total or page marker.
+
+---
+
+## ADR-034 — Reframe as Rewind, a year-in-review of your statements
+
+**Status.** Accepted (owner's decision, 2026-12-12). Changes the product's first use; ADR-021 (readout), ADR-030 (TD first) and the privacy decisions stand.
+
+**Context.** The owner judged that the recurring-charge finder asks too much (log in, download, drop files) for a result people get more easily by sharing their bank login with an aggregator. He chose a year-in-review in the style of Spotify Wrapped: the same verified data, told as a story people want to see and share. Research and the full plan: `docs/internal/REWIND-PLAN.md`.
+
+| Option                            | Cost                                                                  |
+| --------------------------------- | --------------------------------------------------------------------- |
+| A. Keep the finder as the product | Weak reason to download statements; competes on convenience and loses |
+| B. Statement integrity checker    | Clear use for people who receive statements; demand unproven          |
+| **C. Rewind, a year-in-review**   | New UI and stats; still needs the downloads, but gives a reason       |
+
+**Decision.** C.
+
+- The product becomes a story of the loaded year: full-screen cards, reveals, a quiz, a personality, receipts behind every figure, and a share card. The recurring list becomes the "On repeat" card; the CSV export and the readout stay available after the story.
+- Unchanged: nothing leaves the browser, no telemetry, no LLM, no backend, TD chequing first, every figure labelled with its verification status. Spending categories stay a non-goal; places are grouped by decoded name.
+- No comparisons with other users (they need a server). The share card hides amounts by default.
+- Spotify's name, logo, colours and layouts are not used; only the format.
+
+**Consequences.** PRD goals, personas and acceptance criteria are rewritten (M10 step 1). New milestones M10 to M12. Open issues #108, #99 and #98 are re-ordered behind Rewind.
+
+**Revisit when** five outside testers have tried it (AC-15), or the demo shows people do not go on to load their own statements.
