@@ -147,3 +147,20 @@
     cursor: pointer;
   }
 }
+
+@keyframes story-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.story-progress {
+  animation: story-progress var(--story-duration, 7s) linear forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-progress {
+    animation: none;
+  }
+}

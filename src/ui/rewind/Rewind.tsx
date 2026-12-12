@@ -1,0 +1,57 @@
+import { useMemo, useRef, useState } from "react";
+import { BRANDS } from "../../core/merchant/brands";
+import { buildRewind } from "../../core/rewind/stats";
+import type { ParsedStatement, Transaction } from "../../core/types";
+import { rewindCards } from "./cards";
+import { StoryPlayer } from "./StoryPlayer";
+
+/** The "Play your Rewind" entry point and the story it opens. */
+export function Rewind({
+  transactions,
+  statements,
+  verifiedStatementIds,
+}: {
+  transactions: readonly Transaction[];
+  statements: readonly Pick<ParsedStatement, "id" | "period">[];
+  verifiedStatementIds: ReadonlySet<string>;
+}) {
+  const [open, setOpen] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  const cards = useMemo(() => {
+    const r = buildRewind(
+      transactions,
+      statements,
+      { brands: BRANDS },
+      verifiedStatementIds,
+    );
+    return r ? rewindCards(r) : [];
+  }, [transactions, statements, verifiedStatementIds]);
+  if (cards.length === 0) return null;
+
+  return (
+    <section className="rounded-3xl bg-blurple p-5 text-paper shadow-sheet sm:p-8 print:hidden">
+      <h2 className="font-display text-2xl font-extrabold">Your Rewind</h2>
+      <p className="mt-2 max-w-prose">
+        Your year as a story: one card at a time, every figure checked against
+        your statements.
+      </p>
+      <button
+        ref={opener}
+        type="button"
+        className="mt-4 min-h-11 rounded-pill bg-paper px-5 font-display font-extrabold text-ink outline-offset-2 hover:bg-mint-note focus-visible:outline-3 focus-visible:outline-paper"
+        onClick={() => setOpen(true)}
+      >
+        Play your Rewind
+      </button>
+      {open && (
+        <StoryPlayer
+          cards={cards}
+          onClose={() => {
+            setOpen(false);
+            opener.current?.focus();
+          }}
+        />
+      )}
+    </section>
+  );
+}
