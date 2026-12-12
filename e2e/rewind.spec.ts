@@ -127,8 +127,15 @@ test.describe("at 390 px", () => {
     await story(page).getByRole("button", { name: "Next" }).click();
     await expect(card(page, "Summary")).toBeVisible();
 
+    await page.keyboard.press("ArrowLeft");
+    await expect(card(page, "Money moved")).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(card(page, "Summary")).toBeVisible();
+
     await story(page).getByRole("button", { name: "Watch again" }).click();
     await expect(card(page, "Your Rewind")).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(card(page, "Your first purchase")).toBeVisible();
     await story(page).getByRole("button", { name: "Close" }).click();
     await expect(story(page)).toHaveCount(0);
   });
@@ -139,7 +146,7 @@ test("a card moves on by itself when its progress ends, unless motion is reduced
 }) => {
   await page.addInitScript(() => {
     document.addEventListener("DOMContentLoaded", () =>
-      document.documentElement.style.setProperty("--story-duration", "0.3s"),
+      document.documentElement.style.setProperty("--story-duration", "1s"),
     );
   });
   await openStory(page);
@@ -165,5 +172,6 @@ test("the story fills a desktop window and stays readable", async ({
   await page.screenshot({ path: `${EVIDENCE}/rewind-intro-desktop.png` });
   await axe(page);
   await page.keyboard.press("Escape");
+  await expect(card(page, "Summary")).toBeVisible();
   await page.screenshot({ path: `${EVIDENCE}/rewind-summary-desktop.png` });
 });

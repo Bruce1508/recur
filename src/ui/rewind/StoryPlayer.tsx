@@ -12,11 +12,18 @@ export interface StoryCard {
 
 /** Stable, so React calls it once per mount: opens the dialog as a modal (focus trap, inert page). */
 function openModal(el: HTMLDialogElement | null): void {
-  if (el && !el.open) el.showModal();
+  if (!el || el.open) return;
+  el.showModal();
+  el.querySelector<HTMLElement>("[data-testid=story-card]")?.focus();
+}
+
+/** Stable: the card section is keyed on playing/summary, so this runs whenever the buttons that held focus unmount. */
+function focusOnMount(el: HTMLElement | null): void {
+  el?.focus();
 }
 
 const PILL =
-  "min-h-11 min-w-11 rounded-pill px-4 font-display font-extrabold text-ink outline-offset-2 focus-visible:outline-3 focus-visible:outline-blurple";
+  "min-h-11 min-w-11 rounded-pill px-4 font-display font-extrabold text-ink outline-offset-2 focus-visible:outline-3 focus-visible:outline-paper";
 const CONTROL = `${PILL} bg-paper hover:bg-stone`;
 
 /** Every way out closes the dialog first; its `close` event then calls `onClose` once the page is no longer inert. */
@@ -129,12 +136,13 @@ export function StoryPlayer({
           aria-live="polite"
           aria-label={card ? card.title : "Summary"}
           data-testid="story-card"
+          key={state.kind}
+          ref={focusOnMount}
           tabIndex={-1}
-          // biome-ignore lint/a11y/noAutofocus: showModal() focuses the card, so Space pauses instead of pressing a button
-          autoFocus
           className={`m-3 flex flex-1 flex-col justify-center overflow-y-auto rounded-3xl p-6 ${card ? card.tone : "bg-white-sheet"}`}
           onPointerDown={(ev) => {
-            swipe.current = isControl(ev.target) ? null : ev.clientX;
+            swipe.current =
+              ev.button !== 0 || isControl(ev.target) ? null : ev.clientX;
           }}
           onPointerUp={(ev) => {
             const start = swipe.current;
