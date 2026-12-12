@@ -19,9 +19,15 @@ function openModal(el: HTMLDialogElement | null): void {
   el.querySelector<HTMLElement>("[data-testid=story-card]")?.focus();
 }
 
-/** Stable: the card section is keyed per card, so focus moves to each new card and never falls to the page when focused content unmounts. */
+/** Stable, so React calls it once per mount: gives the new element focus (the quiz reveal). */
 export function focusOnMount(el: HTMLElement | null): void {
   el?.focus();
+}
+
+/** For the card section, keyed per card: take focus only when the focused element was removed, so focus never falls to the page and a button the reader is on keeps it. */
+function focusIfLost(el: HTMLElement | null): void {
+  const active = document.activeElement;
+  if (el && (active === null || active === document.body)) el.focus();
 }
 
 const PILL =
@@ -118,7 +124,7 @@ export function StoryPlayer({
         </ol>
 
         <div className="flex items-center justify-end gap-2 px-3 pt-3">
-          {state.kind === "playing" && (
+          {state.kind === "playing" && !card?.hold && (
             <button
               type="button"
               className={CONTROL}
@@ -139,7 +145,7 @@ export function StoryPlayer({
           aria-label={card ? card.title : "Summary"}
           data-testid="story-card"
           key={state.kind === "playing" ? `card-${state.index}` : "summary"}
-          ref={focusOnMount}
+          ref={focusIfLost}
           tabIndex={-1}
           className={`m-3 flex flex-1 flex-col justify-center overflow-y-auto rounded-3xl p-6 ${card ? card.tone : "bg-white-sheet"}`}
           onPointerDown={(ev) => {

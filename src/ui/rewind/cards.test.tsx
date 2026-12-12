@@ -2,9 +2,20 @@ import { renderToString } from "react-dom/server";
 import { describe, expect, test } from "vitest";
 import { DEMO_ALIASES } from "../../core/merchant/aliases";
 import type { RecurringSeries } from "../../core/recurring/types";
+import {
+  PERSONALITIES,
+  type PersonalityFeatures,
+} from "../../core/rewind/personality";
 import { buildRewind } from "../../core/rewind/stats";
 import type { Transaction } from "../../core/types";
-import { longDate, raceStory, rewindCards } from "./cards";
+import {
+  longDate,
+  personalityCard,
+  personalityWhy,
+  raceStory,
+  rewindCards,
+} from "./cards";
+import { ILLUSTRATION_ALT } from "./illustrations";
 
 let n = 0;
 const tx = (
@@ -134,10 +145,10 @@ describe("rewindCards", () => {
     ).not.toContain("quiz");
   });
 
-  test("no spending gives the intro, money moved, an empty On repeat and the quiet stretch", () => {
+  test("no spending gives the intro, money moved, an empty On repeat, the quiet stretch and the title", () => {
     expect(
       cardsOf([tx("2025-01-02", "PAYROLL ACME", 1000)]).map((c) => c.id),
-    ).toEqual(["intro", "money", "repeat", "days"]);
+    ).toEqual(["intro", "money", "repeat", "days", "title"]);
   });
 
   test("On repeat lists the series, their yearly cost, a price change and the total", () => {
@@ -242,5 +253,77 @@ describe("raceStory", () => {
         ]),
       ),
     ).toBe("Cafe led at the start and took the lead back by the end.");
+  });
+});
+
+describe("personality and title cards", () => {
+  const f: PersonalityFeatures = {
+    spendingLines: 300,
+    coveredDays: 365,
+    places: 20,
+    top3VisitShare: 0.674,
+    placesPer30Days: 8.4,
+    recurringSeries: 6,
+    savedMonths: 1.25,
+    spendingDays: 200,
+    top10DayShare: 0.42,
+    weekendShare: 0.45,
+  };
+
+  test.each(PERSONALITIES.map((p) => [p.id, p] as const))(
+    "%s renders its name, line, reason and an illustration with a text alternative",
+    (id, p) => {
+      const out = renderToString(personalityCard(p, f).body).replaceAll(
+        "<!-- -->",
+        "",
+      );
+      expect(out).toContain(p.name);
+      expect(out).toContain('role="img"');
+      expect(out).toContain(`aria-label="${ILLUSTRATION_ALT[id]}"`);
+      expect(out).toContain(personalityWhy(p, f).replaceAll("'", "&#x27;"));
+    },
+  );
+
+  test("each reason states the deciding figure", () => {
+    const why = (id: string) => {
+      const p = PERSONALITIES.find((q) => q.id === id);
+      if (!p) throw new Error(id);
+      return personalityWhy(p, f);
+    };
+    expect(why("habit")).toBe(
+      "67% of your visits went to your three favourite places.",
+    );
+    expect(why("explorer")).toBe("About 8 different places a month.");
+    expect(why("subscriptions")).toBe("6 charges came back on a schedule.");
+    expect(why("saver")).toBe(
+      "Your balance grew by about 1.3 months of spending.",
+    );
+    expect(why("bigDay")).toBe(
+      "Your ten biggest days held 42% of your spending.",
+    );
+    expect(why("weekend")).toBe(
+      "45% of your spending was dated on a Saturday or Sunday.",
+    );
+  });
+
+  test("the personality card comes when given, and the title card always closes the story", () => {
+    const rows = [
+      tx("2025-01-02", "ACME COFFEE #1_V", -450),
+      tx("2025-01-03", "STREAMLY* 14.99_V", -1499),
+    ];
+    const [type] = PERSONALITIES;
+    if (!type) throw new Error("no type");
+    const r = buildRewind(
+      rows,
+      [{ id: "s", period: { start: "2025-01-01", end: "2025-01-31" } }],
+      { brands: DEMO_ALIASES },
+      new Set(["s"]),
+    );
+    if (!r) throw new Error("no rewind");
+    const ids = rewindCards(r, [], { type, features: f }).map((c) => c.id);
+    expect(ids.slice(-2)).toEqual(["personality", "title"]);
+    expect(rewindCards(r, []).map((c) => c.id)).not.toContain("personality");
+    const title = rewindCards(r, []).at(-1);
+    expect(renderToString(title?.body)).toContain("Acme Coffee");
   });
 });

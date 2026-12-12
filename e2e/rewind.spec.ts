@@ -146,6 +146,21 @@ test.describe("at 390 px", () => {
     await expect(week).toContainText("Your busiest month");
     await page.screenshot({ path: `${EVIDENCE}/rewind-week-390.png` });
 
+    await page.keyboard.press("ArrowRight");
+    const personality = card(page, "Your money personality");
+    await expect(personality).toContainText("Creature of Habit");
+    await expect(personality.getByRole("img")).toHaveAccessibleName(
+      /coffee cup/,
+    );
+    await page.screenshot({ path: `${EVIDENCE}/rewind-personality-390.png` });
+
+    await page.keyboard.press("ArrowRight");
+    await expect(card(page, "Your year as a title")).toContainText(
+      "Corner Cafe",
+    );
+    await axe(page);
+    await page.screenshot({ path: `${EVIDENCE}/rewind-title-390.png` });
+
     await page.keyboard.press("Escape");
     await expect(card(page, "Summary")).toContainText("That was your year.");
     await axe(page);
