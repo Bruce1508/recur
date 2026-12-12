@@ -250,6 +250,13 @@ Queued by the autonomous workflow. Claude does not attempt these.
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
 
+### 2026-12-12 — Launch prep (#107) and the pre-deploy upgrade plan
+
+- Owner asked for a fuller upgrade before the deploy: launch prep (#107), first-use experience (#108), export formats and service catalog (#99, #98, moved into the M4 milestone). Order: #107, #108, #99, #98, then deploy (#88).
+- #107: descriptive title and meta description, Open Graph and Twitter text, `theme-color`, SVG favicon, `<noscript>` message, `robots.txt`, and a test that `index.html` names no other origin. `og:image` waits for the deployed domain (needs an absolute URL); the social image is made and kept outside the repo until then.
+- Verified: `npm run verify` (714 tests), Playwright 48 passed (an earlier run showed 37 passed after a slow, interrupted start; the clean re-run shows 48).
+- Previous merged PR (#106, ADR-032): two review rounds (one blocking, fixed), CI green on the first run of each commit.
+
 ### 2026-12-11 — Repository tidy for public view (ADR-032, issue #86)
 
 - Working documents moved to `docs/internal/` (progress log, roadmap, screenshots); `UI/`, `.agents/`, `.codex/`, `AGENTS.md` ignored; CI badge, `CONTRIBUTING.md` paragraph on the assistant-driven workflow; `package.json` description. Review: `reviewer` on `opus` (touches `.claude/`).
