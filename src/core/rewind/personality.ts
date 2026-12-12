@@ -69,7 +69,7 @@ const RULES: readonly Rule[] = [
   {
     id: "saver",
     name: "Steady Saver",
-    line: "Your balance finished the year higher than it started.",
+    line: "Your balance ended higher than it started.",
     feature: (f) => f.savedMonths,
     threshold: 1,
   },
@@ -122,8 +122,10 @@ export function pickPersonality(f: PersonalityFeatures): Personality | null {
 /**
  * Closing balance minus opening balance across the ledger, only when it can be trusted: every
  * statement is a verified deposit account and every boundary chains (PRD §9a). Then each
- * statement's closing equals its opening plus its rows and each opening equals the previous
- * closing, so the change is the sum of the ledger's rows.
+ * statement's closing equals its opening plus its own rows and each opening equals the previous
+ * closing, so the change is the sum of every statement's own rows, each statement id once. The
+ * ledger's rows are not used: de-duplication can merge an identical row on a day two statements
+ * share.
  */
 export function trustedBalanceChange(
   statements: readonly ParsedStatement[],
@@ -137,7 +139,14 @@ export function trustedBalanceChange(
     ledger.chain.boundaries.some((b) => b.outcome.status !== "chained")
   )
     return undefined;
-  return ledger.transactions.reduce((sum, t) => sum + t.amount, 0);
+  const seen = new Set<string>();
+  let change = 0;
+  for (const s of statements) {
+    if (seen.has(s.id)) continue;
+    seen.add(s.id);
+    for (const t of s.transactions) change += t.amount;
+  }
+  return change;
 }
 
 /** The features of a Rewind; `balanceChange` from `trustedBalanceChange`. */

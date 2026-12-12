@@ -271,6 +271,7 @@ Newest first. One entry per session: date, what changed, what was verified, what
 - `buildRewind` now counts covered days from statement periods only (#128 review note) and exposes `spendingByDay` and `coveredDays`. Two stronger properties from the same review: the streak equals a brute-force longest run, and the rankings equal the full sort.
 - Tests: each type at, just above and just below its threshold and below its minimum data, ties, the no-card minimum, copy without judgement words, balance-change trust conditions, features from a small ledger.
 - PR #128 (#112) review: approved on the first round (three non-blocking notes, done here); CI passed on the first run.
+- Review round 1 (REQUEST_CHANGES, fixed): `trustedBalanceChange` summed the de-duplicated ledger, so an identical row on a day two PDF statements share was counted once; it now sums each statement's own rows (test added). Saver copy no longer says "the year". Left as a known limit: a row dated outside every statement period counts in spending but not in covered days, which would raise places per 30 days; parsers keep rows inside the period.
 - Verified: `npm run verify`.
 - Next: #114, year title and quiz options.
 

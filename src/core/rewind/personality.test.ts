@@ -162,6 +162,38 @@ describe("trustedBalanceChange", () => {
     expect(trustedBalanceChange([a, b], ledger)).toBe(3000);
   });
 
+  test("a row repeated on a day two PDF statements share is counted in both", () => {
+    const pdf = (
+      id: string,
+      start: string,
+      end: string,
+      opening: number,
+      rows: Transaction[],
+    ): ParsedStatement => ({
+      ...statement(id, rows),
+      input: "pdf",
+      period: { start, end },
+      openingBalance: opening,
+      printedTotals: {
+        withdrawals: rows.reduce((w, t) => w - Math.min(t.amount, 0), 0),
+        deposits: rows.reduce((d, t) => d + Math.max(t.amount, 0), 0),
+      },
+    });
+    const jan = pdf("jan", "2025-01-01", "2025-01-31", 10000, [
+      tx("2025-01-31", "ACME COFFEE #1_V", -500, "jan"),
+    ]);
+    const feb = pdf("feb", "2025-01-31", "2025-02-28", 9500, [
+      tx("2025-01-31", "ACME COFFEE #1_V", -500, "feb"),
+    ]);
+    const ledger = buildLedger([jan, feb]);
+    expect(ledger.chain.boundaries.map((b) => b.outcome.status)).toEqual([
+      "chained",
+    ]);
+    expect(ledger.transactions).toHaveLength(1);
+    expect(trustedBalanceChange([jan, feb], ledger)).toBe(-1000);
+    expect(trustedBalanceChange([jan, jan, feb], ledger)).toBe(-1000);
+  });
+
   test("undefined when a statement does not verify", () => {
     const broken = statement("b", [
       tx("2025-02-01", "ACME COFFEE #1_V", -500, "b", 11000),
