@@ -1,9 +1,15 @@
 import { useMemo, useRef, useState } from "react";
+import { buildLedger } from "../../core/ledger";
 import { BRANDS } from "../../core/merchant/brands";
 import { labelMap } from "../../core/merchant/labels";
 import type { LabelFile } from "../../core/merchant/types";
 import { detectRecurring } from "../../core/recurring/detect";
 import { splitSingleCharge } from "../../core/recurring/split";
+import {
+  personalityFeatures,
+  pickPersonality,
+  trustedBalanceChange,
+} from "../../core/rewind/personality";
 import { buildRewind } from "../../core/rewind/stats";
 import type { ParsedStatement, Transaction } from "../../core/types";
 import { rewindCards } from "./cards";
@@ -17,7 +23,7 @@ export function Rewind({
   labels,
 }: {
   transactions: readonly Transaction[];
-  statements: readonly Pick<ParsedStatement, "id" | "period">[];
+  statements: readonly ParsedStatement[];
   verifiedStatementIds: ReadonlySet<string>;
   labels: LabelFile;
 }) {
@@ -27,7 +33,14 @@ export function Rewind({
     const ctx = { brands: BRANDS, labels: labelMap(labels) };
     const r = buildRewind(transactions, statements, ctx, verifiedStatementIds);
     const series = splitSingleCharge(detectRecurring(transactions, ctx)).main;
-    return r ? rewindCards(r, series) : [];
+    if (!r) return [];
+    const features = personalityFeatures(
+      r,
+      series.length,
+      trustedBalanceChange(statements, buildLedger(statements)),
+    );
+    const type = pickPersonality(features);
+    return rewindCards(r, series, type ? { type, features } : null);
   }, [transactions, statements, verifiedStatementIds, labels]);
   if (cards.length === 0) return null;
 

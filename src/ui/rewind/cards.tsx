@@ -1,8 +1,13 @@
 import { formatCents } from "../../core/money";
 import type { RecurringSeries } from "../../core/recurring/types";
+import type {
+  Personality,
+  PersonalityFeatures,
+} from "../../core/rewind/personality";
 import type { Rewind } from "../../core/rewind/stats";
-import { quizOf } from "../../core/rewind/story";
+import { quizOf, yearTitle } from "../../core/rewind/story";
 import type { PlainDate } from "../../core/types";
+import { Illustration } from "./illustrations";
 import { QuizCard } from "./QuizCard";
 import type { StoryCard } from "./StoryPlayer";
 
@@ -43,6 +48,10 @@ const BIG = "font-display text-4xl font-black leading-tight sm:text-5xl";
 export function rewindCards(
   r: Rewind,
   series: readonly RecurringSeries[],
+  personality?: {
+    readonly type: Personality;
+    readonly features: PersonalityFeatures;
+  } | null,
 ): StoryCard[] {
   const cards: StoryCard[] = [
     {
@@ -151,6 +160,9 @@ export function rewindCards(
   cards.push(repeatCard(series));
   if (r.biggestDay || r.noSpendStreak) cards.push(daysCard(r));
   if (r.busiestWeekday || r.busiestMonth) cards.push(weekCard(r));
+  if (personality)
+    cards.push(personalityCard(personality.type, personality.features));
+  cards.push(titleCard(yearTitle(r)));
   return cards;
 }
 
@@ -271,9 +283,8 @@ function raceCard(race: Rewind["race"]): StoryCard {
 }
 
 function repeatCard(series: readonly RecurringSeries[]): StoryCard {
-  const total = series
-    .filter((s) => s.cadence !== "annual-possible")
-    .reduce((sum, s) => sum + s.annualCost, 0);
+  const confirmed = series.filter((s) => s.cadence !== "annual-possible");
+  const total = confirmed.reduce((sum, s) => sum + s.annualCost, 0);
   return {
     id: "repeat",
     title: "On repeat",
@@ -288,8 +299,8 @@ function repeatCard(series: readonly RecurringSeries[]): StoryCard {
         ) : (
           <>
             <h2 className="font-display text-3xl font-black">
-              {series.length} charge{series.length === 1 ? "" : "s"} on repeat,{" "}
-              {formatCents(total)} a year
+              {confirmed.length} charge{confirmed.length === 1 ? "" : "s"} on
+              repeat, {formatCents(total)} a year
             </h2>
             <ul className="space-y-2">
               {series.map((s) => (
@@ -299,6 +310,11 @@ function repeatCard(series: readonly RecurringSeries[]): StoryCard {
                 >
                   <span className="font-bold">{s.displayName}</span>:{" "}
                   {formatCents(s.annualCost)} a year
+                  {s.cadence === "annual-possible" && (
+                    <span className="block text-sm">
+                      Possibly yearly, not in the total.
+                    </span>
+                  )}
                   {s.priceChange && (
                     <span className="block text-sm">
                       Price went from {formatCents(s.priceChange.from)} to{" "}
@@ -432,6 +448,67 @@ function placesCard(
           </p>
         )}
         <Checked verified={verified} />
+      </div>
+    ),
+  };
+}
+
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+
+/** Why this type: the one figure that decided it, in plain words. */
+export function personalityWhy(p: Personality, f: PersonalityFeatures): string {
+  switch (p.id) {
+    case "habit":
+      return `${pct(f.top3VisitShare)} of your visits went to your three favourite places.`;
+    case "explorer":
+      return `About ${Math.round(f.placesPer30Days)} different places a month.`;
+    case "subscriptions":
+      return `${f.recurringSeries} charges came back on a schedule.`;
+    case "saver":
+      return `Your balance grew by about ${(f.savedMonths ?? 0).toFixed(1)} months of spending.`;
+    case "bigDay":
+      return `Your ten biggest days held ${pct(f.top10DayShare)} of your spending.`;
+    case "weekend":
+      return `${pct(f.weekendShare)} of your spending was dated on a Saturday or Sunday.`;
+    case "allRounder":
+      return "No single habit stood out from the rest.";
+  }
+}
+
+export function personalityCard(
+  p: Personality,
+  f: PersonalityFeatures,
+): StoryCard {
+  return {
+    id: "personality",
+    title: "Your money personality",
+    tone: "bg-sky-wash",
+    body: (
+      <div className="space-y-4">
+        <p className="font-hand text-lg">Your money personality</p>
+        <Illustration id={p.id} />
+        <h2 className={BIG}>{p.name}</h2>
+        <p className="text-xl">{p.line}</p>
+        <p className="text-sm">{personalityWhy(p, f)}</p>
+      </div>
+    ),
+  };
+}
+
+function titleCard(title: string): StoryCard {
+  return {
+    id: "title",
+    title: "Your year as a title",
+    tone: "bg-salmon-wash",
+    body: (
+      <div className="space-y-4">
+        <p className="font-hand text-lg">If your year were a book</p>
+        <div className="rounded-2xl border-4 border-ink bg-paper p-6 shadow-sheet">
+          <h2 className="font-display text-4xl font-black leading-tight">
+            {title}
+          </h2>
+          <p className="mt-6 text-sm">Written by your statements</p>
+        </div>
       </div>
     ),
   };
