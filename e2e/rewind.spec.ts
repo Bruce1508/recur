@@ -1,0 +1,177 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+
+const EVIDENCE = "docs/internal/evidence";
+
+const watchRequests = (page: Page) => {
+  const offenders: string[] = [];
+  page.on("request", (req) => {
+    const url = new URL(req.url());
+    if (url.protocol === "data:") return;
+    if (url.origin !== "http://localhost:4173" || req.postData() !== null)
+      offenders.push(req.url());
+  });
+  return offenders;
+};
+
+const openStory = async (page: Page) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try with sample data" }).click();
+  await page.getByRole("button", { name: "Play your Rewind" }).click();
+  await expect(page.getByTestId("story")).toBeVisible();
+};
+
+const story = (page: Page) => page.getByTestId("story");
+const card = (page: Page, name: string) =>
+  story(page).getByRole("region", { name });
+
+const axe = async (page: Page) => {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+};
+
+test.describe("at 390 px", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("keys move, pause, leave to the summary and close; nothing is sent", async ({
+    page,
+  }) => {
+    const offenders = watchRequests(page);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openStory(page);
+    await expect(card(page, "Your Rewind")).toContainText(
+      "January 1, 2025 to December 30, 2025",
+    );
+    await expect(
+      story(page).getByRole("list", { name: "Card 1 of 3" }),
+    ).toBeVisible();
+    expect(
+      await story(page).evaluate(
+        (d) => d.scrollWidth <= d.clientWidth && d.clientWidth === 390,
+      ),
+    ).toBe(true);
+    await axe(page);
+    await page.screenshot({ path: `${EVIDENCE}/rewind-intro-390.png` });
+
+    await page.keyboard.press("ArrowRight");
+    await expect(card(page, "Your first purchase")).toContainText(
+      "Bayview Bakery",
+    );
+    await page.keyboard.press("ArrowLeft");
+    await expect(card(page, "Your Rewind")).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+
+    await page.keyboard.press(" ");
+    await expect(
+      story(page).getByRole("button", { name: "Play" }),
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("story-progress")).toHaveCSS(
+      "animation-play-state",
+      "paused",
+    );
+    await page.screenshot({ path: `${EVIDENCE}/rewind-paused-390.png` });
+    await page.keyboard.press(" ");
+    await expect(
+      story(page).getByRole("button", { name: "Pause" }),
+    ).toHaveAttribute("aria-pressed", "false");
+
+    await page.keyboard.press("ArrowRight");
+    await expect(card(page, "Money moved")).toContainText("went out");
+    await page.screenshot({ path: `${EVIDENCE}/rewind-money-390.png` });
+
+    await page.keyboard.press("Escape");
+    await expect(card(page, "Summary")).toContainText("That was your year.");
+    await axe(page);
+    await page.screenshot({ path: `${EVIDENCE}/rewind-summary-390.png` });
+    await page.keyboard.press("Escape");
+    await expect(story(page)).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Play your Rewind" }),
+    ).toBeFocused();
+    expect(offenders).toEqual([]);
+  });
+
+  test("tap, swipe and the buttons move through the story; the summary plays again or closes", async ({
+    page,
+  }) => {
+    await openStory(page);
+    const area = page.getByTestId("story-card");
+    const box = await area.boundingBox();
+    if (!box) throw new Error("no card box");
+    const y = box.y + box.height / 2;
+
+    await area.click({ position: { x: box.width * 0.8, y: box.height / 2 } });
+    await expect(card(page, "Your first purchase")).toBeVisible();
+    await area.click({ position: { x: box.width * 0.1, y: box.height / 2 } });
+    await expect(card(page, "Your Rewind")).toBeVisible();
+
+    await page.mouse.move(box.x + box.width * 0.8, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.2, y, { steps: 5 });
+    await page.mouse.up();
+    await expect(card(page, "Your first purchase")).toBeVisible();
+    await page.mouse.move(box.x + box.width * 0.2, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.8, y, { steps: 5 });
+    await page.mouse.up();
+    await expect(card(page, "Your Rewind")).toBeVisible();
+
+    await story(page).getByRole("button", { name: "Next" }).click();
+    await story(page).getByRole("button", { name: "Next" }).click();
+    await expect(card(page, "Money moved")).toBeVisible();
+    await story(page).getByRole("button", { name: "Back" }).click();
+    await expect(card(page, "Your first purchase")).toBeVisible();
+    await story(page).getByRole("button", { name: "Next" }).click();
+    await story(page).getByRole("button", { name: "Next" }).click();
+    await expect(card(page, "Summary")).toBeVisible();
+
+    await page.keyboard.press("ArrowLeft");
+    await expect(card(page, "Money moved")).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(card(page, "Summary")).toBeVisible();
+
+    await story(page).getByRole("button", { name: "Watch again" }).click();
+    await expect(card(page, "Your Rewind")).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(card(page, "Your first purchase")).toBeVisible();
+    await story(page).getByRole("button", { name: "Close" }).click();
+    await expect(story(page)).toHaveCount(0);
+  });
+});
+
+test("a card moves on by itself when its progress ends, unless motion is reduced", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    document.addEventListener("DOMContentLoaded", () =>
+      document.documentElement.style.setProperty("--story-duration", "1s"),
+    );
+  });
+  await openStory(page);
+  await expect(card(page, "Your first purchase")).toBeVisible();
+  await expect(card(page, "Money moved")).toBeVisible();
+  await expect(card(page, "Summary")).toBeVisible();
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await story(page).getByRole("button", { name: "Watch again" }).click();
+  await expect(card(page, "Your Rewind")).toBeVisible();
+  await expect(page.getByTestId("story-progress")).toHaveCSS(
+    "animation-name",
+    "none",
+  );
+});
+
+test("the story fills a desktop window and stays readable", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openStory(page);
+  await page.screenshot({ path: `${EVIDENCE}/rewind-intro-desktop.png` });
+  await axe(page);
+  await page.keyboard.press("Escape");
+  await expect(card(page, "Summary")).toBeVisible();
+  await page.screenshot({ path: `${EVIDENCE}/rewind-summary-desktop.png` });
+});

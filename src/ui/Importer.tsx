@@ -21,6 +21,7 @@ import { Recurring } from "./Recurring";
 import { ReportPanel } from "./ReportPanel";
 import { verifiedIds } from "./readoutView";
 import { type PdfRead, readPdf } from "./readPdf";
+import { Rewind } from "./rewind/Rewind";
 
 interface PdfEntry {
   readonly input: "pdf";
@@ -376,6 +377,14 @@ export function Importer() {
     [converted],
   );
 
+  const statements = useMemo(
+    () =>
+      converted.flatMap(({ entry, result }) =>
+        isReady(entry) && result.ok ? [result.statement] : [],
+      ),
+    [converted],
+  );
+
   const nameOf = (id: string) =>
     converted.find(({ result }) => result.ok && result.statement.id === id)
       ?.entry.name ?? id;
@@ -484,8 +493,8 @@ export function Importer() {
           Try with sample data
         </button>
         <p className={FINE}>
-          Fifteen months of an invented account: made-up merchants and amounts,
-          nothing from a real statement.
+          A year of an invented account: made-up merchants and amounts, nothing
+          from a real statement.
         </p>
       </div>
 
@@ -679,6 +688,12 @@ export function Importer() {
             </p>
           </section>
           {panel("file")}
+
+          <Rewind
+            transactions={transactions}
+            statements={statements}
+            verifiedStatementIds={verifiedStatementIds}
+          />
 
           {transactions.length > 0 && (
             <Readout
