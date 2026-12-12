@@ -250,6 +250,12 @@ Queued by the autonomous workflow. Claude does not attempt these.
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
 
+### 2026-12-12 — Reframe to Rewind, a year-in-review (ADR-034)
+
+- Owner decision: reframe the product as a year-in-review in the style of Spotify Wrapped. Research (Spotify 2025 and 2026 Wrapped, design and behavioural-science write-ups, Monzo's recap) and the card-by-card plan: `docs/internal/REWIND-PLAN.md`.
+- GitHub milestones M10 (foundation), M11 (story experience), M12 (share and launch) with fifteen issues, in order.
+- Next: M10 step 1, the PRD rewrite and the final name.
+
 ### 2026-12-12 — Twelve real TD statements: four failed, fixed (ADR-033, #94, #93)
 
 - Owner added twelve consecutive TD chequing statements (one account). First run: 8 verified, 4 "recognised but not parsed" (counts only). Cause: on those four the `Total` label is missing from the extracted text and the last page shows its total once; the parser could not find the total row and failed closed.
