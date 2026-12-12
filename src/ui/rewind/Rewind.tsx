@@ -3,6 +3,7 @@ import { buildLedger } from "../../core/ledger";
 import { BRANDS } from "../../core/merchant/brands";
 import { labelMap } from "../../core/merchant/labels";
 import type { LabelFile } from "../../core/merchant/types";
+import { reconcile } from "../../core/reconcile";
 import { detectRecurring } from "../../core/recurring/detect";
 import { splitSingleCharge } from "../../core/recurring/split";
 import {
@@ -13,6 +14,7 @@ import {
 import { buildRewind } from "../../core/rewind/stats";
 import type { ParsedStatement, Transaction } from "../../core/types";
 import { rewindCards } from "./cards";
+import { Receipts } from "./receipts";
 import { StoryPlayer } from "./StoryPlayer";
 
 /** The "Play your Rewind" entry point and the story it opens. */
@@ -29,7 +31,9 @@ export function Rewind({
 }) {
   const [open, setOpen] = useState(false);
   const opener = useRef<HTMLButtonElement>(null);
+  // Built only while the story is open: loading files must not pay for a story nobody plays (AC-9).
   const cards = useMemo(() => {
+    if (!open) return [];
     const ctx = { brands: BRANDS, labels: labelMap(labels) };
     const r = buildRewind(transactions, statements, ctx, verifiedStatementIds);
     const series = splitSingleCharge(detectRecurring(transactions, ctx)).main;
@@ -40,9 +44,22 @@ export function Rewind({
       trustedBalanceChange(statements, buildLedger(statements)),
     );
     const type = pickPersonality(features);
-    return rewindCards(r, series, type ? { type, features } : null);
-  }, [transactions, statements, verifiedStatementIds, labels]);
-  if (cards.length === 0) return null;
+    return rewindCards(r, series, {
+      personality: type ? { type, features } : null,
+      checks: statements.map((s) => ({
+        period: s.period,
+        status: reconcile(s).status,
+      })),
+    });
+  }, [open, transactions, statements, verifiedStatementIds, labels]);
+  const book = useMemo(
+    () => ({
+      byId: open ? new Map(transactions.map((t) => [t.id, t])) : new Map(),
+      verifiedIds: verifiedStatementIds,
+    }),
+    [open, transactions, verifiedStatementIds],
+  );
+  if (transactions.length === 0) return null;
 
   return (
     <section className="rounded-3xl bg-blurple p-5 text-paper shadow-sheet sm:p-8 print:hidden">
@@ -59,14 +76,16 @@ export function Rewind({
       >
         Play your Rewind
       </button>
-      {open && (
-        <StoryPlayer
-          cards={cards}
-          onClose={() => {
-            setOpen(false);
-            opener.current?.focus();
-          }}
-        />
+      {open && cards.length > 0 && (
+        <Receipts value={book}>
+          <StoryPlayer
+            cards={cards}
+            onClose={() => {
+              setOpen(false);
+              opener.current?.focus();
+            }}
+          />
+        </Receipts>
       )}
     </section>
   );

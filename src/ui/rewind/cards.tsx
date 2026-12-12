@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { formatCents } from "../../core/money";
 import type { RecurringSeries } from "../../core/recurring/types";
 import type {
@@ -9,6 +10,7 @@ import { quizOf, yearTitle } from "../../core/rewind/story";
 import type { PlainDate } from "../../core/types";
 import { Illustration } from "./illustrations";
 import { QuizCard } from "./QuizCard";
+import { Receipt } from "./receipts";
 import type { StoryCard } from "./StoryPlayer";
 
 const MONTHS = [
@@ -48,11 +50,16 @@ const BIG = "font-display text-4xl font-black leading-tight sm:text-5xl";
 export function rewindCards(
   r: Rewind,
   series: readonly RecurringSeries[],
-  personality?: {
-    readonly type: Personality;
-    readonly features: PersonalityFeatures;
-  } | null,
+  extras: {
+    readonly personality?: {
+      readonly type: Personality;
+      readonly features: PersonalityFeatures;
+    } | null;
+    /** Each loaded statement's period and reconciliation status, for the Verified card. */
+    readonly checks?: readonly StatementCheck[];
+  } = {},
 ): StoryCard[] {
+  const { personality, checks } = extras;
   const cards: StoryCard[] = [
     {
       id: "intro",
@@ -82,8 +89,11 @@ export function rewindCards(
           <p className="font-hand text-lg">It all started on</p>
           <h2 className={BIG}>{longDate(first.date)}</h2>
           <p className="text-xl">
-            at <strong>{first.place}</strong>, {formatCents(first.amount)}.
+            at <strong>{first.place}</strong>:
           </p>
+          <Receipt className="text-xl" ids={first.ids}>
+            {formatCents(first.amount)}
+          </Receipt>
           <p className="text-sm">
             The first purchase at a place we could name, by the date on your
             statement.
@@ -99,8 +109,17 @@ export function rewindCards(
     body: (
       <div className="space-y-4">
         <p className="font-hand text-lg">Money moved</p>
-        <h2 className={BIG}>{formatCents(r.moneyOut.value)} went out</h2>
-        <p className="text-xl">and {formatCents(r.moneyIn.value)} came in.</p>
+        <Receipt as="h2" className={BIG} ids={r.moneyOut.ids} after=" went out">
+          {formatCents(r.moneyOut.value)}
+        </Receipt>
+        <Receipt
+          className="text-xl"
+          ids={r.moneyIn.ids}
+          before="and "
+          after=" came in."
+        >
+          {formatCents(r.moneyIn.value)}
+        </Receipt>
         <p>
           {r.spendingLines} purchases on {r.spendingDays} different days.
         </p>
@@ -151,7 +170,10 @@ export function rewindCards(
         "Where the money went",
         "bg-salmon-wash",
         "The places that got the most",
-        r.topByMoney.map((p) => ({ ...p, figure: formatCents(p.money) })),
+        r.topByMoney.map((p) => ({
+          ...p,
+          figure: <Receipt ids={p.ids}>{formatCents(p.money)}</Receipt>,
+        })),
         r.unnamed.count,
         r.topByMoney.every((p) => p.verified),
       ),
@@ -160,6 +182,7 @@ export function rewindCards(
   cards.push(repeatCard(series));
   if (r.biggestDay || r.noSpendStreak) cards.push(daysCard(r));
   if (r.busiestWeekday || r.busiestMonth) cards.push(weekCard(r));
+  if (checks && checks.length > 0) cards.push(verifiedCard(checks));
   if (personality)
     cards.push(personalityCard(personality.type, personality.features));
   cards.push(titleCard(yearTitle(r)));
@@ -348,7 +371,9 @@ function daysCard(r: Rewind): StoryCard {
             <h2 className="font-display text-3xl font-black">
               {longDate(day.date)}
             </h2>
-            <p className="text-xl">{formatCents(day.amount)} in one day.</p>
+            <Receipt className="text-xl" ids={day.ids} after=" in one day.">
+              {formatCents(day.amount)}
+            </Receipt>
             <Checked verified={day.verified} />
           </>
         )}
@@ -392,7 +417,9 @@ function weekCard(r: Rewind): StoryCard {
               {monthName(month.month)}
               {month.partial ? " (part of the month loaded)" : ""}
             </h2>
-            <p className="text-xl">{formatCents(month.amount)} spent.</p>
+            <Receipt className="text-xl" ids={month.ids} after=" spent.">
+              {formatCents(month.amount)}
+            </Receipt>
             <Checked verified={month.verified} />
           </>
         )}
@@ -407,7 +434,7 @@ function placesCard(
   title: string,
   tone: string,
   kicker: string,
-  rows: readonly { name: string; figure: string; verified: boolean }[],
+  rows: readonly { name: string; figure: ReactNode; verified: boolean }[],
   unnamed: number,
   verified: boolean,
 ): StoryCard {
@@ -433,7 +460,7 @@ function placesCard(
               <span className="font-display text-2xl font-black">{i + 1}</span>
               <span className="flex-1 font-bold">{p.name}</span>
               <span className="text-right">
-                {p.figure}
+                <span className="block">{p.figure}</span>
                 {!p.verified && (
                   <span className="block text-xs">not verified</span>
                 )}
@@ -509,6 +536,58 @@ function titleCard(title: string): StoryCard {
           </h2>
           <p className="mt-6 text-sm">Written by your statements</p>
         </div>
+      </div>
+    ),
+  };
+}
+
+export interface StatementCheck {
+  readonly period: { readonly start: PlainDate; readonly end: PlainDate };
+  readonly status: "verified" | "mismatch" | "unverifiable";
+}
+
+const STATUS_WORD = {
+  verified: "Verified",
+  mismatch: "Mismatch",
+  unverifiable: "Cannot verify",
+} as const;
+
+/** The Verified card (#121, AC-29): how many statements checked out, and which did not. */
+export function verifiedCard(checks: readonly StatementCheck[]): StoryCard {
+  const ok = checks.filter((c) => c.status === "verified").length;
+  const bad = checks.filter((c) => c.status !== "verified");
+  return {
+    id: "verified",
+    title: "Checked against your statements",
+    tone: "bg-mint-note",
+    body: (
+      <div className="space-y-4">
+        <p className="font-hand text-lg">Every number, checked</p>
+        <h2 className="font-display text-3xl font-black">
+          {ok} of {checks.length} statement{checks.length === 1 ? "" : "s"}{" "}
+          Verified
+        </h2>
+        <p>
+          {bad.length === 0
+            ? "Every printed balance on your statements follows from the amounts, so every figure in this story is checked."
+            : "Figures that use these statements are marked “not verified” on their cards:"}
+        </p>
+        {bad.length > 0 && (
+          <ul className="space-y-2">
+            {bad.map((c) => (
+              <li
+                key={`${c.period.start}-${c.period.end}`}
+                className="rounded-2xl bg-paper/70 px-3 py-2"
+              >
+                {longDate(c.period.start)} to {longDate(c.period.end)}:{" "}
+                <strong>{STATUS_WORD[c.status]}</strong>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="text-sm">
+          Tap any underlined figure to see the lines behind it.
+        </p>
       </div>
     ),
   };

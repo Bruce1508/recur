@@ -99,6 +99,22 @@ test.describe("at 390 px", () => {
     await expect(card(page, "Money moved")).toContainText("went out");
     await page.screenshot({ path: `${EVIDENCE}/rewind-money-390.png` });
 
+    const out = card(page, "Money moved")
+      .getByRole("button", {
+        name: /went out|show the lines/,
+      })
+      .first();
+    await out.focus();
+    await page.keyboard.press("Enter");
+    await expect(out).toHaveAttribute("aria-expanded", "true");
+    const receipt = card(page, "Money moved").locator("[data-receipt]");
+    await expect(receipt).toContainText(/lines, total \$/);
+    await expect(receipt).toContainText("CORNER CAFE");
+    await axe(page);
+    await page.screenshot({ path: `${EVIDENCE}/rewind-receipt-390.png` });
+    await page.keyboard.press("Enter");
+    await expect(receipt).toHaveCount(0);
+
     await page.keyboard.press("ArrowRight");
     await expect(card(page, QUIZ)).toBeVisible();
     await page.keyboard.press("ArrowRight");
@@ -145,6 +161,11 @@ test.describe("at 390 px", () => {
     const week = card(page, "Your busiest times");
     await expect(week).toContainText("Your busiest month");
     await page.screenshot({ path: `${EVIDENCE}/rewind-week-390.png` });
+
+    await page.keyboard.press("ArrowRight");
+    const verified = card(page, "Checked against your statements");
+    await expect(verified).toContainText("1 of 1 statement Verified");
+    await page.screenshot({ path: `${EVIDENCE}/rewind-verified-390.png` });
 
     await page.keyboard.press("ArrowRight");
     const personality = card(page, "Your money personality");
@@ -310,4 +331,43 @@ test.describe("the quiz at 390 px", () => {
     await page.keyboard.press("ArrowRight");
     await expect(card(page, "Your top places")).toBeVisible();
   });
+});
+
+test("a receipt opens and closes by touch, and an unverifiable statement is named on the Verified card", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.getByTestId("file-input").setInputFiles({
+    name: "b.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(
+      [
+        "Date,Description,Amount",
+        "2025-01-02,TIM HORTONS #1,-4.50",
+        "2025-01-03,BOOKS,-20.00",
+      ].join("\n"),
+    ),
+  });
+  await page.getByRole("button", { name: /confirm/i }).click();
+  await page.getByRole("button", { name: "Play your Rewind" }).click();
+  await page.keyboard.press("ArrowRight");
+  const first = card(page, "Your first purchase");
+  const figure = first.getByRole("button", { name: /show the lines/ });
+  await figure.click();
+  await expect(first.locator("[data-receipt]")).toContainText("not verified");
+  await expect(first).toBeVisible();
+  await figure.click();
+  await expect(first.locator("[data-receipt]")).toHaveCount(0);
+
+  for (let i = 0; i < 20; i++) {
+    if (await card(page, "Checked against your statements").isVisible()) break;
+    await page.keyboard.press("ArrowRight");
+  }
+  const verified = card(page, "Checked against your statements");
+  await expect(verified).toContainText("0 of 1 statement Verified");
+  await expect(verified).toContainText("Cannot verify");
+  await axe(page);
+  await page.screenshot({ path: `${EVIDENCE}/rewind-unverified-390.png` });
 });

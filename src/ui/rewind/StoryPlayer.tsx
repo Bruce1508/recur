@@ -39,7 +39,8 @@ const closeDialog = (ev: { currentTarget: Element }) =>
   ev.currentTarget.closest("dialog")?.close();
 
 const isControl = (t: EventTarget) =>
-  t instanceof Element && t.closest("button, a, input, label") !== null;
+  t instanceof Element &&
+  t.closest("button, a, input, label, [data-receipt]") !== null;
 
 /**
  * Full-screen story (#116, AC-30). Tap the left third to go back and anywhere else to go on,
@@ -147,7 +148,7 @@ export function StoryPlayer({
           key={state.kind === "playing" ? `card-${state.index}` : "summary"}
           ref={focusIfLost}
           tabIndex={-1}
-          className={`m-3 flex flex-1 flex-col justify-center overflow-y-auto rounded-3xl p-6 ${card ? card.tone : "bg-white-sheet"}`}
+          className={`m-3 flex flex-1 flex-col overflow-y-auto rounded-3xl p-6 ${card ? card.tone : "bg-white-sheet"}`}
           onPointerDown={(ev) => {
             swipe.current =
               ev.button !== 0 || isControl(ev.target) ? null : ev.clientX;
@@ -165,35 +166,37 @@ export function StoryPlayer({
             dispatch({ type: back ? "back" : "next" });
           }}
         >
-          {card ? (
-            card.body
-          ) : (
-            <div className="space-y-6">
-              <h2 className="font-display text-4xl font-black">
-                That was your year.
-              </h2>
-              <p>
-                Close the story to see every transaction, the recurring list and
-                the downloads.
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  className={`${PILL} bg-mint-note`}
-                  onClick={() => dispatch({ type: "restart" })}
-                >
-                  Watch again
-                </button>
-                <button
-                  type="button"
-                  className={`${PILL} bg-stone`}
-                  onClick={closeDialog}
-                >
-                  See the details
-                </button>
+          <div className="my-auto">
+            {card ? (
+              card.body
+            ) : (
+              <div className="space-y-6">
+                <h2 className="font-display text-4xl font-black">
+                  That was your year.
+                </h2>
+                <p>
+                  Close the story to see every transaction, the recurring list
+                  and the downloads.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  <button
+                    type="button"
+                    className={`${PILL} bg-mint-note`}
+                    onClick={() => dispatch({ type: "restart" })}
+                  >
+                    Watch again
+                  </button>
+                  <button
+                    type="button"
+                    className={`${PILL} bg-stone`}
+                    onClick={closeDialog}
+                  >
+                    See the details
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </section>
 
         {state.kind === "playing" && (
