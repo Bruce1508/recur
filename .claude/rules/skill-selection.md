@@ -1,6 +1,6 @@
 # Skill Selection
 
-Two skill packs are installed at user scope: Addy Osmani's agent-skills (`agent-skills:<name>`, 0.6.13) and Everything Claude Code (`ecc:<name>`, 2.0.0-rc.1). Skills are called with the Skill tool, agents with the Agent tool (`subagent_type`), slash commands are typed by the user. These are three different mechanisms; do not substitute one for another. Names below were checked on disk on 2026-11-20. Never invoke a name that is not on this page.
+Two skill packs are installed at user scope: Addy Osmani's agent-skills (`agent-skills:<name>`, 0.6.13) and Everything Claude Code (`ecc:<name>`, 2.0.0-rc.1). One skill from a third pack is routed by ADR-035: `taste-skill:design-taste-frontend` (2.1.5, checked on disk on 2026-12-12). Skills are called with the Skill tool, agents with the Agent tool (`subagent_type`), slash commands are typed by the user. These are three different mechanisms; do not substitute one for another. Names below were checked on disk on 2026-11-20. Never invoke a name that is not on this page.
 
 ## Policy
 1. Understand the task, then read the doc it touches (`docs/internal/PROGRESS.md`, the milestone in `docs/internal/ROADMAP.md`, the ADR).

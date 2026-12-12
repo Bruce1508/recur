@@ -286,6 +286,7 @@ Newest first. One entry per session: date, what changed, what was verified, what
 - **Inspector** (`inspect.mjs` at 1440, 768 and 390 px, on a static page of every demo card built with the production CSS):
   - Fixed: a three-line headline, the glyph, and small text.
   - Left, because they come from the static test page (no first-screen title or button, cards stacked) or are by design: no photographs or video. The story shows the person's own figures, nothing may be loaded from another origin, and the illustrations are drawn in code (the skill's own fallback).
+- Review round 1 (opus, REQUEST_CHANGES, fixed): "Your longest quiet stretch" and "Your busiest month" had become h3s under peer h2s, and a ledger with no spending left an orphaned h3. Both are h2 again. Also: the reduced-motion rule names `.story-reveal` explicitly, and the routing page's header names the third pack.
 - Verified: `npm run verify` (830 tests); `npx playwright test` (55 passed); screenshots refreshed.
 - PR #137 (#121) review: approved after the AC-9 performance fix. CI failed once on AC-9; that is fixed and recorded above.
 - Next: #123, the share card (M12), then the owner checks the demo on localhost.

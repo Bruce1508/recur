@@ -388,7 +388,7 @@ function daysCard(r: Rewind): StoryCard {
         )}
         {streak && (
           <>
-            <h3 className={`${H2} pt-4`}>Your longest quiet stretch</h3>
+            <h2 className={`${H2} pt-4`}>Your longest quiet stretch</h2>
             <p className={FIGURE}>
               <CountUp to={streak.days} /> day{streak.days === 1 ? "" : "s"}{" "}
               without spending
@@ -422,7 +422,7 @@ function weekCard(r: Rewind): StoryCard {
         )}
         {month && (
           <>
-            <h3 className={`${H2} pt-4`}>Your busiest month</h3>
+            <h2 className={`${H2} pt-4`}>Your busiest month</h2>
             <p className={FIGURE}>
               {monthName(month.month)}
               {month.partial ? " (part of the month loaded)" : ""}
