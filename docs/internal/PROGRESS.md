@@ -279,6 +279,7 @@ Newest first. One entry per session: date, what changed, what was verified, what
   - Screenshots of every card at 390 px and of the intro and summary at 1280 px are in `docs/internal/evidence/rewind-*.png`.
   - M10 (#111 to #115) and M11 (#116 to #122) are all merged; #123 is in this PR. #124 and #125 are left for the owner.
 - PR #138 (#122) review: one round (opus, REQUEST_CHANGES: peer headings had become h3s, fixed). CI passed on the first run.
+- **Review round 1 (opus, REQUEST_CHANGES, fixed at the source).** Amounts could leak into place names, and so onto the default card. The decoder's amount rule in `src/core/merchant/rules.ts` cut `12.34` but not `$1,234.56`, `49.99USD` or `USD49.99`, so names like "Northwind Gym $1" came through. The rule now takes thousands separators, a `$` with or without a space, and `USD` or `CAD` on either side. There are tests for six forms; AC-16's suite still passes. The share property test now generates descriptions with those forms. The card's verification line also requires every statement to reconcile, so it agrees with the Verified card.
 - Verified: `npm run verify` (834 tests); `npx playwright test` (56 passed).
 - Skill: `agent-skills:security-and-hardening` (required for file output). Threat model: the asset is amounts and places, and the boundary is the person sharing the image, so amounts stay off by default.
 

@@ -1,5 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, test } from "vitest";
+import { decodeDescription } from "./decode";
 import { clean, normalise } from "./rules";
 
 describe("normalise", () => {
@@ -32,6 +33,19 @@ describe("clean", () => {
 
   test("drops a leading asterisk", () => {
     expect(clean("*OAKRIDGE PARKING").merchantKey).toBe("OAKRIDGE PARKING");
+  });
+
+  test.each([
+    "NORTHWIND GYM $1,234.56_V",
+    "NORTHWIND GYM 1,234.56",
+    "NORTHWIND GYM 49.99USD",
+    "NORTHWIND GYM USD49.99",
+    "NORTHWIND GYM CAD 12.00",
+    "NORTHWIND GYM $ 7.50",
+  ])("drops a whole amount with separators or a currency code: %s", (d) => {
+    expect(decodeDescription(d, { brands: [] }).reading).toEqual(
+      expect.objectContaining({ name: "Northwind Gym" }),
+    );
   });
 
   test("drops an amount glued after an asterisk", () => {

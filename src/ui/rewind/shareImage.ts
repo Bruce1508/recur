@@ -8,6 +8,8 @@ export interface ShareInput {
   readonly rewind: Rewind;
   readonly title: string;
   readonly personality?: string;
+  /** Every loaded statement reconciled as Verified (the Verified card's answer). */
+  readonly statementsVerified: boolean;
 }
 
 export interface ShareLine {
@@ -58,6 +60,7 @@ export function shareLines(
       });
   }
   const verified =
+    input.statementsVerified &&
     r.moneyOut.verified &&
     r.moneyIn.verified &&
     r.places.every((p) => p.verified);

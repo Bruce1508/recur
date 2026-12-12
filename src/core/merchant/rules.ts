@@ -106,7 +106,10 @@ function cleanOnce(description: string): Cleaned {
   }
 
   cut("leading asterisk", /^\*+/);
-  cut("amount", /\*?\s*\$?\b\d+\.\d{2}\b/g);
+  cut(
+    "amount",
+    /\*?\s*(?:\b(?:USD|CAD)\s*)?\$?\s*\d+(?:,\d{3})*\.\d{2}(?:\s*(?:USD|CAD)\b)?(?![\d.])/g,
+  );
   cut("masked reference", /\*{2,}\s*[A-Z0-9]{3}\b/g);
   cut(
     "opaque code",

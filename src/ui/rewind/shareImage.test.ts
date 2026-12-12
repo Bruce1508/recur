@@ -4,6 +4,7 @@ import { DEMO_ALIASES } from "../../core/merchant/aliases";
 import { formatCents } from "../../core/money";
 import { addDays } from "../../core/plainDate";
 import { buildRewind } from "../../core/rewind/stats";
+import { yearTitle } from "../../core/rewind/story";
 import type { Transaction } from "../../core/types";
 import { SHARE_SIZE, shareLines } from "./shareImage";
 
@@ -13,6 +14,10 @@ const DESCRIPTIONS = [
   "NORTHWIND GYM* 49.99_V",
   "BAYVIEW BAKERY #12 TORONTO ON_V",
   "XQZ 12345",
+  "PINEWOOD PHARMACY $1,234.56_V",
+  "QUICKFUEL 49.99USD",
+  "LANTERN CINEMA USD49.99",
+  "HARBOUR BOOKS CAD 12.00",
 ];
 const rows = fc.array(
   fc.record({
@@ -54,7 +59,12 @@ describe("shareLines", () => {
       fc.property(rows, (xs) => {
         const r = rewindOf(xs);
         if (!r) return;
-        const text = shareLines({ rewind: r, title: "T", showAmounts: false })
+        const text = shareLines({
+          rewind: r,
+          title: yearTitle(r),
+          statementsVerified: true,
+          showAmounts: false,
+        })
           .map((l) => l.text)
           .join("\n");
         expect(text).not.toContain("$");
@@ -74,7 +84,12 @@ describe("shareLines", () => {
       { day: 2, d: DESCRIPTIONS[0] ?? "", cents: 550, verified: true },
     ]);
     if (!r) throw new Error("no rewind");
-    const text = shareLines({ rewind: r, title: "T", showAmounts: true })
+    const text = shareLines({
+      rewind: r,
+      title: "T",
+      statementsVerified: true,
+      showAmounts: true,
+    })
       .map((l) => l.text)
       .join("\n");
     expect(text).toContain("$10.00 went out");
@@ -91,6 +106,7 @@ describe("shareLines", () => {
       rewind: r,
       title: "The Year of Acme Coffee and Streamly",
       personality: "Creature of Habit",
+      statementsVerified: true,
       showAmounts: false,
     })
       .map((l) => l.text)
@@ -101,5 +117,21 @@ describe("shareLines", () => {
     expect(text).toContain("2 purchases on 2 days");
     expect(text).toContain("Not every statement checked out");
     expect(text).not.toContain("Checked against my statements");
+  });
+
+  test("a statement that did not verify turns the line to 'not every statement', even with verified rows", () => {
+    const r = rewindOf([
+      { day: 1, d: DESCRIPTIONS[0] ?? "", cents: 450, verified: true },
+    ]);
+    if (!r) throw new Error("no rewind");
+    const text = shareLines({
+      rewind: r,
+      title: "T",
+      statementsVerified: false,
+      showAmounts: false,
+    })
+      .map((l) => l.text)
+      .join("\n");
+    expect(text).toContain("Not every statement checked out");
   });
 });

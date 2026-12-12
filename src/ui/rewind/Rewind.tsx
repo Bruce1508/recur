@@ -56,6 +56,9 @@ export function Rewind({
     });
     const share: ShareInput = {
       rewind: r,
+      statementsVerified: statements.every(
+        (s) => reconcile(s).status === "verified",
+      ),
       title: yearTitle(r),
       ...(type ? { personality: type.name } : {}),
     };
