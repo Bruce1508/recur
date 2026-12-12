@@ -1,4 +1,5 @@
 import { formatCents } from "../../core/money";
+import type { RecurringSeries } from "../../core/recurring/types";
 import type { Rewind } from "../../core/rewind/stats";
 import type { PlainDate } from "../../core/types";
 import type { StoryCard } from "./StoryPlayer";
@@ -37,7 +38,10 @@ export function Checked({ verified }: { verified: boolean }) {
 const BIG = "font-display text-4xl font-black leading-tight sm:text-5xl";
 
 /** The story's cards, in order. */
-export function rewindCards(r: Rewind): StoryCard[] {
+export function rewindCards(
+  r: Rewind,
+  series: readonly RecurringSeries[],
+): StoryCard[] {
   const cards: StoryCard[] = [
     {
       id: "intro",
@@ -105,6 +109,7 @@ export function rewindCards(r: Rewind): StoryCard[] {
         "The places you went back to",
         [],
         r.unnamed.count,
+        r.unnamed.verified,
       ),
     );
   if (r.topByVisits.length > 0)
@@ -119,6 +124,7 @@ export function rewindCards(r: Rewind): StoryCard[] {
           figure: `${p.visits} visit${p.visits === 1 ? "" : "s"}`,
         })),
         r.unnamed.count,
+        r.topByVisits.every((p) => p.verified),
       ),
       placesCard(
         "spend",
@@ -127,9 +133,235 @@ export function rewindCards(r: Rewind): StoryCard[] {
         "The places that got the most",
         r.topByMoney.map((p) => ({ ...p, figure: formatCents(p.money) })),
         r.unnamed.count,
+        r.topByMoney.every((p) => p.verified),
       ),
     );
+  if (r.race.places.length > 1) cards.push(raceCard(r.race));
+  cards.push(repeatCard(series));
+  if (r.biggestDay || r.noSpendStreak) cards.push(daysCard(r));
+  if (r.busiestWeekday || r.busiestMonth) cards.push(weekCard(r));
   return cards;
+}
+
+const SHORT = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
+const monthName = (ym: string) => MONTHS[Number(ym.slice(5, 7)) - 1] ?? ym;
+const WEEKDAYS = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+] as const;
+
+/** One sentence that tells the race: who led first and who held the lead last. */
+export function raceStory(race: Rewind["race"]): string {
+  const leaders = race.months.map(
+    (_, m) => race.places.find((p) => p.ranks[m] === 1)?.name,
+  );
+  const first = leaders.find((l) => l !== undefined);
+  const last = leaders.findLast((l) => l !== undefined);
+  if (first === undefined || last === undefined) return "";
+  if (first === last)
+    return leaders.every((l) => l === first || l === undefined)
+      ? `${first} led every month.`
+      : `${first} led at the start and took the lead back by the end.`;
+  const since = leaders.findLastIndex((l) => l !== last);
+  return `${first} led in ${monthName(race.months[0] ?? "")}. ${last} took the lead in ${monthName(race.months[since + 1] ?? "")}.`;
+}
+
+function raceCard(race: Rewind["race"]): StoryCard {
+  return {
+    id: "race",
+    title: "The race",
+    tone: "bg-canary-note",
+    body: (
+      <div className="space-y-4">
+        <p className="font-hand text-lg">The race</p>
+        <h2 className="font-display text-3xl font-black">{raceStory(race)}</h2>
+        <table className="w-full table-fixed text-center text-xs">
+          <caption className="sr-only">
+            Rank by visits each month among your top places; a dash means no
+            visit that month
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" className="w-24 text-left">
+                Place
+              </th>
+              {race.months.map((m) => (
+                <th key={m} scope="col" className="px-0.5 font-normal">
+                  <abbr title={monthName(m)}>
+                    {SHORT[Number(m.slice(5, 7)) - 1]?.[0]}
+                  </abbr>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {race.places.map((p) => (
+              <tr key={p.name}>
+                <th
+                  scope="row"
+                  className="truncate py-1 pr-1 text-left font-bold"
+                >
+                  {p.name}
+                </th>
+                {p.ranks.map((rank, m) => (
+                  <td
+                    key={race.months[m]}
+                    className="race-cell px-0.5"
+                    style={{ animationDelay: `${m * 120}ms` }}
+                  >
+                    <span
+                      className={
+                        rank === 1
+                          ? "inline-block min-w-5 rounded-pill bg-ink font-black text-paper"
+                          : ""
+                      }
+                    >
+                      {rank ?? "–"}
+                    </span>
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="text-sm">
+          Your top five places by visits, month by month.
+        </p>
+      </div>
+    ),
+  };
+}
+
+function repeatCard(series: readonly RecurringSeries[]): StoryCard {
+  const total = series.reduce((sum, s) => sum + s.annualCost, 0);
+  return {
+    id: "repeat",
+    title: "On repeat",
+    tone: "bg-sky-wash",
+    body: (
+      <div className="space-y-4">
+        <p className="font-hand text-lg">On repeat</p>
+        {series.length === 0 ? (
+          <h2 className="font-display text-3xl font-black">
+            No subscriptions turned up in these statements.
+          </h2>
+        ) : (
+          <>
+            <h2 className="font-display text-3xl font-black">
+              {series.length} charge{series.length === 1 ? "" : "s"} on repeat,{" "}
+              {formatCents(total)} a year
+            </h2>
+            <ul className="space-y-2">
+              {series.map((s) => (
+                <li
+                  key={s.merchantKey}
+                  className="rounded-2xl bg-paper/70 px-3 py-2"
+                >
+                  <span className="font-bold">{s.displayName}</span>:{" "}
+                  {formatCents(s.annualCost)} a year
+                  {s.priceChange && (
+                    <span className="block text-sm">
+                      Price went from {formatCents(s.priceChange.from)} to{" "}
+                      {formatCents(s.priceChange.to)} on{" "}
+                      {longDate(s.priceChange.since)}.
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <p className="text-sm">The same charges as the recurring list.</p>
+      </div>
+    ),
+  };
+}
+
+function daysCard(r: Rewind): StoryCard {
+  const day = r.biggestDay;
+  const streak = r.noSpendStreak;
+  return {
+    id: "days",
+    title: "Your biggest day and your quiet stretch",
+    tone: "bg-salmon-wash",
+    body: (
+      <div className="space-y-4">
+        {day && (
+          <>
+            <p className="font-hand text-lg">Your biggest day</p>
+            <h2 className="font-display text-3xl font-black">
+              {longDate(day.date)}
+            </h2>
+            <p className="text-xl">{formatCents(day.amount)} in one day.</p>
+            <Checked verified={day.verified} />
+          </>
+        )}
+        {streak && (
+          <>
+            <p className="font-hand text-lg">Your longest quiet stretch</p>
+            <h2 className="font-display text-3xl font-black">
+              {streak.days} day{streak.days === 1 ? "" : "s"} without spending
+            </h2>
+            <p>
+              {longDate(streak.start)} to {longDate(streak.end)}.
+            </p>
+          </>
+        )}
+        <p className="text-sm">By the date on your statement.</p>
+      </div>
+    ),
+  };
+}
+
+function weekCard(r: Rewind): StoryCard {
+  const wd = r.busiestWeekday;
+  const month = r.busiestMonth;
+  return {
+    id: "week",
+    title: "Your busiest times",
+    tone: "bg-mint-note",
+    body: (
+      <div className="space-y-4">
+        {wd && (
+          <>
+            <p className="font-hand text-lg">Your busiest day of the week</p>
+            <h2 className={BIG}>{WEEKDAYS[wd.weekday]}s</h2>
+            <p className="text-xl">{wd.lines} purchases.</p>
+          </>
+        )}
+        {month && (
+          <>
+            <p className="font-hand text-lg">Your busiest month</p>
+            <h2 className="font-display text-3xl font-black">
+              {monthName(month.month)}
+              {month.partial ? " (part of the month loaded)" : ""}
+            </h2>
+            <p className="text-xl">{formatCents(month.amount)} spent.</p>
+            <Checked verified={month.verified} />
+          </>
+        )}
+        <p className="text-sm">By the date on your statement.</p>
+      </div>
+    ),
+  };
 }
 
 function placesCard(
@@ -139,6 +371,7 @@ function placesCard(
   kicker: string,
   rows: readonly { name: string; figure: string; verified: boolean }[],
   unnamed: number,
+  verified: boolean,
 ): StoryCard {
   return {
     id,
@@ -176,7 +409,7 @@ function placesCard(
             {unnamed === 1 ? "isn't" : "aren't"} counted.
           </p>
         )}
-        <Checked verified={rows.every((p) => p.verified)} />
+        <Checked verified={verified} />
       </div>
     ),
   };

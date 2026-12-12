@@ -107,6 +107,35 @@ test.describe("at 390 px", () => {
     await expect(money).toContainText("Verified against the statement");
     await page.screenshot({ path: `${EVIDENCE}/rewind-top-money-390.png` });
 
+    await page.keyboard.press("ArrowRight");
+    const race = card(page, "The race");
+    await expect(race).toContainText("Bayview Bakery led in January.");
+    await expect(race).toContainText("Corner Cafe took the lead in");
+    await expect(race.getByRole("table")).toBeVisible();
+    await expect(race.getByRole("rowheader")).toHaveCount(5);
+    await axe(page);
+    await page.screenshot({ path: `${EVIDENCE}/rewind-race-390.png` });
+
+    await page.keyboard.press("ArrowRight");
+    const repeat = card(page, "On repeat");
+    await expect(repeat).toContainText("4 charges on repeat");
+    await expect(repeat).toContainText(
+      "Price went from $16.99 to $18.99 on July 5, 2025",
+    );
+    await page.screenshot({ path: `${EVIDENCE}/rewind-repeat-390.png` });
+
+    await page.keyboard.press("ArrowRight");
+    const days = card(page, "Your biggest day and your quiet stretch");
+    await expect(days).toContainText("November 28, 2025");
+    await expect(days).toContainText("19 days without spending");
+    await expect(days).toContainText("July 13, 2025 to July 31, 2025");
+    await page.screenshot({ path: `${EVIDENCE}/rewind-days-390.png` });
+
+    await page.keyboard.press("ArrowRight");
+    const week = card(page, "Your busiest times");
+    await expect(week).toContainText("Your busiest month");
+    await page.screenshot({ path: `${EVIDENCE}/rewind-week-390.png` });
+
     await page.keyboard.press("Escape");
     await expect(card(page, "Summary")).toContainText("That was your year.");
     await axe(page);
