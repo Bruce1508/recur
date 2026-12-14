@@ -23,7 +23,7 @@ Living document. Update it at the end of every working session. Never record sta
      - Deploy (#88, `docs/DEPLOY.md`) and send the URL. Claude then does #89 (README live link and CSP check step).
      - Testers (#91).
      - Domain and trademark check (#87; the name Rewind is already chosen).
-  4. **Later:** #124 (place cards, v2), #108 (first-use experience), #95, #98, #99, #100, #101.
+  4. **Later:** #124 (place cards, v2), #95, #98, #99, #101. #108 and #100 done 2026-12-14.
 - **Known gaps, not yet filed as issues:**
   - Back on card 1 does not restart its progress bar.
   - AC-33 (time to the first card) is not measured on its own.
@@ -294,6 +294,15 @@ Queued by the autonomous workflow. Claude does not attempt these.
 ## Session log
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
+
+### 2026-12-14: first-use experience (#108) and the TD guide page (#100)
+
+- First screen: an always-visible three-step guide to downloading TD chequing PDFs and a short answer to "why is it safe to drop them here", under the hero. The collapsed in-app help (recurring-era wording) is removed.
+- File errors now give the cause and the next step (`src/ui/fileProblem.ts`, 9 unit tests): not a TD chequing statement, password-protected, damaged, no text, dates missing, reader did not start, over 10 MB. On the first screen they show above the hero so a phone user sees them. No stack or library error name is shown.
+- `public/td-statement-to-csv.html` (+ `guide.css`, same origin, no script) is built into `dist`, axe clean, one origin only; linked from the README.
+- Verified: `npm run verify` exit 0; Playwright 63 passed (new `e2e/first-use.spec.ts`: guide at 390 px with axe, not-TD, damaged, guide page; screenshots `docs/internal/evidence/first-use-*.png`). A first draft nested the guide inside the hero and covered the theme button at 1280 x 720; `dark-mode.spec.ts` caught it, the guide now sits outside the hero.
+- Not covered by an e2e state: a password-protected PDF and a PDF with no text layer (no synthetic generator for them); both are unit-tested through `fileProblem`.
+- Next: #124 (place cards), #95 only with sourced rules. #98, #99, #101 stay behind M12 or need the owner (data-source ADR, CSP).
 
 ### 2026-12-13 — First screen redesigned as a Rewind landing (owner: "it still looks like the old importer")
 

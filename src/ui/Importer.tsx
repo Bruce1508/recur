@@ -16,6 +16,7 @@ import type {
 import { type ImportedFile, summarize } from "./accounts";
 import { analyzeCsv, applyChoices, columnRoles } from "./analyze";
 import demoCsv from "./demo/sample-chequing.csv?raw";
+import { fileProblem } from "./fileProblem";
 import { Landing } from "./Landing";
 import { Readout } from "./Readout";
 import { Recurring } from "./Recurring";
@@ -243,7 +244,7 @@ export function Importer() {
       if (file.size > MAX_BYTES) {
         failed.push({
           name: file.name,
-          message: `${file.name}: cannot read this file (over 10 MB)`,
+          message: fileProblem(file.name, "over 10 MB"),
         });
         continue;
       }
@@ -260,7 +261,7 @@ export function Importer() {
         if (!read.ok) {
           failed.push({
             name: file.name,
-            message: `${file.name}: cannot read this file (${read.reason})`,
+            message: fileProblem(file.name, read.reason),
             doc: read.doc,
           });
           continue;
@@ -279,7 +280,7 @@ export function Importer() {
       if (text === null) {
         failed.push({
           name: file.name,
-          message: `${file.name}: cannot read this file (it could not be opened)`,
+          message: fileProblem(file.name, "it could not be opened"),
         });
         continue;
       }
@@ -428,8 +429,45 @@ export function Importer() {
       new File([demoCsv], "sample-chequing.csv", { type: "text/csv" }),
     ]);
 
+  const errorBlock = (
+    <>
+      {errors.map((p) => (
+        <div key={p.message} className="space-y-2 print:hidden">
+          <p
+            role="alert"
+            className="flex gap-2 rounded-2xl bg-salmon-wash px-4 py-2 text-ink"
+          >
+            <span aria-hidden="true" className="font-bold">
+              {"\u26A0"}
+            </span>
+            <span>{p.message}</span>
+          </p>
+          {p.doc && (
+            <button
+              type="button"
+              className={BTN_QUIET}
+              aria-label={`${REPORT_LABEL}: ${p.name}`}
+              onClick={(ev) => {
+                reportOpener.current = ev.currentTarget;
+                setReportKey(`x${p.message}`);
+              }}
+            >
+              {REPORT_LABEL}
+            </button>
+          )}
+        </div>
+      ))}
+      {panel("error")}
+    </>
+  );
+
   return (
     <>
+      {landing && errors.length > 0 && (
+        <div className="mx-auto max-w-6xl space-y-2 px-4 py-4 sm:px-8">
+          {errorBlock}
+        </div>
+      )}
       {landing && (
         <Landing
           onFiles={(files) => {
@@ -455,74 +493,8 @@ export function Importer() {
             </h1>
           </header>
         )}
-        {landing && (
-          <details className="print:hidden" data-testid="download-help">
-            <summary className="cursor-pointer font-bold">
-              How to download your statements
-            </summary>
-            <div className="mt-2 max-w-prose space-y-2">
-              <p className="font-bold">TD chequing, on a computer</p>
-              <ol className="list-decimal space-y-1 pl-6">
-                <li>Sign in to TD online banking.</li>
-                <li>Open your chequing account.</li>
-                <li>Go to Statements &amp; Documents.</li>
-                <li>
-                  Choose a date range. The statements in it are listed by month.
-                </li>
-                <li>
-                  Download each statement you want. They come one month at a
-                  time, as PDF files saved to your Downloads folder. You can go
-                  back several years.
-                </li>
-              </ol>
-              <p>
-                <span className="font-bold">On the TD app:</span> open your
-                chequing account, then Statements, and save the PDF.
-              </p>
-              <p>
-                Then choose or drop the PDF files above. More months find more
-                recurring charges; a yearly charge shows once it has been
-                charged twice, about a year apart. A charge seen only once is
-                not counted in totals; it may be listed as "Yearly? (one charge
-                so far)" in the collapsed section "Large charges seen only
-                once".
-              </p>
-              <p className={FINE}>
-                Other banks: only TD chequing statements can be read for now. A
-                CSV export from your bank may work; it is checked against its
-                balances when it has them.
-              </p>
-            </div>
-          </details>
-        )}
 
-        {errors.map((p) => (
-          <div key={p.message} className="space-y-2 print:hidden">
-            <p
-              role="alert"
-              className="flex gap-2 rounded-2xl bg-salmon-wash px-4 py-2 text-ink"
-            >
-              <span aria-hidden="true" className="font-bold">
-                {"\u26A0"}
-              </span>
-              <span>{p.message}</span>
-            </p>
-            {p.doc && (
-              <button
-                type="button"
-                className={BTN_QUIET}
-                aria-label={`${REPORT_LABEL}: ${p.name}`}
-                onClick={(ev) => {
-                  reportOpener.current = ev.currentTarget;
-                  setReportKey(`x${p.message}`);
-                }}
-              >
-                {REPORT_LABEL}
-              </button>
-            )}
-          </div>
-        ))}
-        {panel("error")}
+        {!landing && errorBlock}
 
         {pending.map((e) => (
           <section key={e.id} className={SHEET}>
