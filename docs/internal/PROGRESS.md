@@ -295,6 +295,13 @@ Queued by the autonomous workflow. Claude does not attempt these.
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
 
+### 2026-12-14: handoff at the cost cap ($40), #99 researched but not started
+
+- Merged this session: #146 and #147 (first-use guide, actionable file errors, TD guide page), #148 (place cards, #124). Issues closed: #90, #108, #100, #124.
+- **#99 (OFX and Actual Budget CSV), next for Claude if the owner wants it.** Research (Actual docs, `/actualbudget/docs` via Context7, read 2026-12-14): Actual imports QIF, OFX and QFX files directly (OFX/QFX recommended) and imports CSV only through a manual column-mapping step (fields, date format, flip amount, split inflow/outflow). So a CSV "preset that imports without mapping" cannot exist; the existing CSV (Date, Description, Amount signed, Balance, Account) maps in one pass. Plan: OFX only, written by hand in `src/core/` next to `exportCsv.ts` (no new dependency): one `STMTRS` per account letter, `TRNTYPE` DEBIT/CREDIT, `DTPOSTED` YYYYMMDD, `TRNAMT` from `decimal()`, `FITID` = `Transaction.id`, `NAME` truncated to 32 and full text in `MEMO`, XML-escape and strip control characters, `neutralise()` on text (AC-8), "UNVERIFIED:" prefix in `MEMO` for rows whose statement id is not in `verifiedStatementIds`; a link next to "Download transactions (CSV)" in `Importer.tsx`; a round-trip test (own minimal reader in the test) and an e2e download check. Required skill `agent-skills:security-and-hardening`. XLSX needs the owner's approval of a dependency: not started.
+- **#98** needs an ADR on the data source of the service catalog (owner decision); **#101** needs the owner's approval for any CSP change; **#95** needs the owner to sort the unknown lines. The rest of the open issues wait on the owner (deploy #88, testers #91, domain #87, real statements #93 #94, layouts #96 #97).
+- Cost: the hook reported about $38 at this point; the owner's `/cost` was not available, so the figure is unconfirmed.
+
 ### 2026-12-14: place cards (#124)
 
 - The Summary card now has "Cards for your top places": one button per top-3 place by visits saves a 1080 x 1920 PNG (`my-rewind-place-<n>.png`) with the place, its rank and visits. Money ("spent there") appears only when the existing "Show amounts on the card" switch is on, which is off every time the summary opens (AC-31). The lines come from the same `Place` the story shows (`placeCardLines` in `shareImage.ts`), so the figures match.
