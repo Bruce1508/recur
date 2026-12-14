@@ -232,7 +232,7 @@ test("a PDF reader worker that fails to load fails with a reason, and the next f
   await page.goto("/");
   await page.getByTestId("file-input").setInputFiles(pdf("td.pdf", tdPdf));
   await expect(page.getByRole("alert")).toContainText(
-    "the PDF reader could not start; reload the page and try again",
+    "The PDF reader did not start. Reload the page and drop it again.",
   );
   await page.unroute(workerUrl);
   await page.getByTestId("file-input").setInputFiles(pdf("td.pdf", tdPdf));
