@@ -27,7 +27,7 @@ Rewind runs entirely in your browser. There is no bank login, no upload, no acco
 
 ## Features
 
-- **A 13-card story.** Top places by visits and by money, a month-by-month race, your biggest day, a no-spend streak, subscriptions, a money personality, a title for your year, and a quiz. Tap or use the arrow keys.
+- **A story of up to 13 cards.** Top places by visits and by money, a month-by-month race, your biggest day, a no-spend streak, subscriptions, a money personality, a title for your year, and a quiz. Tap or use the arrow keys.
 - **Verified, not guessed.** Statements are reconciled against their own printed balances. When a check fails or cannot be made, Rewind says so instead of showing a number it cannot stand behind.
 - **Receipts.** Tap any figure to see the transactions behind it.
 - **A share card that hides amounts.** A 1080 x 1920 PNG, with amounts off by default.
