@@ -9,6 +9,11 @@ describe("index.html", () => {
     expect(html).toMatch(/<meta\s+name="description"\s+content="[^"]{60,}"/);
   });
 
+  test("names the product Rewind, not the working name", () => {
+    expect(html).toMatch(/<title>Rewind/);
+    expect(html).not.toMatch(/Recur\b/);
+  });
+
   test("links a same-origin favicon", () => {
     expect(html).toMatch(/<link rel="icon"[^>]*href="\/favicon\.svg"/);
   });

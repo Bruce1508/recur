@@ -3,5 +3,5 @@ import { expect, test } from "vitest";
 import { App } from "./App";
 
 test("placeholder page renders the product name", () => {
-  expect(renderToString(<App />)).toContain("Recur");
+  expect(renderToString(<App />)).toContain("Rewind");
 });

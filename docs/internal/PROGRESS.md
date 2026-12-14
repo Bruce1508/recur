@@ -8,7 +8,7 @@ Living document. Update it at the end of every working session. Never record sta
 
 **State at the end of 2026-12-13 (read this first; everything below it in this section is older):**
 
-- **Product:** **Rewind**, a year-in-review of bank statements (ADR-034, PRD v0.6, `docs/internal/REWIND-PLAN.md`). The repository and the page `h1` still say "Recur" until #125.
+- **Product:** **Rewind**, a year-in-review of bank statements (ADR-034, PRD v0.6, `docs/internal/REWIND-PLAN.md`). The page `h1`, title and README say Rewind (#125); the repository is still named `recur`.
 - **`main`:** PR #139 (`1319330`). No open PRs, nothing unpushed. 841 unit tests and 56 Playwright tests, CI green on every merge.
 - **Merged on 2026-12-12 and 13:**
   - M10 (#111 to #115, PRs #127 to #131): PRD, `src/core/rewind/` stats, personality, title and quiz, and the demo year.
@@ -18,7 +18,7 @@ Living document. Update it at the end of every working session. Never record sta
 - **How to see it:** `npm run dev`, then "Try with sample data", then "Play your Rewind". The story's code is `src/ui/rewind/`: `Rewind.tsx` builds it only while it is open (AC-9), `cards.tsx` holds the cards, `StoryPlayer.tsx` the dialog, and `storyState.ts` the transitions. The tests are `e2e/rewind.spec.ts` and `e2e/rewind-personality.spec.ts`.
 - **Next, in order:**
   1. **Close the stale issues** after checking each: #86 (done by ADR-032), #107 (done by PR #109), and #33, #34 and #36 (M2 and M3 code complete).
-  2. **#125 Rewind launch, the parts Claude can do:** the first screen and `h1`, the README reframed to Rewind, and the social image. Deploy and testers need the owner.
+  2. ~~#125 Rewind launch, the parts Claude can do~~ done 2026-12-13 (first screen, `h1`, README, `public/social.png`). `og:image` waits for the domain.
   3. **Owner:**
      - Deploy (#88, `docs/DEPLOY.md`) and send the URL. Claude then does #89 (README live link and CSP check step).
      - Testers (#91).
@@ -294,6 +294,13 @@ Queued by the autonomous workflow. Claude does not attempt these.
 ## Session log
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
+
+### 2026-12-13 — #125 first screen, README and social image (Claude's part)
+
+- The page `h1`, `<title>`, meta description, Open Graph text and `<noscript>` now say Rewind (`src/App.tsx`, `index.html`); the intro paragraph describes the story. README reframed to Rewind with a "Try the demo" section (sample data, then "Play your Rewind"). The repository name stays `recur`.
+- Social image: `public/social.png` (1200 x 630, no data), made by `npm run social:build` (`tools/social-image.mjs`, Playwright, the app's own fonts and colours). Not linked yet: `og:image` needs an absolute URL, so it is added in the deploy PR (#88/#89) once the domain exists, together with `twitter:card` `summary_large_image`.
+- Verified: `npm run verify` exit 0 (842 unit tests); `npx playwright test` 58 passed, including the new `e2e/first-screen.spec.ts` (title, h1, sample button, axe clean at 390 px, screenshot `docs/internal/evidence/first-screen-rewind-390.png`) and the network test with the new heading. PR #141 had one review round (APPROVE) and CI passed on the first run.
+- Owner: deploy (#88), testers (#91), then Claude adds `og:image` and the README live link (#89).
 
 ### 2026-12-13 — Stale issues closed; results page no longer scrolls sideways at 390 px
 
