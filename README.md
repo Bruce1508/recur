@@ -1,18 +1,44 @@
+<div align="center">
+
 # Rewind
 
+**Your year in money, as a story. Built from your bank statements, in your browser.**
+
 [![CI](https://github.com/Bruce1508/recur/actions/workflows/ci.yml/badge.svg)](https://github.com/Bruce1508/recur/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Client-only](https://img.shields.io/badge/uploads-none-brightgreen)
 
-Rewind turns the TD chequing PDF statements you download from online banking into a year-in-review you play like a story: where the money went, your top places, your subscriptions and what they cost per year, a money personality, a quiz, and a share card with the amounts hidden by default. Every figure is checked against the balances printed on the statement, and you can tap a number to see the receipts behind it. Underneath it keeps one verified, merged CSV of every transaction and the list of recurring charges.
+<img src="docs/internal/evidence/rewind-story.gif" alt="Playing the Rewind story from the sample year: top places, subscriptions, a quiz, and a money personality" width="300">
 
-It runs entirely in your browser: no bank login, no upload, no account. The usual alternative is to hand a bank login to a third party.
+<sub>The sample year: an invented account, no real data.</sub>
 
-![Playing the Rewind story from the sample year](docs/internal/evidence/rewind-intro-desktop.png)
+</div>
 
-## Try the demo
+Drop the PDF statements you download from TD online banking and play your year like a story: where the money went, your top places, your subscriptions and what they cost per year, a money personality, a quiz, and a share card with the amounts hidden by default. Every figure is checked against the balances printed on the statement, and you can tap a number to see the receipts behind it. Under the story it keeps one verified, merged CSV of every transaction and the list of recurring charges.
+
+Rewind runs entirely in your browser. There is no bank login, no upload, no account, no analytics and no server. The usual alternative is to hand a bank login to a third party.
+
+<p align="center">
+  <img src="docs/internal/evidence/rewind-top-money-390.png" alt="Top places by money" width="180">
+  <img src="docs/internal/evidence/rewind-receipt-390.png" alt="A receipt: the transactions behind one figure" width="180">
+  <img src="docs/internal/evidence/rewind-personality-390.png" alt="The money personality card" width="180">
+  <img src="docs/internal/evidence/rewind-share-390.png" alt="The share card" width="180">
+</p>
+
+## Features
+
+- **A 13-card story.** Top places by visits and by money, a month-by-month race, your biggest day, a no-spend streak, subscriptions, a money personality, a title for your year, and a quiz. Tap or use the arrow keys.
+- **Verified, not guessed.** Statements are reconciled against their own printed balances. When a check fails or cannot be made, Rewind says so instead of showing a number it cannot stand behind.
+- **Receipts.** Tap any figure to see the transactions behind it.
+- **A share card that hides amounts.** A 1080 x 1920 PNG, with amounts off by default.
+- **After the story.** A verified CSV export, a "where the money went" readout, and a recurring-charge list with price changes and a calendar file.
+- **Private by construction.** Statement data lives in memory only and is never written to `localStorage`, `IndexedDB` or cookies. A strict Content-Security-Policy blocks other origins.
+
+## Try it
 
 1. `npm install`, then `npm run dev`, and open the address it prints.
-2. Press **Try with sample data**. It loads a year of an invented account: made-up merchants and amounts, nothing from a real statement.
-3. Press **Play your Rewind**. Tap or use the arrow keys to move through the cards; the last card is the share card.
+2. Press **Try with sample data**. It loads a year of an invented account: made-up merchants and amounts.
+3. Press **Play your Rewind**.
 4. Below the story stay the verification status, the readout, the recurring list and the CSV download.
 
 ![The recurring charges list that stays after the story](docs/internal/evidence/recurring-light.png)
@@ -39,6 +65,18 @@ Every import is checked against the file's own balances where it has them. When 
 ## How it works
 
 PDF: `extract` reads the text with pdf.js, `normalize` rebuilds lines, `detect` picks the bank profile, `parse` reads the rows. CSV: `read`, `mapColumns`, `toStatement`. Both then go through `reconcile` (balance check), `ledger` (merge and de-duplicate), `merchant` (readable names), `recurring` (series detection) and `export`. A bank layout is data (a profile) rather than code. Details are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Development
+
+TypeScript (strict), React, Vite, `pdfjs-dist` for PDF text, Vitest with fast-check, Playwright, Biome. Money is integer cents and dates are plain `YYYY-MM-DD` strings, so there is no floating-point or timezone drift in the totals.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Local dev server |
+| `npm run verify` | Typecheck, lint, unit tests, fixture privacy check and build: the merge gate |
+| `npm run e2e` | Playwright end-to-end tests, including the no-network, offline and accessibility (axe) checks |
+
+CI runs `verify` on every pull request, and `main` changes only by squash-merge. The suite has 842 unit tests and 58 end-to-end tests. See [CONTRIBUTING.md](CONTRIBUTING.md) for adding a bank layout and for the privacy rules for fixtures.
 
 ## Limitations
 

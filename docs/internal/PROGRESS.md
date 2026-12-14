@@ -295,6 +295,14 @@ Queued by the autonomous workflow. Claude does not attempt these.
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
 
+### 2026-12-13 — README polish: a real story GIF, screenshots, features and development sections
+
+- Owner asked for a livelier, production-ready README after a `last30days` pass on README practice (the one measured source: a 2,069-README study found images in 61% of repos with over 5,000 stars against 20% of repos with 0 to 10; description first, badges after).
+- README now opens with the name and one line, three badges (CI, licence, uploads none), a 300 px GIF of the story, a strip of four phone screenshots, Features, Try it, and a Development section with the commands and test counts. Supported files, the "nothing is uploaded" steps, limitations, docs, credits and licence are kept.
+- Media: `docs/internal/evidence/rewind-story.gif` (24.7 s, 2.8 MB) was recorded from the synthetic sample at 390 px with Playwright video, then converted with ffmpeg; the screenshots are existing evidence files, all synthetic.
+- Not added: `SECURITY.md` (it needs a contact the owner must choose) and `og:image` (waits for the domain).
+- Verified: `npx biome check .` clean; every image path in the README exists; the Features claims were checked against `src/ui/rewind/` and `src/core/export*`.
+
 ### 2026-12-13 — #125 first screen, README and social image (Claude's part)
 
 - The page `h1`, `<title>`, meta description, Open Graph text and `<noscript>` now say Rewind (`src/App.tsx`, `index.html`); the intro paragraph describes the story. README reframed to Rewind with a "Try the demo" section (sample data, then "Play your Rewind"). The repository name stays `recur`.
