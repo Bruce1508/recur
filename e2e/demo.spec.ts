@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { loadSample } from "./helpers";
 
 test("the sample data loads with one click, verifies, and makes no request", async ({
   page,
@@ -14,7 +15,7 @@ test("the sample data loads with one click, verifies, and makes no request", asy
   });
   await page.goto("/");
   await expect(page.getByTestId("readout")).toHaveCount(0);
-  await page.getByRole("button", { name: "Try with sample data" }).click();
+  await loadSample(page);
   await expect(page.getByText(/^Verified:/).first()).toBeVisible();
   await expect(page.getByTestId("readout")).toBeVisible();
   await expect(
@@ -35,7 +36,7 @@ test("the sample data loads with one click, verifies, and makes no request", asy
 
 test("the sample can be removed like any file", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Try with sample data" }).click();
+  await loadSample(page);
   await page.getByRole("button", { name: "Remove file" }).click();
   await expect(page.getByTestId("readout")).toHaveCount(0);
 });

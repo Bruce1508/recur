@@ -13,7 +13,7 @@ export function ThemeToggle() {
   return (
     <button
       type="button"
-      className="rounded-pill border border-ink/55 px-4 py-1 text-sm"
+      className="rounded-pill bg-ink/10 px-4 py-1 text-sm"
       onClick={() => {
         const next = nextTheme(theme);
         applyTheme(next, document.documentElement);

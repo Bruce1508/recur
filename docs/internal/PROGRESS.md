@@ -295,6 +295,15 @@ Queued by the autonomous workflow. Claude does not attempt these.
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
 
+### 2026-12-13 — First screen redesigned as a Rewind landing (owner: "it still looks like the old importer")
+
+- Owner feedback: the page still opened on the old import form; the story was hidden behind "Try with sample data" then "Play your Rewind". Now `src/ui/Landing.tsx` is the first screen: a full-bleed blurple field, a huge "Rewind" `h1`, one statement, one supporting sentence, **Play the sample Rewind** (loads the sample and opens the story at once) and **Use your own statements** (a file label with the drag-and-drop handlers), and two real card images (`public/story-places.png`, `public/story-personality.png`, captured at 2x from the sample). The download help sits below it.
+- Own files do not auto-open the story: they land on the results page, where the Rewind card is now first, the add-files row is compact, and the Files table comes after. Only the sample autoplays (`Rewind` takes `autoPlay`, read once as the initial state: no effect, no timer).
+- The layered `shadow-sheet` on every sheet became a quiet `ring-1 ring-ink/10`; the theme button lost its outline.
+- Skills: `agent-skills:frontend-ui-engineering`, `taste-skill:design-taste-frontend` (ADR-035) and, at the owner's explicit request, `impeccable:critique` (not routed in `skill-selection.md`; its tooling and examples were not used). Three look-and-fix rounds on screenshots at 1440 and 390, light and dark.
+- Verified: `npm run verify` exit 0 (842 unit tests); `npx playwright test` 59 passed, with the specs moved to the new first screen through `e2e/helpers.ts` (`loadSample`) and new first-screen tests (axe at 390, 1440 screenshot, own file lands on results with the story closed). Screenshots: `docs/internal/evidence/first-screen-rewind-390.png`, `first-screen-rewind-1440.png`.
+- Not done: ADR for the new first-screen direction (ADR-034 and 035 cover it); the README images still show the previous layout; the results tables are unchanged apart from shadows.
+
 ### 2026-12-14 — SECURITY.md
 
 - Owner enabled private vulnerability reporting (checked: `enabled: true`) and updated the repository description and topics. `SECURITY.md` points to the private advisory form, says what counts as in scope (the client-only promise, CSP, injection, CSV formula injection, false `verified`), and tells reporters never to attach real statements. README Documentation links it.

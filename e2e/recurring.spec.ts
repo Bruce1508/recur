@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { loadSample } from "./helpers";
 
 const rec = (page: Page) => page.getByTestId("recurring");
 const row = (page: Page, name: string) =>
@@ -18,7 +19,7 @@ test("the sample shows its recurring charges with evidence, a price change and a
 }) => {
   await page.goto("/");
   await expect(rec(page)).toHaveCount(0);
-  await page.getByRole("button", { name: "Try with sample data" }).click();
+  await loadSample(page);
   await expect(rec(page)).toBeVisible();
   await expect(row(page, "Streamflix")).toContainText("Monthly");
   await expect(row(page, "Streamflix")).toContainText("$18.99");
@@ -45,7 +46,7 @@ test("a dismissed charge is hidden, can be shown again, and is never stored", as
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Try with sample data" }).click();
+  await loadSample(page);
   await expect(row(page, "Streamflix")).toBeVisible();
   await rec(page)
     .getByRole("button", { name: "Not recurring: Streamflix" })
@@ -72,7 +73,7 @@ test("dark recurring section has no accessibility violations", async ({
 }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
-  await page.getByRole("button", { name: "Try with sample data" }).click();
+  await loadSample(page);
   await expect(rec(page)).toBeVisible();
   await page.getByTestId("recurring").screenshot({
     path: "docs/internal/evidence/recurring-dark.png",
@@ -84,7 +85,7 @@ test("the downloads match what is on screen, and the calendar reads back", async
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Try with sample data" }).click();
+  await loadSample(page);
   await rec(page)
     .getByRole("button", { name: "Not recurring: Streamflix" })
     .click();
@@ -132,7 +133,7 @@ test("printing shows the recurring list and hides the rest", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Try with sample data" }).click();
+  await loadSample(page);
   await page.emulateMedia({ media: "print" });
   await expect(page.getByTestId("recurring")).toBeVisible();
   await expect(page.getByTestId("readout")).toBeHidden();
@@ -275,7 +276,7 @@ test("the sample keeps its confirmed yearly charge in the main list", async ({
   page,
 }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Try with sample data" }).click();
+  await loadSample(page);
   await expect(row(page, "Domainhouse")).toContainText("Yearly");
   await expect(rec(page).getByTestId("recurring-singles")).toHaveCount(0);
 });

@@ -2,7 +2,8 @@ import { useMemo } from "react";
 import { layoutReport } from "../core/pdfMask";
 import type { RawDocument } from "../core/types";
 
-const SHEET = "rounded-3xl bg-white-sheet p-5 shadow-sheet sm:p-8 print:hidden";
+const SHEET =
+  "rounded-3xl bg-white-sheet p-5 ring-1 ring-ink/10 sm:p-8 print:hidden";
 const BTN =
   "rounded-pill bg-mint-note px-5 py-1.5 font-medium text-blurple shadow-pill";
 const BTN_QUIET =

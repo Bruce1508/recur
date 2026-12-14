@@ -22,17 +22,19 @@ import type { ShareInput } from "./shareImage";
 
 /** The "Play your Rewind" entry point and the story it opens. */
 export function Rewind({
+  autoPlay,
   transactions,
   statements,
   verifiedStatementIds,
   labels,
 }: {
+  autoPlay: boolean;
   transactions: readonly Transaction[];
   statements: readonly ParsedStatement[];
   verifiedStatementIds: ReadonlySet<string>;
   labels: LabelFile;
 }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(autoPlay);
   const opener = useRef<HTMLButtonElement>(null);
   // Built only while the story is open: loading files must not pay for a story nobody plays (AC-9).
   const story = useMemo(() => {
@@ -74,7 +76,7 @@ export function Rewind({
   if (transactions.length === 0) return null;
 
   return (
-    <section className="rounded-3xl bg-blurple p-5 text-paper shadow-sheet sm:p-8 print:hidden">
+    <section className="rounded-3xl bg-blurple p-5 text-paper sm:p-8 print:hidden">
       <h2 className="font-display text-2xl font-extrabold">Your Rewind</h2>
       <p className="mt-2 max-w-prose">
         Your year as a story: one card at a time, every figure checked against
