@@ -70,11 +70,11 @@ PDF: `extract` reads the text with pdf.js, `normalize` rebuilds lines, `detect` 
 
 TypeScript (strict), React, Vite, `pdfjs-dist` for PDF text, Vitest with fast-check, Playwright, Biome. Money is integer cents and dates are plain `YYYY-MM-DD` strings, so there is no floating-point or timezone drift in the totals.
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Local dev server |
-| `npm run verify` | Typecheck, lint, unit tests, fixture privacy check and build: the merge gate |
-| `npm run e2e` | Playwright end-to-end tests, including the no-network, offline and accessibility (axe) checks |
+| Command          | What it does                                                                                  |
+| ---------------- | --------------------------------------------------------------------------------------------- |
+| `npm run dev`    | Local dev server                                                                              |
+| `npm run verify` | Typecheck, lint, unit tests, fixture privacy check and build: the merge gate                  |
+| `npm run e2e`    | Playwright end-to-end tests, including the no-network, offline and accessibility (axe) checks |
 
 CI runs `verify` on every pull request, and `main` changes only by squash-merge. The suite has 842 unit tests and 58 end-to-end tests. See [CONTRIBUTING.md](CONTRIBUTING.md) for adding a bank layout and for the privacy rules for fixtures.
 
