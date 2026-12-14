@@ -104,7 +104,7 @@ function ColumnHeads() {
         <th className={`${TH} text-right`}>Per year</th>
         <th className={TH}>Next expected</th>
         <th className={TH}>Confidence</th>
-        <th className="pb-2 text-left font-bold print:hidden">
+        <th className="relative pb-2 text-left font-bold print:hidden">
           <span className="sr-only">Actions</span>
         </th>
       </tr>
