@@ -1,12 +1,21 @@
-# Recur (working name)
+# Rewind
 
 [![CI](https://github.com/Bruce1508/recur/actions/workflows/ci.yml/badge.svg)](https://github.com/Bruce1508/recur/actions/workflows/ci.yml)
 
-Recur is built first for TD. It turns the TD chequing PDF statements you download from online banking into a list of the recurring charges you are paying, what each costs per year, and one verified, merged CSV of every transaction. It exists because most people cannot say what they pay for every month, and the usual answer is to hand a bank login to a third party. Recur runs entirely in your browser: no bank login, no upload, no account.
+Rewind turns the TD chequing PDF statements you download from online banking into a year-in-review you play like a story: where the money went, your top places, your subscriptions and what they cost per year, a money personality, a quiz, and a share card with the amounts hidden by default. Every figure is checked against the balances printed on the statement, and you can tap a number to see the receipts behind it. Underneath it keeps one verified, merged CSV of every transaction and the list of recurring charges.
 
-![Loading the sample data and opening a recurring charge](docs/internal/evidence/demo.gif)
+It runs entirely in your browser: no bank login, no upload, no account. The usual alternative is to hand a bank login to a third party.
 
-![The recurring charges list](docs/internal/evidence/recurring-light.png)
+![Playing the Rewind story from the sample year](docs/internal/evidence/rewind-intro-desktop.png)
+
+## Try the demo
+
+1. `npm install`, then `npm run dev`, and open the address it prints.
+2. Press **Try with sample data**. It loads a year of an invented account: made-up merchants and amounts, nothing from a real statement.
+3. Press **Play your Rewind**. Tap or use the arrow keys to move through the cards; the last card is the share card.
+4. Below the story stay the verification status, the readout, the recurring list and the CSV download.
+
+![The recurring charges list that stays after the story](docs/internal/evidence/recurring-light.png)
 
 ## Supported files
 
@@ -36,7 +45,7 @@ PDF: `extract` reads the text with pdf.js, `normalize` rebuilds lines, `detect` 
 - TD chequing PDF statements only, and TD is the focus (ADR-030): other TD account types and TD cards are untested until someone sends a layout. Another bank needs its own profile and redacted fixtures; see [CONTRIBUTING.md](CONTRIBUTING.md).
 - Two months of data cannot show a yearly charge. A large charge seen only once is listed separately as "could be yearly" and is not in the totals; the more months you drop in, the better yearly detection gets.
 - Recurring detection is a heuristic. Check the list against your own statements.
-- "Recur" is a working name and will change.
+- The repository is still called `recur`; the product is Rewind.
 
 ## Documentation
 

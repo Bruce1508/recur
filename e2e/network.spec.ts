@@ -12,6 +12,6 @@ test("page makes no cross-origin requests and sends no request bodies", async ({
       offenders.push(req.url());
   });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Recur" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Rewind" })).toBeVisible();
   expect(offenders).toEqual([]);
 });
