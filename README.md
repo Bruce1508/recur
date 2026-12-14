@@ -92,6 +92,7 @@ CI runs `verify` on every pull request, and `main` changes only by squash-merge.
 - Decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
 - Research and prior art: [docs/RESEARCH.md](docs/RESEARCH.md)
 - Deployment: [docs/DEPLOY.md](docs/DEPLOY.md)
+- Reporting a vulnerability: [SECURITY.md](SECURITY.md)
 - Working notes (roadmap, progress log, screenshots): [docs/internal/](docs/internal/)
 
 ## Credits
