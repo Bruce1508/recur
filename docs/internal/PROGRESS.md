@@ -295,6 +295,11 @@ Queued by the autonomous workflow. Claude does not attempt these.
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
 
+### 2026-12-14 — SECURITY.md
+
+- Owner enabled private vulnerability reporting (checked: `enabled: true`) and updated the repository description and topics. `SECURITY.md` points to the private advisory form, says what counts as in scope (the client-only promise, CSP, injection, CSV formula injection, false `verified`), and tells reporters never to attach real statements. README Documentation links it.
+- Verified: `npx biome check .` clean; every path named in `SECURITY.md` (`tools/securityHeaders.ts`, `docs/DEPLOY.md`) exists.
+
 ### 2026-12-13 — README polish: a real story GIF, screenshots, features and development sections
 
 - Owner asked for a livelier, production-ready README after a `last30days` pass on README practice (the one measured source: a 2,069-README study found images in 61% of repos with over 5,000 stars against 20% of repos with 0 to 10; description first, badges after).
