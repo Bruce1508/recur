@@ -1,14 +1,20 @@
 import { READER_START_FAILED } from "../pdf/workerGuard";
 
-const AGAIN = "download it again from TD online banking and drop the new file.";
 const NEXT = "Download it again from TD online banking and drop the new file.";
+const AGAIN = `${NEXT[0]?.toLowerCase()}${NEXT.slice(1)}`;
 
 /**
  * One line a person can act on for a file that could not be read: the cause, then the next step.
  * `reason` is the pipeline's own text; a library error name is the only library text it can hold.
  */
-export function fileProblem(name: string, reason: string): string {
+export function fileProblem(
+  name: string,
+  reason: string,
+  kind: "pdf" | "csv" = "pdf",
+): string {
   const head = `${name}: cannot read this file`;
+  if (kind === "csv")
+    return `${head} (${reason}). Check that it is a transaction export with date, description and amount columns.`;
   if (reason === READER_START_FAILED)
     return `${head}. The PDF reader did not start. Reload the page and drop it again.`;
   if (reason.startsWith("unsupported format"))

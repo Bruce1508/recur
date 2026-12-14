@@ -145,7 +145,7 @@ Planned for v2, not v1: one share card per top place, and year over year when tw
 - Recurring-charge detection with cadence (weekly to annual), typical amount, monthly and yearly cost, price-change flag, confidence, and the evidence rows.
 - Clear labels on charges whose real service cannot be known from the description (app-store and payment-processor charges).
 - Take the result away: download the recurring list, and a calendar file with the next renewal dates.
-- "How to download your statements" help for the supported banks (PDF for TD; CSV help only for a bank that offers CSV and has been verified).
+- A three-step download guide for the supported banks, always visible on the first screen (PDF for TD; CSV help only for a bank that offers CSV and has been verified), and a static page `/td-statement-to-csv.html` with the same steps.
 - "Try with sample data" demo using synthetic data.
 - A "How to verify nothing is uploaded" panel.
 - English UI.

@@ -288,7 +288,7 @@ export function Importer() {
       if (analysis.status === "error") {
         failed.push({
           name: file.name,
-          message: `${file.name}: cannot read this file (${analysis.reason})`,
+          message: fileProblem(file.name, analysis.reason, "csv"),
         });
         continue;
       }

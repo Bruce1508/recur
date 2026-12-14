@@ -295,6 +295,13 @@ Queued by the autonomous workflow. Claude does not attempt these.
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
 
+### 2026-12-14: follow-ups from the #146 review
+
+- Docs: ARCHITECTURE section 7 and PRD requirement list no longer describe the removed collapsed help; they name the first-screen guide and `/td-statement-to-csv.html`.
+- CSV analysis failures now go through `fileProblem(..., "csv")` (cause plus "needs date, description and amount columns"), unit-tested; `NEXT`/`AGAIN` derive from one sentence.
+- Not done, on purpose: a meta CSP on the static guide page. The CSP comes from `_headers` (`/*`) on the host, as for every other page; a second copy in the HTML would be a second source of truth (check it at deploy, #88).
+- Verified: `npm run verify` exit 0 (852 unit tests); Playwright import, first-use and report specs 19 passed. Previous PR #146: one review round (APPROVE), CI green on the first run.
+
 ### 2026-12-14: first-use experience (#108) and the TD guide page (#100)
 
 - First screen: an always-visible three-step guide to downloading TD chequing PDFs and a short answer to "why is it safe to drop them here", under the hero. The collapsed in-app help (recurring-era wording) is removed.
