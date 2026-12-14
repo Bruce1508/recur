@@ -2,9 +2,40 @@
 
 Living document. Update it at the end of every working session. Never record statement contents, merchant names from real statements, or account details here; counts and pass/fail only.
 
-**Last updated:** 2026-12-12 (Rewind M10 step 1: PRD rewritten, name chosen, #111)
+**Last updated:** 2026-12-13 (Rewind M10, M11 and #123 merged; handoff below)
 
 ## Current status
+
+**State at the end of 2026-12-13 (read this first; everything below it in this section is older):**
+
+- **Product:** **Rewind**, a year-in-review of bank statements (ADR-034, PRD v0.6, `docs/internal/REWIND-PLAN.md`). The repository and the page `h1` still say "Recur" until #125.
+- **`main`:** PR #139 (`1319330`). No open PRs, nothing unpushed. 841 unit tests and 56 Playwright tests, CI green on every merge.
+- **Merged on 2026-12-12 and 13:**
+  - M10 (#111 to #115, PRs #127 to #131): PRD, `src/core/rewind/` stats, personality, title and quiz, and the demo year.
+  - M11 (#116 to #122, PRs #132 to #138): the story player and every card in `src/ui/rewind/`, receipts, the Verified card, and the motion tokens in `src/index.css`. ADR-035 routes `taste-skill:design-taste-frontend` for Rewind visual work.
+  - #123 (PR #139): the share card, a 1080 x 1920 PNG with amounts hidden by default.
+  - The per-PR detail is in the session log.
+- **How to see it:** `npm run dev`, then "Try with sample data", then "Play your Rewind". The story's code is `src/ui/rewind/`: `Rewind.tsx` builds it only while it is open (AC-9), `cards.tsx` holds the cards, `StoryPlayer.tsx` the dialog, and `storyState.ts` the transitions. The tests are `e2e/rewind.spec.ts` and `e2e/rewind-personality.spec.ts`.
+- **Next, in order:**
+  1. **Close the stale issues** after checking each: #86 (done by ADR-032), #107 (done by PR #109), and #33, #34 and #36 (M2 and M3 code complete).
+  2. **#125 Rewind launch, the parts Claude can do:** the first screen and `h1`, the README reframed to Rewind, and the social image. Deploy and testers need the owner.
+  3. **Owner:**
+     - Deploy (#88, `docs/DEPLOY.md`) and send the URL. Claude then does #89 (README live link and CSP check step).
+     - Testers (#91).
+     - Domain and trademark check (#87; the name Rewind is already chosen).
+  4. **Later:** #124 (place cards, v2), #108 (first-use experience), #95, #98, #99, #100, #101.
+- **Known gaps, not yet filed as issues:**
+  - With the sample loaded, the results page scrolls sideways at 390 px. This predates Rewind; the story itself does not.
+  - Back on card 1 does not restart its progress bar.
+  - AC-33 (time to the first card) is not measured on its own.
+  - With a 12-month file, the recurring list shows the "13 months or more" note next to a confirmed yearly charge.
+  - The decoder's amount rule is O(n^2) on a single run of tens of thousands of digits. This is unreachable with real statements.
+- **Working notes:**
+  - Local Playwright needs the sandbox off, because the sandbox blocks port binding.
+  - Run `gh` as `echo start && gh ...` with the sandbox off (ADR-031).
+  - With the sandbox off, `$TMPDIR` changes, so write PR bodies to `/tmp/claude-501/`.
+  - A local `npm run verify` can time out the `money` and `plainDate` sweep tests when another job loads the machine; CI is the judge.
+- **Cost:** the 2026-12-12/13 session cost about $550, against a $60 goal cap that the owner then lifted. UI PRs took one or two review rounds each. Ask the owner for `/cost` after each merge rather than estimating it.
 
 **Order change (owner, 2026-11-25):** while the census numbers and the dumps (#38) are pending, the M3 tasks that do not need M2 run first: CSV export (task 6, AC-8), network, offline and timing tests (task 12; AC-4, AC-5, AC-9), verification badges and the "nothing is uploaded" panel (tasks 5 and 9), accessibility (task 11). Tasks that need recurring series (the Subscriptions view, the summary download, the calendar file, demo recurring charges; AC-10, AC-14) wait for M2. Issues #28 to #31 are closed (merged in PRs #41, #42, #44, #45 and #46).
 
