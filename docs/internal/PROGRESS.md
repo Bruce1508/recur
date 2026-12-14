@@ -23,7 +23,7 @@ Living document. Update it at the end of every working session. Never record sta
      - Deploy (#88, `docs/DEPLOY.md`) and send the URL. Claude then does #89 (README live link and CSP check step).
      - Testers (#91).
      - Domain and trademark check (#87; the name Rewind is already chosen).
-  4. **Later:** #124 (place cards, v2), #95, #98, #99, #101. #108 and #100 done 2026-12-14.
+  4. **Later:** #95 (owner sorts unknown lines first), #98, #99, #101. #108 and #100 done 2026-12-14.
 - **Known gaps, not yet filed as issues:**
   - Back on card 1 does not restart its progress bar.
   - AC-33 (time to the first card) is not measured on its own.
@@ -294,6 +294,13 @@ Queued by the autonomous workflow. Claude does not attempt these.
 ## Session log
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
+
+### 2026-12-14: place cards (#124)
+
+- The Summary card now has "Cards for your top places": one button per top-3 place by visits saves a 1080 x 1920 PNG (`my-rewind-place-<n>.png`) with the place, its rank and visits. Money ("spent there") appears only when the existing "Show amounts on the card" switch is on, which is off every time the summary opens (AC-31). The lines come from the same `Place` the story shows (`placeCardLines` in `shareImage.ts`), so the figures match.
+- Verified: `npm run verify` exit 0 (855 unit tests, 3 new incl. a fast-check property: no `$` and no ledger figure without the switch); Playwright 64 passed (new test: three buttons, PNG signature and size, file names, switch changes the bytes, no requests; axe clean at 390 px; screenshot `rewind-place-cards-390.png`).
+- Note: `rewind.spec.ts` "a card moves on by itself" failed once when run beside the other specs and passes alone and on `main`; it is timing based, so treat one failure under load as flaky and rerun it alone.
+- Not done: an on-screen preview of each place card (the buttons save directly). #95 needs the owner (sorting unknown lines, re-check).
 
 ### 2026-12-14: follow-ups from the #146 review
 
