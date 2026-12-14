@@ -6,7 +6,12 @@ import { addDays } from "../../core/plainDate";
 import { buildRewind } from "../../core/rewind/stats";
 import { yearTitle } from "../../core/rewind/story";
 import type { Transaction } from "../../core/types";
-import { SHARE_SIZE, shareLines } from "./shareImage";
+import {
+  PLACE_CARDS,
+  placeCardLines,
+  SHARE_SIZE,
+  shareLines,
+} from "./shareImage";
 
 const DESCRIPTIONS = [
   "ACME COFFEE #0042 TORONTO ON_V",
@@ -130,6 +135,63 @@ describe("shareLines", () => {
       statementsVerified: false,
       showAmounts: false,
     })
+      .map((l) => l.text)
+      .join("\n");
+    expect(text).toContain("Not every statement checked out");
+  });
+});
+
+describe("placeCardLines", () => {
+  const input = (
+    r: NonNullable<ReturnType<typeof rewindOf>>,
+    showAmounts: boolean,
+  ) => ({
+    rewind: r,
+    title: "T",
+    statementsVerified: true,
+    showAmounts,
+  });
+
+  test("shows the place, rank and visits from the story's own figures, and no money by default", () => {
+    fc.assert(
+      fc.property(rows, (xs) => {
+        const r = rewindOf(xs);
+        if (!r) return;
+        for (const [i, p] of r.topByVisits.slice(0, PLACE_CARDS).entries()) {
+          const text = placeCardLines(input(r, false), p, i + 1)
+            .map((l) => l.text)
+            .join("\n");
+          expect(text).toContain(p.name);
+          expect(text).toContain(`${p.visits} visit`);
+          expect(text).toContain(`top place ${i + 1}`);
+          expect(text).not.toContain("$");
+          expect(text).not.toContain(formatCents(p.money).replace("$", ""));
+        }
+      }),
+    );
+  });
+
+  test("with the switch on it adds the money spent there, equal to the story's figure", () => {
+    const r = rewindOf([
+      { day: 1, d: DESCRIPTIONS[0] ?? "", cents: 450, verified: true },
+      { day: 2, d: DESCRIPTIONS[0] ?? "", cents: 550, verified: true },
+    ]);
+    const place = r?.topByVisits[0];
+    if (!r || !place) throw new Error("no rewind");
+    const text = placeCardLines(input(r, true), place, 1)
+      .map((l) => l.text)
+      .join("\n");
+    expect(text).toContain("2 visits");
+    expect(text).toContain("$10.00 spent there");
+  });
+
+  test("says when the place's statements did not all verify", () => {
+    const r = rewindOf([
+      { day: 1, d: DESCRIPTIONS[0] ?? "", cents: 450, verified: false },
+    ]);
+    const place = r?.topByVisits[0];
+    if (!r || !place) throw new Error("no rewind");
+    const text = placeCardLines(input(r, false), place, 1)
       .map((l) => l.text)
       .join("\n");
     expect(text).toContain("Not every statement checked out");

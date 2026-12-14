@@ -1,5 +1,5 @@
 import { formatCents } from "../../core/money";
-import type { Rewind } from "../../core/rewind/stats";
+import type { Place, Rewind } from "../../core/rewind/stats";
 
 /** A story-sized image (#123, AC-31). */
 export const SHARE_SIZE = { width: 1080, height: 1920 } as const;
@@ -64,12 +64,43 @@ export function shareLines(
     r.moneyOut.verified &&
     r.moneyIn.verified &&
     r.places.every((p) => p.verified);
-  lines.push({
-    text: verified
-      ? "Checked against my statements. Made on my device."
-      : "Not every statement checked out. Made on my device.",
-    style: "small",
-  });
+  lines.push(footer(verified));
+  return lines;
+}
+
+const footer = (verified: boolean): ShareLine => ({
+  text: verified
+    ? "Checked against my statements. Made on my device."
+    : "Not every statement checked out. Made on my device.",
+  style: "small",
+});
+
+/** How many places get a card of their own: the story's top places by visits. */
+export const PLACE_CARDS = 3;
+
+/**
+ * One place's trading card (#124): its name, rank and visits from the same `Place` the story shows.
+ * Money appears only with `showAmounts`, as on the share card (AC-31).
+ */
+export function placeCardLines(
+  input: ShareInput & { readonly showAmounts: boolean },
+  place: Place,
+  rank: number,
+): ShareLine[] {
+  const lines: ShareLine[] = [
+    { text: `My Rewind, top place ${rank}`, style: "small" },
+    { text: place.name, style: "title" },
+    {
+      text: `${place.visits} visit${place.visits === 1 ? "" : "s"}`,
+      style: "big",
+    },
+  ];
+  if (input.showAmounts)
+    lines.push({
+      text: `${formatCents(place.money)} spent there`,
+      style: "body",
+    });
+  lines.push(footer(input.statementsVerified && place.verified));
   return lines;
 }
 

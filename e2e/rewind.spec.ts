@@ -464,3 +464,40 @@ test("the share card saves a 1080 by 1920 PNG with no amount unless the switch i
   ).not.toBeChecked();
   expect(offenders).toEqual([]);
 });
+
+test("each top place saves its own 1080 by 1920 card, with money only when the switch is on", async ({
+  page,
+}) => {
+  const offenders = watchRequests(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openStory(page);
+  await page.keyboard.press("Escape");
+  const summary = card(page, "Summary");
+  const buttons = summary.getByRole("button", { name: /^Save card: / });
+  await expect(buttons).toHaveCount(3);
+  await axe(page);
+  await buttons.first().scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${EVIDENCE}/rewind-place-cards-390.png` });
+
+  const save = async (index: number) => {
+    const download = page.waitForEvent("download");
+    await buttons.nth(index).click();
+    const file = await download;
+    const bytes = readFileSync(await file.path());
+    return { name: file.suggestedFilename(), bytes };
+  };
+  const first = await save(0);
+  expect(first.name).toBe("my-rewind-place-1.png");
+  expect(first.bytes.subarray(1, 4).toString("ascii")).toBe("PNG");
+  expect(first.bytes.readUInt32BE(16)).toBe(1080);
+  expect(first.bytes.readUInt32BE(20)).toBe(1920);
+  expect((await save(2)).name).toBe("my-rewind-place-3.png");
+
+  await summary
+    .getByRole("switch", { name: "Show amounts on the card" })
+    .check();
+  const withMoney = await save(0);
+  expect(withMoney.bytes.equals(first.bytes)).toBe(false);
+  expect(offenders).toEqual([]);
+});

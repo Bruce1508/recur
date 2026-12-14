@@ -1,6 +1,8 @@
 import { useId, useState } from "react";
 import {
   drawShareCard,
+  PLACE_CARDS,
+  placeCardLines,
   type ShareInput,
   type ShareLine,
   shareLines,
@@ -43,10 +45,31 @@ export function ShareCard({ input }: { input: ShareInput }) {
       <button
         type="button"
         className="min-h-11 rounded-pill bg-paper px-4 font-display font-extrabold text-ink outline-offset-2 focus-visible:outline-3 focus-visible:outline-paper"
-        onClick={() => void save(lines)}
+        onClick={() => void save(lines, "my-rewind.png")}
       >
         Save the card (PNG)
       </button>
+      <h4 className="font-display text-lg font-black">
+        Cards for your top places
+      </h4>
+      <ul className="flex flex-wrap gap-2">
+        {input.rewind.topByVisits.slice(0, PLACE_CARDS).map((place, i) => (
+          <li key={place.name}>
+            <button
+              type="button"
+              className="min-h-11 rounded-pill bg-paper px-4 font-display font-extrabold text-ink outline-offset-2 focus-visible:outline-3 focus-visible:outline-paper"
+              onClick={() =>
+                void save(
+                  placeCardLines({ ...input, showAmounts }, place, i + 1),
+                  `my-rewind-place-${i + 1}.png`,
+                )
+              }
+            >
+              Save card: {place.name}
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -57,7 +80,10 @@ const drawPreview =
     if (canvas) drawShareCard(canvas, lines, COLOURS);
   };
 
-async function save(lines: readonly ShareLine[]): Promise<void> {
+async function save(
+  lines: readonly ShareLine[],
+  filename: string,
+): Promise<void> {
   await Promise.all([
     document.fonts.load('900 84px "Nunito Sans"'),
     document.fonts.load('500 44px "DM Sans"'),
@@ -67,6 +93,6 @@ async function save(lines: readonly ShareLine[]): Promise<void> {
   drawShareCard(canvas, lines, COLOURS);
   const link = document.createElement("a");
   link.href = canvas.toDataURL("image/png");
-  link.download = "my-rewind.png";
+  link.download = filename;
   link.click();
 }
