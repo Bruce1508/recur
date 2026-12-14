@@ -278,7 +278,7 @@ Every series carries its evidence rows, so the user can see why something was fl
 
 ## 7. User interface
 
-One page, five states: **empty** (drop zone, "Try with sample data", "How to download your transactions", how-it-works), **confirm columns** (only when a mapping has low confidence), **processing**, **results**, **error**.
+One page, five states: **empty** (drop zone, "Try with sample data", a three-step TD download guide and a short "why it is safe" answer under the hero, how-it-works), **confirm columns** (only when a mapping has low confidence), **processing**, **results**, **error**.
 
 With ADR-021 the main results view becomes the **readout** (FR-17): where the money went by decoded name, unknown lines as their own group, each line's reading with its source and behaviour hint, a way to name a line (FR-18), and label-file download and load. The recurring list becomes one section of it. The views below stay.
 

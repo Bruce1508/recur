@@ -48,3 +48,10 @@ test("no message shows a stack or an internal error class", () => {
     expect(fileProblem("a.pdf", reason)).not.toMatch(/Exception|at .*\(|\.ts:/);
   }
 });
+
+test("a CSV that cannot be mapped says what a transaction export needs", () => {
+  const text = fileProblem("b.csv", "no date column", "csv");
+  expect(text).toMatch(/^b\.csv: cannot read this file \(no date column\)/);
+  expect(text).toContain("date, description and amount columns");
+  expect(text).not.toContain("TD online banking");
+});
