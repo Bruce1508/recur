@@ -432,7 +432,10 @@ export function Importer() {
     <>
       {landing && (
         <Landing
-          onFiles={(files) => void addFiles(files)}
+          onFiles={(files) => {
+            setPlayOnLoad(false);
+            void addFiles(files);
+          }}
           onSample={() => {
             setPlayOnLoad(true);
             void loadSample();
