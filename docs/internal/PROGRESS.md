@@ -25,7 +25,6 @@ Living document. Update it at the end of every working session. Never record sta
      - Domain and trademark check (#87; the name Rewind is already chosen).
   4. **Later:** #124 (place cards, v2), #108 (first-use experience), #95, #98, #99, #100, #101.
 - **Known gaps, not yet filed as issues:**
-  - With the sample loaded, the results page scrolls sideways at 390 px. This predates Rewind; the story itself does not.
   - Back on card 1 does not restart its progress bar.
   - AC-33 (time to the first card) is not measured on its own.
   - With a 12-month file, the recurring list shows the "13 months or more" note next to a confirmed yearly charge.
@@ -295,6 +294,13 @@ Queued by the autonomous workflow. Claude does not attempt these.
 ## Session log
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
+
+### 2026-12-13 — Stale issues closed; results page no longer scrolls sideways at 390 px
+
+- Closed #86 (ADR-032, paths in `.gitignore`), #107 (PR #109), #33, #34 and #36 (code on `main`; AC-6, AC-8 and AC-16 Met), each with the evidence in a comment. The only loose end from #107, the absolute `og:image`, moves to #125.
+- Cause of the sideways scroll: the `sr-only` "Actions" span in the recurring table header is `position: absolute` with no positioned ancestor, so the `overflow-x-auto` wrapper did not clip it and the page measured 623 px wide. Fix: `relative` on that `th` (`src/ui/Recurring.tsx`). The tables themselves were already scrollable.
+- Verified: `e2e/narrow.spec.ts` (390 px, sample loaded, `scrollWidth <= clientWidth`) failed before the fix (623) and passes after; `npm run verify` passes; screenshot `docs/internal/evidence/results-390.png`. The previous PR #139 merged after review rounds recorded in its own entry.
+- Next: #125 (first screen and `h1`, README, social image). Removed the "scrolls sideways" item from the known gaps.
 
 ### 2026-12-12 — Rewind share card (#123, M12 step 13); M11 complete
 
