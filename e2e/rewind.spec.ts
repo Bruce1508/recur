@@ -17,8 +17,7 @@ const watchRequests = (page: Page) => {
 
 const openStory = async (page: Page) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Try with sample data" }).click();
-  await page.getByRole("button", { name: "Play your Rewind" }).click();
+  await page.getByRole("button", { name: "Play the sample Rewind" }).click();
   await expect(page.getByTestId("story")).toBeVisible();
 };
 
