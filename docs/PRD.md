@@ -157,7 +157,7 @@ Planned for v2, not v1: one share card per top place, and year over year when tw
 
 **Out (post-MVP backlog)**
 
-More PDF formats, French-language files, scanned PDFs (OCR), password-protected PDFs, offline PWA, saved sessions, categories and budgets, OFX/QIF import and export.
+More PDF formats, French-language files, scanned PDFs (OCR), password-protected PDFs, offline PWA, saved sessions, categories and budgets, QIF import and export, OFX import. (OFX export shipped in #99, 2026-12-17.)
 
 Moved into scope on 2026-12-12 (#111 review): a phone-first layout. The story player is designed for a phone held upright (NFR-8); the readout and recurring list after the story still need only basic responsiveness.
 

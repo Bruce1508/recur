@@ -87,6 +87,38 @@ test("a description a spreadsheet would run as a formula is neutralised (AC-8)",
   expect(ofx).toContain("<MEMO>'=HYPERLINK");
 });
 
+test("a formula cannot hide behind characters that are trimmed or turned into spaces (AC-8)", () => {
+  for (const d of ["\u0085=x", " =x", "\n=cmd", "\u2028=x", "\0=x"]) {
+    const ofx = exportLedgerOfx(
+      [{ account: "A", transaction: tx(1, d, -100) }],
+      opts,
+    );
+    expect(ofx).toContain("<NAME>'=");
+    expect(ofx).toContain("<MEMO>'=");
+  }
+});
+
+test("a name cut to 32 characters never ends inside an entity, and a line separator stays out of the file", () => {
+  for (const d of [
+    `${"X".repeat(31)}&W ROOT BEER`,
+    `${"X".repeat(29)}A&W`,
+    `${"X".repeat(31)}<B`,
+  ]) {
+    const ofx = exportLedgerOfx(
+      [{ account: "A", transaction: tx(1, d, -100) }],
+      opts,
+    );
+    const name = /<NAME>(.*)/.exec(ofx)?.[1] ?? "";
+    expect(name).not.toMatch(/&(?!amp;|lt;|gt;)/);
+    expect(name).not.toMatch(/&[a-z]*$/);
+  }
+  const ofx = exportLedgerOfx(
+    [{ account: "A", transaction: tx(1, "a\u2028b", -100) }],
+    opts,
+  );
+  expect(ofx).not.toContain("\u2028");
+});
+
 test("rows from a statement that did not verify are labelled; verified ones are not", () => {
   const ofx = exportLedgerOfx(
     [
@@ -98,6 +130,7 @@ test("rows from a statement that did not verify are labelled; verified ones are 
   const [good, odd] = readBack(ofx);
   expect(good?.memo).toBe("GOOD");
   expect(odd?.memo).toBe("UNVERIFIED: ODD");
+  expect(ofx).toContain("<NAME>UNVERIFIED: ODD");
 });
 
 test("one statement response per account, and the name stays within 32 characters", () => {
