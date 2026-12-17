@@ -49,3 +49,39 @@ test("the merged ledger downloads as a CSV with formulas neutralised and sends n
   ]);
   expect(offenders).toEqual([]);
 });
+
+test("the same ledger downloads as an OFX file with formulas neutralised, and sends nothing", async ({
+  page,
+}) => {
+  const origin = "http://localhost:4173";
+  const offenders: string[] = [];
+  page.on("request", (req) => {
+    const url = new URL(req.url());
+    if (url.protocol === "data:") return;
+    if (url.origin !== origin || req.postData() !== null)
+      offenders.push(req.url());
+  });
+  await page.goto("/");
+  await page.getByTestId("file-input").setInputFiles({
+    name: "a.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(body),
+  });
+  const link = page.getByRole("link", {
+    name: "Download for a budgeting app (OFX)",
+  });
+  await expect(link).toBeVisible();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    link.click(),
+  ]);
+  expect(download.suggestedFilename()).toBe("recur-transactions.ofx");
+  const text = await readFile(await download.path(), "utf8");
+  expect(text.startsWith("OFXHEADER:100\n")).toBe(true);
+  expect(text.match(/<STMTTRN>/g)).toHaveLength(3);
+  expect(text).toContain("<TRNAMT>-4.50");
+  expect(text).toContain("<TRNAMT>1000.00");
+  expect(text).toContain("<MEMO>'=HYPERLINK");
+  expect(text).not.toContain("UNVERIFIED");
+  expect(offenders).toEqual([]);
+});

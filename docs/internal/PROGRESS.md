@@ -295,6 +295,15 @@ Queued by the autonomous workflow. Claude does not attempt these.
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
 
+### 2026-12-17: OFX export (#99)
+
+- New `src/core/exportOfx.ts` (OFX 1.0.2, written by hand, no dependency): one statement response per account letter, `FITID` = transaction id, `NAME` cut to 32 characters with the full text in `MEMO`, `& < >` escaped and control characters turned into spaces, formula-leading text neutralised as in the CSV (AC-8), and an "UNVERIFIED:" prefix in `MEMO` for rows whose statement did not verify. Results page: "Download for a budgeting app (OFX)" next to the CSV button (`export-csv.png` shows it).
+- Review round 1 (opus, REQUEST_CHANGES, both fixed with tests): NAME was cut after escaping (could end in a bare `&`), and neutralising ran before the trim so `U+0085=x` or ` =x` came out as a live formula. Now: control characters, U+2028/2029 and U+0085 become spaces, trim, neutralise, cut the name, then escape; the UNVERIFIED label is in NAME and MEMO. PRD out-of-scope list updated (scope change: OFX export is in).
+- Why OFX only: Actual Budget imports OFX directly but CSV only through a manual column mapping (docs read 2026-12-14), so a no-mapping CSV preset cannot exist. XLSX still needs the owner's approval of a dependency.
+- Verified: `npm run verify` exit 0 (860 unit tests; fast-check round trip of id, date, signed amount, direction and description; escape, formula, label and per-account tests); Playwright 65 passed (new download test: file name, header, 3 transactions, amounts, neutralised memo, no UNVERIFIED on a verified file, no requests).
+- Not verified: importing the file into a real Actual Budget. The header (`ENCODING:UTF-8`, `CHARSET:NONE`) follows common OFX 1.x files and was not tried in Actual. Owner: import `recur-transactions.ofx` from the demo into a scratch Actual budget and tell Claude what it says.
+- Cost: the session hook showed about $41.7 before this PR, above the owner's $40 cap; the owner's later `/goal` asked to keep going. Unconfirmed by `/cost`.
+
 ### 2026-12-14: handoff at the cost cap ($40), #99 researched but not started
 
 - Merged this session: #146 and #147 (first-use guide, actionable file errors, TD guide page), #148 (place cards, #124). Issues closed: #90, #108, #100, #124.

@@ -2,6 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import type { Boundary } from "../core/chain";
 import { toStatement } from "../core/csv/toStatement";
 import { exportLedgerCsv } from "../core/exportCsv";
+import { exportLedgerOfx } from "../core/exportOfx";
 import type { LabelFile } from "../core/merchant/types";
 import { formatCents } from "../core/money";
 import { reconcile } from "../core/reconcile";
@@ -382,6 +383,17 @@ export function Importer() {
     [converted],
   );
 
+  const ofxHref = useMemo(
+    () =>
+      `data:application/x-ofx;charset=utf-8,${encodeURIComponent(
+        exportLedgerOfx(summary.rows, {
+          verified: verifiedStatementIds,
+          now: new Date().toISOString().replace(/\D/g, "").slice(0, 14),
+        }).toWellFormed(),
+      )}`,
+    [summary, verifiedStatementIds],
+  );
+
   const statements = useMemo(
     () =>
       converted.flatMap(({ entry, result }) =>
@@ -722,9 +734,19 @@ export function Importer() {
                   >
                     Download transactions (CSV)
                   </a>
+                  <a
+                    href={ofxHref}
+                    download="recur-transactions.ofx"
+                    className={BTN}
+                  >
+                    Download for a budgeting app (OFX)
+                  </a>
                   <p className={`${FINE} max-w-prose`}>
                     Amounts are plain numbers. A description that a spreadsheet
-                    would run as a formula starts with an apostrophe.
+                    would run as a formula starts with an apostrophe. The OFX
+                    file opens in Actual Budget and most budgeting apps; a line
+                    from a statement that did not verify starts with
+                    "UNVERIFIED:".
                   </p>
                 </div>
               )}
