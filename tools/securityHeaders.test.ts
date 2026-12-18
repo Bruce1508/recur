@@ -37,7 +37,9 @@ describe("buildHeadersFile", () => {
     expect(text).toContain(
       "/assets/*\n  Cache-Control: public, max-age=31536000, immutable",
     );
-    expect(text.match(/Cache-Control/g)).toHaveLength(1);
+    expect(text).toContain("/sw.js\n  Cache-Control: no-cache");
+    expect(text.match(/Cache-Control/g)).toHaveLength(2);
+    expect(text).toContain("manifest-src 'self'");
   });
 
   it("stays within Cloudflare Pages limits", () => {

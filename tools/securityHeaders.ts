@@ -6,6 +6,7 @@ export const cspDirectives = [
   "font-src 'self'",
   "connect-src 'self'",
   "worker-src 'self'",
+  "manifest-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",
 ];
@@ -27,6 +28,9 @@ export function buildHeadersFile(): string {
     "",
     "/assets/*",
     "  Cache-Control: public, max-age=31536000, immutable",
+    "",
+    "/sw.js",
+    "  Cache-Control: no-cache",
   ].join("\n")}\n`;
 }
 

@@ -295,6 +295,14 @@ Queued by the autonomous workflow. Claude does not attempt these.
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
 
+### 2026-12-17: offline install (#101, ADR-037 option C)
+
+- Owner chose C. Built: `tools/serviceWorker.ts` (pure builder: same-origin paths only, hex build hash), emitted as `dist/sw.js` by the `build-csp` plugin in `vite.config.ts` with every hashed asset, `index.html` and the files in `public/` (not 404, robots, social image, guide page); the cache is named `rewind-<hash>`, older caches are deleted on activate, navigation is network-first, listed files are cache-first, nothing else is touched and nothing is ever stored at runtime. Registered in `src/main.tsx` in production only. `public/manifest.webmanifest`, `icon-192.png`, `icon-512.png` (rendered from `favicon.svg`), `<link rel="manifest">` in `index.html`.
+- **CSP change (owner-approved): `manifest-src 'self'`** added to `cspDirectives` (header and meta). `dist/_headers` gains `/sw.js: Cache-Control: no-cache`.
+- Verified: ADR-037's unverified claim in a browser: without `manifest-src` Chromium loads no manifest; with it, it does. `npm run verify` exit 0; Playwright: the default is now `serviceWorkers: "block"` so older specs behave as before, and `e2e/offline-install.spec.ts` allows it: reload with the network off works and a CSV imports offline, the cache holds only same-origin app files under `rewind-<12 hex>`, an imported CSV adds nothing to it, and the manifest parses with no errors.
+- Not verified: the live deploy (headers, install prompt on a phone). Known limit: the cache name hashes the file list, so a change that alters only `index.html` (for example the CSP meta) keeps the same cache name; online loads still get the new page (network-first), only the offline fallback would be one build old.
+- Cost: hook about $66; unconfirmed by `/cost`.
+
 ### 2026-12-17: #101 PWA, ADR-037 drafted for the owner; #98 descriptor search recorded
 
 - ADR-037 (Proposed): the CSP already allows a same-origin service worker (`worker-src 'self'`); only a manifest would add `manifest-src 'self'` (from CSP Level 3 fallback order, unverified: test in the PR). Plan: B (service worker only, no CSP change) first, C (manifest, one new directive) if the owner approves. No code written, nothing in `src/` or `public/` changed. Decision wanted from the owner: accept B? accept C's one directive? Best done after the deploy (#88).
