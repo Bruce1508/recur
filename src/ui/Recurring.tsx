@@ -129,7 +129,10 @@ export function Recurring({
     () => detectRecurring(transactions, decodeContext(labels)),
     [transactions, labels],
   );
-  const note = useMemo(() => annualHistoryNote(transactions), [transactions]);
+  const note = useMemo(
+    () => annualHistoryNote(transactions, series),
+    [transactions, series],
+  );
   const shown = useMemo(
     () => series.filter((s) => !dismissed.has(s.merchantKey)),
     [series, dismissed],

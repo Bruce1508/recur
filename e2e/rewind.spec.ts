@@ -501,3 +501,19 @@ test("each top place saves its own 1080 by 1920 card, with money only when the s
   expect(withMoney.bytes.equals(first.bytes)).toBe(false);
   expect(offenders).toEqual([]);
 });
+
+test("back on the first card plays it again from the start", async ({
+  page,
+}) => {
+  await openStory(page);
+  await expect(card(page, "Your Rewind")).toBeVisible();
+  const progress = page.getByTestId("story-progress");
+  await progress.evaluate((el) => el.setAttribute("data-seen", "1"));
+  await story(page).getByRole("button", { name: "Back" }).click();
+  await expect(card(page, "Your Rewind")).toBeVisible();
+  await expect(progress).not.toHaveAttribute("data-seen");
+  await expect(progress).toHaveCSS("animation-play-state", "running");
+  await page.screenshot({
+    path: "docs/internal/evidence/rewind-back-first-card.png",
+  });
+});

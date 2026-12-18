@@ -2,15 +2,22 @@
 
 Living document. Update it at the end of every working session. Never record statement contents, merchant names from real statements, or account details here; counts and pass/fail only.
 
-**Last updated:** 2026-12-18 (see the session log: #95, ADR-038; deployed, #88 and #89)
+**Last updated:** 2026-12-18 (see the session log: #95, ADR-038; deployed, #88 and #89; two known gaps closed)
 
 ## Current status
 
-**Change on 2026-12-18:** #95 is done (ADR-038). The owner sorted the unknown lines and chose a table of bank terms on their own reading. On the owner's twelve statements the unknown lines fell from 74 of 972 to 1. In the list below, the #95 line and step 3 of "Next" no longer apply.
+**State at the end of 2026-12-18 (read this first; everything below it in this section is older):**
 
-**Deployed on 2026-12-18:** https://recur-67n.pages.dev (Cloudflare Pages project `recur`, builds `main`). #88 and #89 are done, AC-11 and AC-12 Met. In the list below, the #88 and #89 lines and step 1 of "Next" no longer apply. Still open from that list: offline reload and the install prompt were not tried on the live site; the owner tries them on a phone. Next for Claude: nothing alone; #98 and the owner-only issues remain.
+- **Product:** Rewind (ADR-034), client-only, TD chequing PDFs first. **Live at https://recur-67n.pages.dev** (Cloudflare Pages project `recur`, builds `main` on every merge; `docs/DEPLOY.md`). The owner tried the live site on 2026-12-18 and reported that everything works.
+- **Done on 2026-12-18:** #95 (PR #157, ADR-038: bank terms on the owner's reading; unknown lines on the owner's twelve statements 74 of 972 to 1), #88 and #89 (deploy, live header checks, live link and link-preview image, PR #158; AC-11 and AC-12 Met), #87 closed (the name is Rewind, no custom domain), and two known gaps (back on the first card plays it again; the "13 months or more" note is left out when a yearly charge is confirmed).
+- **Open issues, all waiting on the owner:** #91 testers (AC-15), #92 CV and portfolio, #93 and #94 more real statements, #96 and #97 layouts from testers, #98 service catalog (needs a public page that shows a subscription's statement descriptor; ADR-036), #125 (only "testers" is left), #37 and #38 (umbrella issues).
+- **Known gaps, not filed:** AC-33 (time to the first card) is not measured alone; the link preview was checked in the page source only, not in a chat app; a shop whose statement line ends in a cut-off branch word without a bracket stays a separate name until the user labels it.
+- **No longer gaps:** "a tab left open across a deploy can get a 404 for a lazy chunk" does not apply in practice, because the only lazy chunk (`src/ui/readPdf.ts`) is fetched when the app loads; "the cache name does not change when only the built HTML changes" was fixed in PR #155 (the name hashes `index.html`).
+- **Working notes:** as in the 2026-12-17 block below, plus: a Bash write to the memory folder is blocked by the sandbox, so use the Edit tool there; a click in the Cloudflare form can miss after the page scrolls, so take a screenshot before the final button.
+- **Cost:** the hook reported about $20 for the 2026-12-18 session. No `/cost` figure from the owner is on record; ask, do not estimate.
+- **Next:** nothing for Claude alone. When the owner has testers' reports or a descriptor source, start from the matching issue.
 
-**State at the end of 2026-12-17 (read this first; everything below it in this section is older):**
+**State at the end of 2026-12-17 (older):**
 
 - **Product:** Rewind (ADR-034), client-only, TD chequing PDFs first. First screen is a Rewind landing with a three-step TD guide; results show the story, the readout, the recurring list, a CSV and an OFX download; the Summary card saves a share card and one card per top-3 place; the app installs and reloads offline.
 - **`main`:** PR #155 (`0486bac`). No open PRs, nothing unpushed. 876 unit tests, 67 Playwright tests, CI green on every merge.
@@ -327,6 +334,16 @@ Queued by the autonomous workflow. Claude does not attempt these.
 ## Session log
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
+
+### 2026-12-18: two known gaps closed, handoff rewritten
+
+- The owner tried the live site and reported that everything works, decided against a custom domain (#87 closed), and asked for the last polish.
+- Back on the first card now plays it again: the story state counts the replay and the progress segment restarts (`src/ui/rewind/storyState.ts`, `StoryPlayer.tsx`).
+- The recurring list leaves out "A yearly charge needs 13 months or more" when a yearly charge is already confirmed (`annualHistoryNote` takes the series). `e2e/recurring.spec.ts` asserted the old text on the sample, which has a confirmed yearly charge; it now asserts the note is absent there.
+- Two gaps struck from the list after reading the code (lazy chunk, cache name); reasons are in the state block at the top.
+- Verified: results are in the PR. Evidence: `docs/internal/evidence/rewind-back-first-card.png`.
+- Skills: `agent-skills:frontend-ui-engineering` (required for `src/ui/`). `taste-skill:design-taste-frontend` not used: no visual or motion design changed, only when an existing animation restarts.
+- Previous PR (#158): one review round, CI green on the first run.
 
 ### 2026-12-18: deployed to Cloudflare Pages (#88), live link and link-preview image (#89)
 

@@ -20,7 +20,17 @@ describe("step", () => {
 
   test("back moves back, stays on the first card, and returns from the summary to the last card", () => {
     expect(step(play(2), { type: "back" }, 3)).toEqual(play(1));
-    expect(step(play(0), { type: "back" }, 3)).toEqual(play(0));
+    expect(step({ kind: "finished" }, { type: "back" }, 3)).toEqual(play(2));
+  });
+
+  test("back on the first card plays it again from the start", () => {
+    const once = step(play(0, true), { type: "back" }, 3);
+    expect(once).toEqual({ ...play(0), replay: 1 });
+    expect(step(once, { type: "back" }, 3)).toEqual({ ...play(0), replay: 2 });
+    expect(step(once, { type: "next" }, 3)).toEqual(play(1));
+  });
+
+  test("back from the summary returns to the last card", () => {
     expect(step({ kind: "finished" }, { type: "back" }, 3)).toEqual(play(2));
   });
 
