@@ -848,10 +848,10 @@ Other facts from the same structure: every table page repeats the column header 
 **Decision (proposed).** B.
 
 - An entry holds: display name, one or more descriptor strings with the public URL that shows them, a cancel link on the service's own domain, a `checked` date, and a `source` URL for the cancel steps. Bundled as static data in `src/core/merchant/`, with a test that fails on a missing source or date.
-- Shown only when the decoder's reading matches an entry; no match shows nothing. The link opens in a new tab with `rel="noopener noreferrer"`; the app itself issues no request, so the CSP (`default-src 'none'`, no `connect-src`) is unchanged and `form-action`/navigation rules are not touched.
+- Shown only when the decoder's reading matches an entry; no match shows nothing. The link opens in a new tab with `rel="noopener noreferrer"` (`Referrer-Policy: no-referrer` is already sent). The app itself issues no request. The CSP in `tools/securityHeaders.ts` (`default-src 'none'`, `connect-src 'self'`, `form-action 'none'`) is unchanged: no directive there governs a click on an anchor, which is navigation, not a fetch.
 - Entries older than 12 months are shown with their `checked` date and re-verified by a script that only the owner or Claude runs (never at runtime).
 - Non-goals as in #98: cancelling for the user, price lookups, categories.
 
-**Consequences.** #98 stays open: no entry can be added until a descriptor has a public source. Cancel pages already checked are in RESEARCH section 17 for the first entries. A banking-side source (a statement of a real service, shared by the owner as text, never the file) is another way to source a descriptor; ADR-029 rules still apply.
+**Consequences.** #98 stays open: no entry can be added until a descriptor has a public source. Cancel pages already checked are in RESEARCH section 17 for the first entries. The owner's own statements are not a source (ADR-021); using them would need a new ADR that supersedes that rule.
 
-**Revisit when** a public page naming a subscription service's statement descriptor is found, or the owner supplies one.
+**Revisit when** a public page naming a subscription service's statement descriptor is found.
