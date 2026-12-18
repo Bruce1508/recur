@@ -835,7 +835,7 @@ Other facts from the same structure: every table page repeats the column header 
 
 ## ADR-036 — A service catalog with cancel links: design, and what blocks it
 
-**Status.** Proposed (Claude, 2026-12-17; the owner chose "hand-compiled, sourced" on #98). Not accepted until a first entry passes the gate below. Builds on ADR-021 (decoder aliases need a public source) and ADR-034 (the recurring list is the "On repeat" card).
+**Status.** Withdrawn (owner, 2026-12-18: the service catalog will not be built; #98 closed as not planned). It was Proposed (Claude, 2026-12-17; the owner chose "hand-compiled, sourced" on #98) and was never accepted. The text below is kept as the record of the design and of why it was blocked. Builds on ADR-021 (decoder aliases need a public source) and ADR-034 (the recurring list is the "On repeat" card).
 
 **Context.** #98 asks that a recurring charge whose decoded name matches a known service shows a plain name and a cancel link. The app makes no request: the link is an ordinary anchor the user clicks. Checked on 2026-12-17 (`docs/RESEARCH.md` section 17): official help pages for Netflix, YouTube Premium and Google Play exist and are titled as cancel pages (their steps were not checked), but none of the pages read names the descriptor printed on a statement. ADR-021 forbids shipping a real alias without a public page that shows its descriptor, and the bundled brand list (`brands.ts`, from the name-suggestion-index) holds shops, restaurants, fuel and pharmacies, not subscription services. A catalog keyed to the decoder's reading would therefore match nothing today.
 

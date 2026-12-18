@@ -10,12 +10,13 @@ Living document. Update it at the end of every working session. Never record sta
 
 - **Product:** Rewind (ADR-034), client-only, TD chequing PDFs first. **Live at https://recur-67n.pages.dev** (Cloudflare Pages project `recur`, builds `main` on every merge; `docs/DEPLOY.md`). The owner tried the live site on 2026-12-18 and reported that everything works.
 - **Done on 2026-12-18:** #95 (PR #157, ADR-038: bank terms on the owner's reading; unknown lines on the owner's twelve statements 74 of 972 to 1), #88 and #89 (deploy, live header checks, live link and link-preview image, PR #158; AC-11 and AC-12 Met), #87 closed (the name is Rewind, no custom domain), and two known gaps (back on the first card plays it again; the "13 months or more" note is left out when a yearly charge is confirmed).
-- **Open issues, all waiting on the owner:** #91 testers (AC-15), #92 CV and portfolio, #93 and #94 more real statements, #96 and #97 layouts from testers, #98 service catalog (needs a public page that shows a subscription's statement descriptor; ADR-036), #125 (only "testers" is left), #37 and #38 (umbrella issues).
+- **Open issues, all waiting on the owner:** #91 testers (AC-15), #92 CV and portfolio, #93 and #94 more real statements, #96 and #97 layouts from testers, #125 (only "testers" is left), #37 and #38 (umbrella issues).
+- **Dropped by the owner on 2026-12-18:** #98, the service catalog with cancel links (closed as not planned; ADR-036 withdrawn). Do not reopen it without the owner asking.
 - **Known gaps, not filed:** AC-33 (time to the first card) is not measured alone; the link preview was checked in the page source only, not in a chat app; a shop whose statement line ends in a cut-off branch word without a bracket stays a separate name until the user labels it.
 - **No longer gaps:** "a tab left open across a deploy can get a 404 for a lazy chunk" does not apply in practice, because the only lazy chunk (`src/ui/readPdf.ts`) is fetched when the app loads; "the cache name does not change when only the built HTML changes" was fixed in PR #155 (the name hashes `index.html`).
 - **Working notes:** as in the 2026-12-17 block below, plus: a Bash write to the memory folder is blocked by the sandbox, so use the Edit tool there; a click in the Cloudflare form can miss after the page scrolls, so take a screenshot before the final button.
 - **Cost:** the hook reported about $20 for the 2026-12-18 session. No `/cost` figure from the owner is on record; ask, do not estimate.
-- **Next:** nothing for Claude alone. When the owner has testers' reports or a descriptor source, start from the matching issue.
+- **Next:** nothing for Claude alone. When the owner has testers' reports or more statements, start from the matching issue.
 
 **State at the end of 2026-12-17 (older):**
 
