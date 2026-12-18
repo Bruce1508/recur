@@ -212,6 +212,15 @@ describe("annual", () => {
     ]);
     expect(rise.cadence).toBe("annual-possible");
   });
+  test("the note is left out when a yearly charge is already confirmed", () => {
+    const list = [
+      tx("2024-03-05", "DOMAINS INC", -12000),
+      tx("2025-03-05", "DOMAINS INC", -12000),
+    ];
+    expect(only(list).cadence).toBe("annual");
+    expect(annualHistoryNote(list)).toMatch(/13 months/);
+    expect(annualHistoryNote(list, detectRecurring(list, ctx))).toBeUndefined();
+  });
   test("the note says when history is too short to see a yearly charge", () => {
     expect(
       annualHistoryNote([tx("2025-01-01", "A", -1), tx("2025-06-01", "A", -1)]),

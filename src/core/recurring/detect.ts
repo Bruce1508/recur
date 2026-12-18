@@ -299,11 +299,16 @@ function nearYearly(
     : undefined;
 }
 
-/** Says when the history is too short to confirm a yearly charge (FR-15). */
+/**
+ * Says when the history is too short to confirm a yearly charge (FR-15). Left out when `series`
+ * already holds a confirmed yearly charge, which the note would contradict.
+ */
 export function annualHistoryNote(
   transactions: readonly Transaction[],
+  series: readonly RecurringSeries[] = [],
 ): string | undefined {
   if (transactions.length === 0) return undefined;
+  if (series.some((s) => s.cadence === "annual")) return undefined;
   const dates = transactions.map((t) => t.date).sort();
   const span = daysBetween(dates[0] ?? "", dates[dates.length - 1] ?? "");
   if (span >= NEEDS_DAYS) return undefined;

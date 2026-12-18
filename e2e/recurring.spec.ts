@@ -37,7 +37,7 @@ test("the sample shows its recurring charges with evidence, a price change and a
   await expect(row(page, "Streamflix").getByRole("listitem")).toHaveCount(12);
   await expect(row(page, "Domainhouse")).toContainText("Yearly");
   await expect(row(page, "Domainhouse")).toContainText("2026-12-30");
-  await expect(rec(page)).toContainText("The files cover about 12 month(s)");
+  await expect(rec(page)).not.toContainText("13 months or more");
   await expect(rec(page).getByTestId("recurring-total")).toBeVisible();
   await scan(page);
 });
