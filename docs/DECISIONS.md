@@ -855,3 +855,29 @@ Other facts from the same structure: every table page repeats the column header 
 **Consequences.** #98 stays open: no entry can be added until a descriptor has a public source. Cancel pages already checked are in RESEARCH section 17 for the first entries. The owner's own statements are not a source (ADR-021); using them would need a new ADR that supersedes that rule.
 
 **Revisit when** a public page naming a subscription service's statement descriptor is found.
+
+---
+
+## ADR-037 — Offline install (PWA): what it needs, and the one CSP line to approve
+
+**Status.** Proposed (Claude, 2026-12-17), for the owner's decision on #101. Nothing is built. CLAUDE.md: a CSP change needs the owner first.
+
+**Context.** The app already works offline after the first load (AC-5). #101 wants it installable, so that opening it with no network makes "nothing is uploaded" visible. Statements never touch `fetch`: files are read in memory from the file input (ADR-010), so a service worker only ever sees requests for the app's own files. The current CSP (`tools/securityHeaders.ts`) is `default-src 'none'` with `script-src`, `style-src`, `font-src`, `connect-src` and `worker-src` set to `'self'`, so a same-origin service worker script and its fetches are already allowed. A web app manifest is fetched under `manifest-src`, which falls back to `default-src 'none'` (CSP Level 3 fallback order, from memory: unverified, check in the PR with a browser test before relying on it). That makes `manifest-src 'self'` the only directive a manifest would add.
+
+| Option                                                   | CSP change                       | Cost                                                                                         |
+| -------------------------------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------- |
+| A. Do nothing                                            | none                             | Offline works only while the tab or HTTP cache lasts                                         |
+| B. Service worker only, no manifest                      | none (`worker-src 'self'` holds) | Offline reload is reliable; not installable                                                  |
+| **C. Service worker and manifest, icons from `public/`** | add `manifest-src 'self'`        | Installable; one new same-origin directive; one more asset to keep in the hashed-asset check |
+
+**Decision (proposed).** B first, in its own PR; C only if the owner approves the one directive. Either way:
+
+- The worker precaches the app's own hashed assets and `index.html` and answers only same-origin `GET` requests for them. It never caches a request that has a body, a `blob:` or `data:` URL, or anything outside the origin. No statement text is in any cache or storage (ADR-010 holds).
+- `index.html` is network-first, so a new deploy is picked up on the next online load; hashed assets are cache-first. The cache name carries the build hash, and the worker deletes older caches when it activates.
+- No `useEffect` (ADR-022): registration is a plain call in the entry file, after load, and is skipped when `serviceWorker` is missing.
+- Tests: an e2e that goes offline after one load and reloads; an assertion that the cache holds only same-origin app asset URLs and nothing with statement text after a file is dropped; the network assertions and the axe scan unchanged; the build check that every cached URL is a hashed asset or `index.html`.
+- Review: `opus` plus `ecc:security-reviewer` (CLAUDE.md "Ask the owner before ... deployment, `_headers`, or anything that loosens the CSP").
+
+**Consequences.** B needs no `_headers` change but does need the owner to accept a service worker on the deployed origin. C adds `manifest-src 'self'` to `cspDirectives` (and so to `dist/_headers` and the meta tag). A stale worker can pin an old build if the update rule is wrong; the e2e above covers that.
+
+**Revisit when** the app is deployed (#88): a service worker is only worth testing against the real headers.

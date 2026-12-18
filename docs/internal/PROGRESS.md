@@ -295,6 +295,12 @@ Queued by the autonomous workflow. Claude does not attempt these.
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
 
+### 2026-12-17: #101 PWA, ADR-037 drafted for the owner; #98 descriptor search recorded
+
+- ADR-037 (Proposed): the CSP already allows a same-origin service worker (`worker-src 'self'`); only a manifest would add `manifest-src 'self'` (from CSP Level 3 fallback order, unverified: test in the PR). Plan: B (service worker only, no CSP change) first, C (manifest, one new directive) if the owner approves. No code written, nothing in `src/` or `public/` changed. Decision wanted from the owner: accept B? accept C's one directive? Best done after the deploy (#88).
+- RESEARCH section 17 now records the second descriptor search for #98 (nothing found). #98 stays blocked on a public descriptor source.
+- Verified: `npx biome check .` only (docs). Cost: hook showed about $52; unconfirmed by `/cost`.
+
 ### 2026-12-17: #98 service catalog, ADR only (blocked on descriptors)
 
 - The owner chose "hand-compiled, sourced" for #98. Checked before writing code: official cancel pages exist for Netflix, YouTube Premium and Google Play (RESEARCH section 17), but no page read names the statement descriptor, and ADR-021 forbids a real alias without one; `brands.ts` has no subscription services. A catalog keyed to the decoder's reading would match nothing, so no catalog code was written.
