@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
 
 const html = readFileSync("index.html", "utf8");
+// The deployed origin (docs/DEPLOY.md). Change it here and in index.html when a custom domain is set.
+const SITE = "https://recur-67n.pages.dev";
 
 describe("index.html", () => {
   test("has a descriptive title and meta description", () => {
@@ -22,7 +24,21 @@ describe("index.html", () => {
     expect(html).toMatch(/<noscript>[\s\S]*JavaScript[\s\S]*<\/noscript>/);
   });
 
-  test("names no other origin (CSP default-src 'none', ADR-001)", () => {
-    expect(html).not.toMatch(/(?:src|href|content)="https?:\/\//);
+  test("names no origin but its own (CSP default-src 'none', ADR-001)", () => {
+    const urls = [...html.matchAll(/(src|href|content)="(https?:\/\/[^"]*)"/g)];
+    for (const [, attr, url] of urls) {
+      expect(attr).toBe("content");
+      expect(url === SITE || url?.startsWith(`${SITE}/`)).toBe(true);
+    }
+  });
+
+  test("gives link previews an absolute image and a large card", () => {
+    expect(html).toContain(
+      `<meta property="og:image" content="${SITE}/social.png" />`,
+    );
+    expect(html).toContain(`<meta property="og:url" content="${SITE}/" />`);
+    expect(html).toContain(
+      '<meta name="twitter:card" content="summary_large_image" />',
+    );
   });
 });

@@ -2,6 +2,8 @@
 
 Mechanism: Cloudflare Pages Git integration builds and serves `main`. No deploy step in CI, and no account, token or secret lives in this repo. `dist/_headers` is generated at build from the same source as the `<meta>` CSP (`tools/securityHeaders.ts`).
 
+**Live since 2026-12-18:** https://recur-67n.pages.dev (Pages project `recur`, production branch `main`). All checks below passed on that day; the results are in the session log of `docs/internal/PROGRESS.md`.
+
 ## One-time setup (owner, in the Cloudflare dashboard)
 
 1. Workers & Pages, Create, Pages, Connect to Git, select `Bruce1508/recur`.
@@ -32,6 +34,10 @@ Expect:
 - a missing asset returns 404 (a 200 means the SPA fallback is active: check that `404.html` was deployed, otherwise an old tab's missing chunk would be cached as HTML for a year)
 - `_headers` itself is not served: the `grep -c` prints `0`
 - the HTML response's `cache-control` does not contain `immutable`
+- `/sw.js`: `cache-control: no-cache` (not the immutable `/assets/*` rule)
+- `/index.html` answers 308 to `/` (so the worker's offline fallback is the page at `/`)
+
+When the domain changes, update the origin in `index.html` (`og:url`, `og:image`), `tools/indexHtml.test.ts` and the README.
 
 ## AC-11
 

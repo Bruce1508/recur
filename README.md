@@ -4,6 +4,8 @@
 
 **Your year in money, as a story. Built from your bank statements, in your browser.**
 
+**[Open Rewind: recur-67n.pages.dev](https://recur-67n.pages.dev/)**
+
 [![CI](https://github.com/Bruce1508/recur/actions/workflows/ci.yml/badge.svg)](https://github.com/Bruce1508/recur/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Client-only](https://img.shields.io/badge/uploads-none-brightgreen)
@@ -36,10 +38,9 @@ Rewind runs entirely in your browser. There is no bank login, no upload, no acco
 
 ## Try it
 
-1. `npm install`, then `npm run dev`, and open the address it prints.
-2. Press **Try with sample data**. It loads a year of an invented account: made-up merchants and amounts.
-3. Press **Play your Rewind**.
-4. Below the story stay the verification status, the readout, the recurring list and the CSV download.
+1. Open [recur-67n.pages.dev](https://recur-67n.pages.dev/). To run it yourself instead: `npm install`, then `npm run dev`, and open the address it prints.
+2. Press **Play the sample Rewind**. It plays a year of an invented account: made-up merchants and amounts.
+3. Close the story. Below it stay the verification status, the readout, the recurring list and the CSV download.
 
 ![The recurring charges list that stays after the story](docs/internal/evidence/recurring-light.png)
 
@@ -61,6 +62,11 @@ Every import is checked against the file's own balances where it has them. When 
 2. Load the page, switch the browser to offline (DevTools Network tab, throttling set to Offline), then drop a statement. It still parses and shows Verified. `e2e/offline-timing.spec.ts` runs this check.
 3. The code is in this repository. `src/pdf/extract.ts` is the only file that reads PDFs; `src/core/` is pure TypeScript with no browser or network access. Statement data is held in memory only and is never written to `localStorage`, `IndexedDB` or cookies.
 4. "Report a problem with this file" builds a masked preview locally. You read it first and download it yourself; nothing is sent.
+5. Check the Content-Security-Policy the live site sends. It starts with `default-src 'none'` and names no origin but `'self'`, so the browser itself refuses a request to anywhere else:
+
+   ```
+   curl -sI https://recur-67n.pages.dev/ | grep -i content-security-policy
+   ```
 
 ## How it works
 
