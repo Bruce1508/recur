@@ -265,7 +265,7 @@ Searches and page reads on 2026-12-08, plus a reading of Reddit threads through 
 
 ## 17. Cancel pages for the service catalog (2026-12-17)
 
-**Method.** `curl -sL` with a browser user agent on 2026-12-17, then reading the status code and the `<title>` of the raw HTML, and one `grep` of the raw HTML of four pages (below). Script-rendered pages return little raw HTML, so an empty result for them means "not visible without a browser", not "absent". Evidence for ADR-036 and #98; the steps on each page were not checked.
+**Method.** `curl -sL` with a browser user agent on 2026-12-17, then reading the status code and the `<title>` of the raw HTML, and `grep`s of the raw HTML of the Netflix cancel page (for `cancelplan`) and of the Netflix, YouTube Premium and Google Play pages (for descriptors, below). Script-rendered pages return little raw HTML, so an empty result for them means "not visible without a browser", not "absent". Evidence for ADR-036 and #98; the steps on each page were not checked.
 
 | Service         | URL                                                                      | Status and raw-HTML result                                                    | What it shows               |
 | --------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- | --------------------------- |
