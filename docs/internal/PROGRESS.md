@@ -2,7 +2,7 @@
 
 Living document. Update it at the end of every working session. Never record statement contents, merchant names from real statements, or account details here; counts and pass/fail only.
 
-**Last updated:** 2026-12-18 (see the session log: #95, ADR-038; deployed, #88 and #89; two known gaps closed)
+**Last updated:** 2026-12-18 (see the session log: #95, deploy, polish, and the project closed out with no open issues)
 
 ## Current status
 
@@ -10,13 +10,13 @@ Living document. Update it at the end of every working session. Never record sta
 
 - **Product:** Rewind (ADR-034), client-only, TD chequing PDFs first. **Live at https://recur-67n.pages.dev** (Cloudflare Pages project `recur`, builds `main` on every merge; `docs/DEPLOY.md`). The owner tried the live site on 2026-12-18 and reported that everything works.
 - **Done on 2026-12-18:** #95 (PR #157, ADR-038: bank terms on the owner's reading; unknown lines on the owner's twelve statements 74 of 972 to 1), #88 and #89 (deploy, live header checks, live link and link-preview image, PR #158; AC-11 and AC-12 Met), #87 closed (the name is Rewind, no custom domain), and two known gaps (back on the first card plays it again; the "13 months or more" note is left out when a yearly charge is confirmed).
-- **Open issues, all waiting on the owner:** #91 testers (AC-15), #92 CV and portfolio, #93 and #94 more real statements, #96 and #97 layouts from testers, #125 (only "testers" is left), #37 and #38 (umbrella issues).
-- **Dropped by the owner on 2026-12-18:** #98, the service catalog with cancel links (closed as not planned; ADR-036 withdrawn). Do not reopen it without the owner asking.
+- **Open issues: none.** On 2026-12-18 the owner declared the project complete as deployed. #92 is done outside this repository (a portfolio entry and a facts section with draft resume bullets; uncommitted there, the owner reviews them). Closed as not planned by the owner: #91 testers (AC-15 stays unmet), #93 and #94 more real statements, #96 and #97 other layouts. Closed with them: #125, #37 and #38.
+- **Dropped by the owner on 2026-12-18:** #98, the service catalog with cancel links (closed as not planned; ADR-036 withdrawn), and the issues listed above. Do not reopen any of them without the owner asking.
 - **Known gaps, not filed:** AC-33 (time to the first card) is not measured alone; the link preview was checked in the page source only, not in a chat app; a shop whose statement line ends in a cut-off branch word without a bracket stays a separate name until the user labels it.
 - **No longer gaps:** "a tab left open across a deploy can get a 404 for a lazy chunk" does not apply in practice, because the only lazy chunk (`src/ui/readPdf.ts`) is fetched when the app loads; "the cache name does not change when only the built HTML changes" was fixed in PR #155 (the name hashes `index.html`).
 - **Working notes:** as in the 2026-12-17 block below, plus: a Bash write to the memory folder is blocked by the sandbox, so use the Edit tool there; a click in the Cloudflare form can miss after the page scrolls, so take a screenshot before the final button.
 - **Cost:** the hook reported about $20 for the 2026-12-18 session. No `/cost` figure from the owner is on record; ask, do not estimate.
-- **Next:** nothing for Claude alone. When the owner has testers' reports or more statements, start from the matching issue.
+- **Next:** nothing. A new session starts only from a new request by the owner; file it as an issue first.
 
 **State at the end of 2026-12-17 (older):**
 
@@ -241,7 +241,7 @@ Created 2026-11-20 as GitHub issues, each with a "Model routing" section from `/
 | M3  | Product UI, demo mode, exports, trust features        | In progress | 2026-11-25 |            | Done: CSV, readout, labels, recurring list, demo, downloads, calendar, print, dark mode; left: download help text; FR-11 report done (2026-12-02)        |
 | M4  | Hardening, deployment, small launch, validation       | In progress | 2026-12-06 |            | Done: README, CONTRIBUTING, dependency review, deploy prep. Left: deploy, GIF, launch and testers                                                        |
 | M8  | TD depth (ADR-030)                                    | Open        |            |            | Issues #93 to #97; starts after the M4 launch                                                                                                            |
-| M9  | Differentiation (ADR-030)                             | Open        |            |            | Issues #98 to #101                                                                                                                                       |
+| M9  | Differentiation (ADR-030)                             | Done        |            |            | #99 to #101 done; #98 dropped by the owner (ADR-036 withdrawn)                                                                                           |
 
 ## What the planning phase established
 
@@ -335,6 +335,14 @@ Queued by the autonomous workflow. Claude does not attempt these.
 ## Session log
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
+
+### 2026-12-18: closed out, no open issues
+
+- The owner dropped the service catalog (#98, ADR-036 withdrawn, PR #160), asked for #92 and for every other issue to be closed.
+- #92, outside this repository and uncommitted there: a Rewind entry with the live link in the portfolio's project data, and a facts section with three draft bullets in the resume workspace. Facts measured today: 903 unit and 69 Playwright tests, 12 real statements and 972 transactions Verified, 116 merged PRs, 38 ADRs. No tester or user count is claimed.
+- Closed as not planned: #91, #93, #94, #96, #97. Closed with them: #125, #37, #38. AC-13's third real statement and AC-15 stay unmet by decision, not by a failed check.
+- Previous PRs: #159 one review round, #160 one review round (sonnet, docs only); CI green on the first run of both.
+- Next: nothing until the owner asks.
 
 ### 2026-12-18: two known gaps closed, handoff rewritten
 
