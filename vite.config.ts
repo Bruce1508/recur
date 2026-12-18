@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
@@ -40,20 +40,28 @@ export default defineConfig({
           fileName: "_headers",
           source: buildHeadersFile(),
         });
+        const publicFiles = readdirSync("public", { withFileTypes: true })
+          .filter(
+            (f) =>
+              f.isFile() && !f.name.startsWith(".") && !NOT_CACHED.has(f.name),
+          )
+          .map((f) => f.name)
+          .sort();
         const urls = [
           "/",
-          "/index.html",
-          ...readdirSync("public")
-            .filter((f) => !NOT_CACHED.has(f))
-            .map((f) => `/${f}`),
+          ...publicFiles.map((f) => `/${f}`),
           ...Object.keys(bundle)
             .filter((f) => f.startsWith("assets/"))
             .map((f) => `/${f}`),
         ].sort();
-        const version = createHash("sha256")
+        // Hashed assets change their names with their content; the page, the CSP meta and the
+        // files in public/ do not, so their bytes go into the version.
+        const hash = createHash("sha256")
           .update(urls.join("\n"))
-          .digest("hex")
-          .slice(0, 12);
+          .update(readFileSync("index.html"))
+          .update(metaCsp);
+        for (const f of publicFiles) hash.update(readFileSync(`public/${f}`));
+        const version = hash.digest("hex").slice(0, 12);
         this.emitFile({
           type: "asset",
           fileName: "sw.js",

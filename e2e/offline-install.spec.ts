@@ -21,6 +21,10 @@ test("after one visit the app reloads and works with the network off, and its ca
   page,
   context,
 }) => {
+  const seen: { origin: string; body: boolean }[] = [];
+  context.on("request", (r) =>
+    seen.push({ origin: new URL(r.url()).origin, body: r.postData() !== null }),
+  );
   await page.goto("/");
   await expect
     .poll(() =>
@@ -35,7 +39,8 @@ test("after one visit the app reloads and works with the network off, and its ca
     expect(new URL(url).origin).toBe("http://localhost:4173");
   }
   const paths = before.map((e) => new URL(e.url).pathname);
-  expect(paths).toContain("/index.html");
+  expect(paths).toContain("/");
+  expect(paths).not.toContain("/index.html");
   expect(paths.some((p) => /^\/assets\/pdf\.worker/.test(p))).toBe(true);
 
   await context.setOffline(true);
@@ -57,6 +62,8 @@ test("after one visit the app reloads and works with the network off, and its ca
   const after = await cachedUrls(page);
   expect(after).toEqual(before);
   expect(JSON.stringify(after)).not.toContain("ZZZ");
+  expect(seen.filter((r) => r.origin !== "http://localhost:4173")).toEqual([]);
+  expect(seen.filter((r) => r.body)).toEqual([]);
 });
 
 test("the browser reads the manifest under the page's CSP", async ({
