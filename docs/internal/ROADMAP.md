@@ -284,7 +284,7 @@ The owner removed the CIBC credit card from the plan. Nothing below is scheduled
 
 **Tasks (issue order)**
 
-1. #98 Canadian service catalog: plain names and cancel links (needs an ADR on the data source).
+1. ~~#98 Canadian service catalog: plain names and cancel links~~ Dropped by the owner on 2026-12-18 (ADR-036 withdrawn). Do not build.
 2. #99 OFX export and an Actual Budget-ready CSV.
 3. #100 TD guide page: how to download statements.
 4. #101 Offline install (PWA; needs an ADR and the owner's approval for any CSP change).
