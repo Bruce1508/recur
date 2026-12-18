@@ -4,6 +4,8 @@ export type StoryState =
       readonly kind: "playing";
       readonly index: number;
       readonly paused: boolean;
+      /** Counts "back" on the first card, so the view can start that card again. */
+      readonly replay?: number;
     }
   | { readonly kind: "finished" };
 
@@ -18,7 +20,7 @@ export type StoryEvent =
 
 export const START: StoryState = { kind: "playing", index: 0, paused: false };
 
-const at = (index: number): StoryState => ({
+const at = (index: number): Extract<StoryState, { kind: "playing" }> => ({
   kind: "playing",
   index,
   paused: false,
@@ -36,7 +38,8 @@ export function step(s: StoryState, e: StoryEvent, count: number): StoryState {
       return s.index + 1 < count ? at(s.index + 1) : { kind: "finished" };
     case "back":
       if (s.kind === "finished") return at(Math.max(0, count - 1));
-      return at(Math.max(0, s.index - 1));
+      if (s.index === 0) return { ...at(0), replay: (s.replay ?? 0) + 1 };
+      return at(s.index - 1);
     case "togglePause":
       return s.kind === "playing" ? { ...s, paused: !s.paused } : s;
     case "ended":

@@ -109,7 +109,7 @@ export function StoryPlayer({
               >
                 {current && !c.hold ? (
                   <span
-                    key={state.index}
+                    key={`${state.index}-${state.replay ?? 0}`}
                     data-testid="story-progress"
                     className="story-progress block h-full origin-left bg-white"
                     style={{
