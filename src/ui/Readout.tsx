@@ -1,12 +1,10 @@
 import { useMemo, useState } from "react";
-import { BRANDS } from "../core/merchant/brands";
-import { labelMap } from "../core/merchant/labels";
 import { buildReadout, type ReadoutGroup } from "../core/merchant/readout";
 import type { LabelFile } from "../core/merchant/types";
 import { formatCents } from "../core/money";
 import type { Transaction } from "../core/types";
 import { Labels } from "./Labels";
-import { monthsOf, sourceLabel } from "./readoutView";
+import { decodeContext, monthsOf, sourceLabel } from "./readoutView";
 
 const SHEET =
   "rounded-3xl bg-white-sheet p-5 ring-1 ring-ink/10 sm:p-8 print:hidden";
@@ -67,7 +65,7 @@ export function Readout({
         ? undefined
         : buildReadout(
             transactions,
-            { brands: BRANDS, labels: labelMap(labels) },
+            decodeContext(labels),
             verifiedStatementIds,
             period,
           ),
@@ -88,8 +86,8 @@ export function Readout({
       <h2 className={H2}>Where the money went</h2>
       <p className={`mt-1 ${FINE}`}>
         Totals cover every file loaded, all months together. Names come from
-        your labels, a brand list and the cleaned text of each line; a line that
-        none of them can name stays "Not recognised".
+        your labels, a brand list, the bank's own wording and the cleaned text
+        of each line; a line that none of them can name stays "Not recognised".
       </p>
       <label className="mt-3 flex items-center gap-2">
         Month for "new" and "unusual"

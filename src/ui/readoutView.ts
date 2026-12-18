@@ -1,3 +1,8 @@
+import { BRANDS } from "../core/merchant/brands";
+import type { DecodeContext } from "../core/merchant/decode";
+import { labelMap } from "../core/merchant/labels";
+import type { LabelFile } from "../core/merchant/types";
+import { tdChequing } from "../core/profiles/tdChequing";
 import type { Transaction } from "../core/types";
 
 /** Calendar months ("YYYY-MM") that hold at least one transaction, newest first. */
@@ -10,8 +15,17 @@ export function monthsOf(transactions: readonly Transaction[]): string[] {
 const SOURCE_LABEL = {
   user: "your label",
   brand: "brand list",
+  bank: "bank wording",
   rule: "cleaned text",
 } as const;
+
+/** What every view decodes with, so the readout, the recurring list and Rewind agree on a name. */
+export const decodeContext = (labels: LabelFile): DecodeContext => ({
+  brands: BRANDS,
+  labels: labelMap(labels),
+  // ponytail: TD is the only bank (ADR-030); choose the terms per statement when a second arrives.
+  bankTerms: tdChequing.bankTerms,
+});
 
 export const sourceLabel = (s: keyof typeof SOURCE_LABEL): string =>
   SOURCE_LABEL[s];

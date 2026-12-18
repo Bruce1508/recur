@@ -105,6 +105,7 @@ function cleanOnce(description: string): Cleaned {
     removed.push(`processor: ${prefix[0].trim()}`);
   }
 
+  cut("truncated bracket", /\([^)]*$/);
   cut("leading asterisk", /^\*+/);
   cut(
     "amount",
@@ -117,6 +118,7 @@ function cleanOnce(description: string): Cleaned {
   );
   text = tidy(text.replaceAll("*", " "));
   cut("store number", /#\s*\d+|\bSTORE\s*\d+\b/g);
+  cut("wire reference", /\b\d[A-Z0-9]{7,}(?=WIRE$)/);
   cut(
     "reference",
     /\b\d{5,}\b|\b(?=[A-Z0-9]*[A-Z])(?=(?:[A-Z]*\d){2})[A-Z0-9]{4,}\b/g,

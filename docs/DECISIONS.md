@@ -881,3 +881,31 @@ Other facts from the same structure: every table page repeats the column header 
 **Consequences.** B needs no `_headers` change but does need the owner to accept a service worker on the deployed origin. C adds `manifest-src 'self'` to `cspDirectives` (and so to `dist/_headers` and the meta tag). A stale worker can pin an old build if the update rule is wrong; the e2e above covers that.
 
 **Revisit when** the app is deployed (#88): check the live headers (`manifest-src 'self'`, `Cache-Control: no-cache` on `/sw.js`) and that the worker installs there.
+
+---
+
+## ADR-038 — Bank terms: a general meaning for the bank's own wording, on the owner's reading
+
+**Status.** Accepted (owner, 2026-12-18, answering the #95 question in the session). Narrows one clause of ADR-021 ("each meaning must be verified from the bank's public documentation"); the rest of ADR-021 stands.
+
+**Context.** #95: on the owner's twelve real TD chequing statements (all Verified), 74 of 972 lines read "Not recognised", in nine distinct cleaned descriptions. The owner sorted them by kind on 2026-12-18: 67 lines are the bank's own wording for moving money (transfers between the owner's own accounts, a cash withdrawal at another bank's machine, a returned payment, incoming wires), 7 are one shop whose name is made of short words, and 1 is an opaque transfer code. No public TD page explains the wording: `docs/RESEARCH.md` section 13 (2026-11-25) and a new search on 2026-12-18 both found none. Under ADR-021 as written, nine in ten of the unknown lines could never get a name.
+
+| Option                                                     | Unknown lines left (of 74) | Cost                                                                 |
+| ---------------------------------------------------------- | -------------------------- | -------------------------------------------------------------------- |
+| A. Keep ADR-021 as written; cleaning rules only            | 63                         | The readout's largest unknown group is lines the owner can read      |
+| **B. A small table of bank terms, on the owner's reading** | 1                          | A meaning with no bank document behind it; kept general to stay safe |
+| C. Show the printed text of every unknown line as its name | 0                          | Ends "unknown stays unknown"; breaks AC-16 (a)                       |
+
+**Decision.** B.
+
+- A bank profile gains `bankTerms`: entries of printed form, general meaning and source. The source is the bank's public text or **the owner's reading of their own statements**, with the date. A third party's page is still not a source.
+- A meaning says what kind of movement the line is and nothing about the other side: "Transfer to another account", never "to savings" or a person's name. The user's label still wins and can say more.
+- Precedence: user label, brand list, bank term, cleaned text. The reading's source is `bank`, shown as "bank wording".
+- A term reads only when it is the whole cleaned key. A line with more words (a fee on a wire, a transfer that names its target) is not the term and is read as before. A context without the table decodes exactly as before, so the AC-16 suite and its limits are unchanged.
+- The one-letter tails (`_V`, `_M`) stay unexplained: `bankCodes` still needs a bank source. The opaque transfer code stays unknown.
+- With it, three cleaning rules that need no ADR: a bracket the statement cut off is dropped from the key, a reference glued in front of the word `WIRE` is cut so the word remains, and a key of three or more plain words that each have a vowel reads as a name (a shop named in short words).
+- The views share one decode context (`src/ui/readoutView.ts`) that carries TD's terms for every file, because TD is the only bank (ADR-030).
+
+**Consequences.** On the owner's twelve statements the unknown lines fall from 74 to 1 (measured with a local script; counts only). The bracket rule changes the key of a line with an unclosed bracket, so a label saved under the old key no longer applies and has to be set again. A term is applied to CSV files too, where the bank is not known; the forms are specific enough that a clash is unlikely, and a label overrides it. The short-word rule can name a line of three short code words that all have vowels; AC-16's suite has no such line and still passes.
+
+**Revisit when** a second bank profile is added (choose the terms per statement), a tester reports a term that means something else on their statement, or TD publishes the wording.
