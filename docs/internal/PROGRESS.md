@@ -307,7 +307,7 @@ Newest first. One entry per session: date, what changed, what was verified, what
 - Review round 1 (REQUEST_CHANGES, fixed): the ADR now quotes the real CSP (`connect-src 'self'`, `form-action 'none'`) and says why an anchor needs no change; the owner-supplied descriptor route is removed (it contradicted ADR-021); RESEARCH section 17 states its method and claims only status, title and a four-page raw-HTML search.
 - ADR-036 (Proposed) records the design (entry = sourced descriptor + own-domain cancel link + checked date + source; no request, CSP unchanged). #98 stays open.
 - Unblocks it: a public page showing a subscription service's statement descriptor (the owner's own statements are not a source under ADR-021; that would need a superseding ADR). Then: add entries, a source/date test, and the link in the recurring list (`src/ui/Recurring.tsx`).
-- #101 (PWA) not started: it needs the owner's approval of a CSP change (`worker-src`) and an ADR; CLAUDE.md says ask first.
+- #101 (PWA) not started: see ADR-037. A service worker needs no CSP change (`worker-src 'self'` already holds); only a manifest would add `manifest-src 'self'`, which CLAUDE.md says to ask the owner about first.
 - Verified: `npx biome check .` only (docs). Cost: the hook showed about $52 here; unconfirmed by `/cost`.
 
 ### 2026-12-17: OFX export (#99)
