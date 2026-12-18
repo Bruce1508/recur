@@ -6,7 +6,36 @@ Living document. Update it at the end of every working session. Never record sta
 
 ## Current status
 
-**State at the end of 2026-12-13 (read this first; everything below it in this section is older):**
+**State at the end of 2026-12-17 (read this first; everything below it in this section is older):**
+
+- **Product:** Rewind (ADR-034), client-only, TD chequing PDFs first. First screen is a Rewind landing with a three-step TD guide; results show the story, the readout, the recurring list, a CSV and an OFX download; the Summary card saves a share card and one card per top-3 place; the app installs and reloads offline.
+- **`main`:** PR #155 (`0486bac`). No open PRs, nothing unpushed. 876 unit tests, 67 Playwright tests, CI green on every merge.
+- **Merged on 2026-12-14 to 17:** #146 (first-use guide, actionable file errors in `src/ui/fileProblem.ts`, static page `/td-statement-to-csv.html`; closes #108, #100), #147, #148 (place cards; closes #124), #149, #150 (OFX export `src/core/exportOfx.ts`; closes #99), #151 and #152 and #153 and #154 (docs: ADR-036, ADR-037, RESEARCH section 17), #155 (offline install, ADR-037 option C; closes #101). Closed without a PR: #90, #33, #34, #36, #86, #107.
+- **Done only in part:**
+  - **#125:** Claude's part is done (first screen, `h1`, README, social image). Left: deploy and testers (owner).
+  - **#99:** OFX only. No Actual Budget CSV preset (Actual maps CSV by hand, so none can exist) and no XLSX (needs the owner's approval of a dependency).
+- **Open issues and what each waits on (nothing here is left for Claude to do alone):**
+  - **#88 deploy (`docs/DEPLOY.md`), then #89:** Claude adds the README live link, `og:image` and `twitter:card`, and checks the live headers: `/sw.js` must be `no-cache` and not covered by the immutable `/assets/*` rule, the CSP includes `manifest-src 'self'`, offline reload works on Cloudflare Pages (its redirect of `/index.html` to `/` is from its docs, untested), and the install prompt on a phone.
+  - **#98 service catalog:** blocked on a public page that shows a subscription service's statement descriptor (ADR-036 Proposed, RESEARCH section 17). ADR-021 forbids a real alias without one, and the owner's own statements are not a source without a new ADR.
+  - **#95:** the owner sorts the unknown description lines into kinds (counts only) and re-checks afterwards.
+  - **Owner only:** #87 name and domain, #91 testers, #92 CV and portfolio, #93 and #94 real statements, #96 and #97 layouts from testers, #37 and #38 (umbrella issues).
+- **Owner to-dos that unblock Claude:** deploy and send the URL; import `recur-transactions.ofx` from the demo into a scratch Actual Budget and report what it says (the header `ENCODING:UTF-8` / `CHARSET:NONE` is unverified there); name a public descriptor source for #98.
+- **Known gaps, not filed:** back on card 1 does not restart its progress bar; AC-33 (time to first card) is not measured alone; with a 12-month file the recurring list shows the "13 months or more" note next to a confirmed yearly charge; a tab left open across a deploy can get a 404 for a lazy chunk (the worker deletes the old cache); the service worker's cache name does not change when only the built HTML changes (online loads are unaffected, navigation is network-first).
+- **Working notes:**
+  - `gh` only as `echo start && gh ...` with the sandbox off (ADR-031); PR bodies in `/tmp/claude-501/`, passed with `--body-file`; `gh issue close` takes `--comment`, not `--comment-file`.
+  - The guard hook blocks a command that starts on `main`: create the branch in its own command first (`git switch -c ...`), then do the work.
+  - A full Playwright run rewrites many `docs/internal/evidence/*.png`; restore all but the new one (`git checkout -- $(git diff --name-only -- docs/internal/evidence | grep -v <new>)`) before `git add -A`. Run it with the sandbox off (port binding).
+  - `rewind.spec.ts` "a card moves on by itself" is timing based and can fail once beside other specs; it passes alone and on `main`.
+  - Playwright defaults to `serviceWorkers: "block"` (`playwright.config.ts`); only `e2e/offline-install.spec.ts` allows it.
+  - A `/goal` Stop hook can re-fire "not satisfied" when what is left needs the owner; answer once, then ask the owner to run `/goal clear`.
+- **Cost:** the owner's cap was $40 per session goal. The hook-reported figure reached about $70 on 2026-12-17 (the owner said to keep going after the first warning at $38 and chose C and the #98 route in between). No `/cost` figure from the owner is on record; do not estimate, ask for `/cost` after each merge.
+- **Next, in order:**
+  1. Ask the owner whether the deploy (#88) is done. If yes: #89 and the live checks above.
+  2. If the owner has a descriptor source: #98 (entries with source, date and own-domain cancel link; a test that fails without them; the link in `src/ui/Recurring.tsx`).
+  3. If the owner has sorted the unknown lines: #95 with `agent-skills:test-driven-development` and AC-16.
+  4. Otherwise do not start new work: every open issue needs the owner.
+
+**State at the end of 2026-12-13 (older):**
 
 - **Product:** **Rewind**, a year-in-review of bank statements (ADR-034, PRD v0.6, `docs/internal/REWIND-PLAN.md`). The page `h1`, title and README say Rewind (#125); the repository is still named `recur`.
 - **`main`:** PR #139 (`1319330`). No open PRs, nothing unpushed. 841 unit tests and 56 Playwright tests, CI green on every merge.
