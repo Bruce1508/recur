@@ -1,8 +1,6 @@
 import { useMemo, useState } from "react";
 import { exportIcs } from "../core/exportIcs";
 import { exportRecurringCsv } from "../core/exportRecurring";
-import { BRANDS } from "../core/merchant/brands";
-import { labelMap } from "../core/merchant/labels";
 import type { LabelFile } from "../core/merchant/types";
 import { formatCents } from "../core/money";
 import { annualHistoryNote, detectRecurring } from "../core/recurring/detect";
@@ -10,6 +8,7 @@ import { CONFIDENCE_LABEL, cadenceLabel } from "../core/recurring/labels";
 import { splitSingleCharge } from "../core/recurring/split";
 import type { RecurringSeries } from "../core/recurring/types";
 import type { Transaction } from "../core/types";
+import { decodeContext } from "./readoutView";
 
 const SHEET = "rounded-3xl bg-white-sheet p-5 ring-1 ring-ink/10 sm:p-8";
 const H2 = "font-display text-2xl font-extrabold";
@@ -127,11 +126,7 @@ export function Recurring({
 }) {
   const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
   const series = useMemo(
-    () =>
-      detectRecurring(transactions, {
-        brands: BRANDS,
-        labels: labelMap(labels),
-      }),
+    () => detectRecurring(transactions, decodeContext(labels)),
     [transactions, labels],
   );
   const note = useMemo(() => annualHistoryNote(transactions), [transactions]);

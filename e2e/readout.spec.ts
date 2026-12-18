@@ -91,3 +91,41 @@ test("dark readout has no accessibility violations", async ({ page }) => {
   });
   await scan(page);
 });
+
+test("the bank's own wording gets a general meaning and names its source", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await drop(
+    page,
+    "bank.csv",
+    [
+      "Date,Description,Debit,Credit,Balance",
+      "2025-01-01,XY000 TFR-FR 0000000,,500.00,500.00",
+      "2025-01-02,TFR-TO 0000000,100.00,,400.00",
+      "2025-01-03,NON-TD ATM W/D,60.00,,340.00",
+      "2025-01-04,ZED TEA BAR (NOR _M,12.00,,328.00",
+      "2025-01-05,XQZ 12345,7.00,,321.00",
+    ].join("\n"),
+  );
+  const readout = page.getByTestId("readout");
+  for (const name of [
+    /Transfer from another account/,
+    /Transfer to another account/,
+    /Cash withdrawal at a non-TD ATM/,
+  ])
+    await expect(readout.getByRole("row", { name })).toContainText(
+      "bank wording",
+    );
+  await expect(readout.getByRole("row", { name: /Zed Tea Bar/ })).toContainText(
+    "cleaned text",
+  );
+  await expect(
+    readout.getByRole("row", { name: /Not recognised/ }),
+  ).toContainText("1$7.00");
+  await page.screenshot({
+    path: "docs/internal/evidence/readout-bank-terms.png",
+    fullPage: true,
+  });
+  await scan(page);
+});

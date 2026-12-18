@@ -6,6 +6,9 @@ import type { BankProfile } from "./types";
 const PERIOD =
   /\b([A-Z]{3})\s*(\d{1,2})\/(\d{2})\s*(?:-|to)\s*([A-Z]{3})\s*(\d{1,2})\/(\d{2})\b/i;
 
+const OWNER_READ =
+  "the owner's reading of their own TD chequing statements, 2026-12-18 (ADR-038)";
+
 export const tdChequing: BankProfile = {
   id: "td-chequing",
   kind: "deposit",
@@ -33,4 +36,23 @@ export const tdChequing: BankProfile = {
   requiredAnchors: ["printedTotals"],
   // UNVERIFIED: no public TD source explains the one-letter tails (docs/RESEARCH.md section 13).
   bankCodes: {},
+  bankTerms: [
+    {
+      name: "Transfer from another account",
+      match: ["TFR-FR"],
+      source: OWNER_READ,
+    },
+    {
+      name: "Transfer to another account",
+      match: ["TFR-TO"],
+      source: OWNER_READ,
+    },
+    {
+      name: "Cash withdrawal at a non-TD ATM",
+      match: ["NON-TD ATM W/D"],
+      source: OWNER_READ,
+    },
+    { name: "Returned payment (NSF)", match: ["RTN NSF"], source: OWNER_READ },
+    { name: "Wire transfer", match: ["WIRE"], source: OWNER_READ },
+  ],
 };

@@ -31,6 +31,22 @@ describe("clean", () => {
     expect(clean("SPRUCE CAFE").processor).toBeUndefined();
   });
 
+  test("cuts a bracket that the statement truncated", () => {
+    const c = clean("ZED TEA BAR (NOR_M");
+    expect(c.merchantKey).toBe("ZED TEA BAR");
+    expect(c.removed).toContain("truncated bracket: (NOR");
+    expect(clean("ZED TEA BAR (NORTH) 12").merchantKey).toBe(
+      "ZED TEA BAR (NORTH) 12",
+    );
+  });
+
+  test("keeps the word WIRE when a reference is glued in front of it", () => {
+    const c = clean("000000S0000000WIRE");
+    expect(c.merchantKey).toBe("WIRE");
+    expect(c.removed).toContain("wire reference: 000000S0000000");
+    expect(clean("FIREWIRE CABLES").merchantKey).toBe("FIREWIRE CABLES");
+  });
+
   test("drops a leading asterisk", () => {
     expect(clean("*OAKRIDGE PARKING").merchantKey).toBe("OAKRIDGE PARKING");
   });

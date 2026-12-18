@@ -2,9 +2,11 @@
 
 Living document. Update it at the end of every working session. Never record statement contents, merchant names from real statements, or account details here; counts and pass/fail only.
 
-**Last updated:** 2026-12-17 (see the session log: #108, #100, #124, #99, #101; #98 blocked)
+**Last updated:** 2026-12-18 (see the session log: #95, ADR-038)
 
 ## Current status
+
+**Change on 2026-12-18:** #95 is done (ADR-038). The owner sorted the unknown lines and chose a table of bank terms on their own reading. On the owner's twelve statements the unknown lines fell from 74 of 972 to 1. In the list below, the #95 line and step 3 of "Next" no longer apply.
 
 **State at the end of 2026-12-17 (read this first; everything below it in this section is older):**
 
@@ -323,6 +325,17 @@ Queued by the autonomous workflow. Claude does not attempt these.
 ## Session log
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
+
+### 2026-12-18: fewer "Not recognised" lines (#95, ADR-038)
+
+- Measured first, with a local script outside the repository: twelve real TD chequing statements, all Verified, 972 lines, 74 unknown in nine distinct cleaned descriptions. The owner sorted them in the session: 67 lines of the bank's own wording, 7 of one shop named in short words, 1 opaque code.
+- No public TD source for the wording (searched again; RESEARCH section 13). The owner chose ADR-038: `bankTerms` in the bank profile, a general meaning each, source "the owner's reading". New reading source `bank` ("bank wording" in the readout).
+- Three cleaning rules: a truncated bracket is cut, a reference glued before `WIRE` is cut, and three or more plain short words that each have a vowel read as a name.
+- The readout, the recurring list and Rewind now build one decode context (`decodeContext` in `src/ui/readoutView.ts`).
+- Verified: the same script after the change counts 1 unknown line of 972. `npm run verify` and `e2e/readout.spec.ts` results are in the PR. AC-16 unchanged and still Met. Evidence: `docs/internal/evidence/readout-bank-terms.png`.
+- Skills: `agent-skills:test-driven-development` (tests failed first for the right reason), `agent-skills:frontend-ui-engineering` (required for `src/ui/`).
+- Previous PR (#156, docs): merged after one review round, CI green on the first run.
+- Next: nothing for Claude alone; #88 deploy, then #89.
 
 ### 2026-12-17: offline install (#101, ADR-037 option C)
 

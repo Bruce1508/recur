@@ -1,7 +1,5 @@
 import { useMemo, useRef, useState } from "react";
 import { buildLedger } from "../../core/ledger";
-import { BRANDS } from "../../core/merchant/brands";
-import { labelMap } from "../../core/merchant/labels";
 import type { LabelFile } from "../../core/merchant/types";
 import { reconcile } from "../../core/reconcile";
 import { detectRecurring } from "../../core/recurring/detect";
@@ -14,6 +12,7 @@ import {
 import { buildRewind } from "../../core/rewind/stats";
 import { yearTitle } from "../../core/rewind/story";
 import type { ParsedStatement, Transaction } from "../../core/types";
+import { decodeContext } from "../readoutView";
 import { rewindCards } from "./cards";
 import { Receipts } from "./receipts";
 import { ShareCard } from "./ShareCard";
@@ -39,7 +38,7 @@ export function Rewind({
   // Built only while the story is open: loading files must not pay for a story nobody plays (AC-9).
   const story = useMemo(() => {
     if (!open) return null;
-    const ctx = { brands: BRANDS, labels: labelMap(labels) };
+    const ctx = decodeContext(labels);
     const r = buildRewind(transactions, statements, ctx, verifiedStatementIds);
     const series = splitSingleCharge(detectRecurring(transactions, ctx)).main;
     if (!r) return null;

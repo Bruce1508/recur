@@ -1,3 +1,4 @@
+import type { BankTerm } from "../merchant/types";
 import type { AccountKind, ParsedStatement } from "../types";
 
 /**
@@ -52,4 +53,9 @@ export interface BankProfile {
   readonly bankCodes: Readonly<
     Record<string, { readonly meaning: string; readonly source: string }>
   >;
+  /**
+   * The bank's own words for moving money (`TFR-TO`), with a general meaning. An entry needs a
+   * source: the bank's public text, or the owner's reading of their own statements (ADR-038).
+   */
+  readonly bankTerms: readonly BankTerm[];
 }

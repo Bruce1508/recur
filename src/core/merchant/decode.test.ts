@@ -35,6 +35,22 @@ describe("decodeDescription", () => {
     expect(decodeDescription("", ctx).reading).toEqual({ kind: "unknown" });
   });
 
+  test("three or more short words that each have a vowel read as a name", () => {
+    expect(decodeDescription("ZED TEA BAR_M", ctx).reading).toEqual({
+      kind: "name",
+      name: "Zed Tea Bar",
+      source: "rule",
+      confidence: "medium",
+    });
+  });
+
+  test.each(["EFT DEP", "RTN NSF FEE", "NON-TD ATM W/D", "AB1 TEA BAR X"])(
+    "short words that are not all plain words with a vowel stay unknown: %s",
+    (d) => {
+      expect(decodeDescription(d, ctx).reading).toEqual({ kind: "unknown" });
+    },
+  );
+
   test("a brand needs a whole-word match", () => {
     const r = decodeDescription("ACME COFFEEHOUSE", ctx).reading;
     expect(r).toMatchObject({ kind: "name", source: "rule" });

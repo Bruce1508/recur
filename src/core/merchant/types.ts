@@ -1,6 +1,6 @@
 import type { PlainDate } from "../types";
 
-export type ReadingSource = "user" | "brand" | "rule";
+export type ReadingSource = "user" | "brand" | "bank" | "rule";
 
 /** What a description is read as. `unknown` carries no name: a guess is never shown. */
 export type Reading =
@@ -41,6 +41,11 @@ export interface BehaviourHint {
 export interface Brand {
   readonly name: string;
   readonly match: readonly string[];
+}
+
+/** A bank's own wording for a transaction (ADR-038). `source` says who confirmed the meaning. */
+export interface BankTerm extends Brand {
+  readonly source: string;
 }
 
 export interface LabelFile {
