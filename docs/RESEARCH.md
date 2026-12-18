@@ -262,3 +262,20 @@ Searches and page reads on 2026-12-08, plus a reading of Reddit threads through 
 **Not confirmed:** that the scanner or the converter behave as their pages say; whether either supports TD statements in practice; the size of the Quebec and credit-union audience.
 
 **What it changed.** ADR-030: TD first. PRD section 2 no longer says no comparable tool exists.
+
+## 17. Cancel pages for the service catalog (2026-12-17)
+
+Fetched with `curl` on 2026-12-17 to see whether a page answers and what its title says. Evidence for ADR-036 and #98. A fetch that returns 200 shows the page exists, not that the steps are current.
+
+| Service         | Cancel page                                                      | Result on 2026-12-17                                                | Confidence            |
+| --------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------- | --------------------- |
+| Netflix         | https://help.netflix.com/en/node/407                             | 200, title "How to cancel Netflix", links to netflix.com/cancelplan | High: official, read  |
+| YouTube Premium | https://support.google.com/youtube/answer/6308278                | 200, title "Cancel YouTube Premium or YouTube Music Premium"        | High: official, read  |
+| Google Play     | https://support.google.com/googleplay/answer/7018481             | 200, title "Cancel, pause, or change a subscription on Google Play" | High: official, read  |
+| Spotify         | https://support.spotify.com/ca-en/article/cancel-premium/        | 200, title only "Spotify" (page is script-rendered)                 | Low: content not read |
+| Apple, Disney+  | support.apple.com/en-ca/118428, help.disneyplus.com/article/...  | 200 but no title or text in the raw HTML (script-rendered)          | Low: content not read |
+| Adobe           | helpx.adobe.com/ca/manage-account/using/cancel-subscription.html | 403 to `curl`                                                       | None                  |
+
+**Descriptors.** The Netflix and Google pages above, and Netflix node 111, were searched for a statement descriptor (for example the text a charge shows) and none was found. No public descriptor source was found for any service in this table.
+
+**What it changed.** ADR-036: the catalog is blocked on a sourced descriptor per entry (ADR-021), not on the cancel links.

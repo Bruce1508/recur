@@ -830,3 +830,28 @@ Other facts from the same structure: every table page repeats the column header 
 **Consequences.** One new row in `.claude/rules/skill-selection.md`; the "not routed" list names the exception.
 
 **Revisit when** the skill misleads twice (skill-selection policy 5), or Rewind's visual work is done.
+
+---
+
+## ADR-036 — A service catalog with cancel links: design, and what blocks it
+
+**Status.** Proposed (Claude, 2026-12-17; the owner chose "hand-compiled, sourced" on #98). Not accepted until a first entry passes the gate below. Builds on ADR-021 (decoder aliases need a public source) and ADR-034 (the recurring list is the "On repeat" card).
+
+**Context.** #98 asks that a recurring charge whose decoded name matches a known service shows a plain name and a cancel link. The app makes no request: the link is an ordinary anchor the user clicks. Checked on 2026-12-17 (`docs/RESEARCH.md` section 17): official help pages for Netflix, YouTube Premium and Google Play answer with the cancel steps, but none of the pages read names the descriptor printed on a statement. ADR-021 forbids shipping a real alias without a public page that shows its descriptor, and the bundled brand list (`brands.ts`, from the name-suggestion-index) holds shops, restaurants, fuel and pharmacies, not subscription services. A catalog keyed to the decoder's reading would therefore match nothing today.
+
+| Option                                                         | Cost                                                                       |
+| -------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| A. Ship a catalog keyed to guessed descriptors                 | Breaks ADR-021: a wrong name on a real charge; unacceptable                |
+| **B. Catalog entry = sourced descriptor + cancel link + date** | Each entry needs two public pages; small and slow to grow, but never wrong |
+| C. Match by service name the user types, no decoder            | Adds input and a store; does not fit "nothing to do, it just shows up"     |
+
+**Decision (proposed).** B.
+
+- An entry holds: display name, one or more descriptor strings with the public URL that shows them, a cancel link on the service's own domain, a `checked` date, and a `source` URL for the cancel steps. Bundled as static data in `src/core/merchant/`, with a test that fails on a missing source or date.
+- Shown only when the decoder's reading matches an entry; no match shows nothing. The link opens in a new tab with `rel="noopener noreferrer"`; the app itself issues no request, so the CSP (`default-src 'none'`, no `connect-src`) is unchanged and `form-action`/navigation rules are not touched.
+- Entries older than 12 months are shown with their `checked` date and re-verified by a script that only the owner or Claude runs (never at runtime).
+- Non-goals as in #98: cancelling for the user, price lookups, categories.
+
+**Consequences.** #98 stays open: no entry can be added until a descriptor has a public source. Cancel pages already checked are in RESEARCH section 17 for the first entries. A banking-side source (a statement of a real service, shared by the owner as text, never the file) is another way to source a descriptor; ADR-029 rules still apply.
+
+**Revisit when** a public page naming a subscription service's statement descriptor is found, or the owner supplies one.

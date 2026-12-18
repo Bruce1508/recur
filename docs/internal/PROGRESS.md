@@ -295,6 +295,14 @@ Queued by the autonomous workflow. Claude does not attempt these.
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
 
+### 2026-12-17: #98 service catalog, ADR only (blocked on descriptors)
+
+- The owner chose "hand-compiled, sourced" for #98. Checked before writing code: official cancel pages exist for Netflix, YouTube Premium and Google Play (RESEARCH section 17), but no page read names the statement descriptor, and ADR-021 forbids a real alias without one; `brands.ts` has no subscription services. A catalog keyed to the decoder's reading would match nothing, so no catalog code was written.
+- ADR-036 (Proposed) records the design (entry = sourced descriptor + own-domain cancel link + checked date + source; no request, CSP unchanged). #98 stays open.
+- Unblocks it: a public page showing a subscription service's statement descriptor, or the owner sharing a descriptor as text from a real statement (counts and names only, ADR-029). Then: add entries, a source/date test, and the link in the recurring list (`src/ui/Recurring.tsx`).
+- #101 (PWA) not started: it needs the owner's approval of a CSP change (`worker-src`) and an ADR; CLAUDE.md says ask first.
+- Verified: `npx biome check .` only (docs). Cost: the hook showed about $52 here; unconfirmed by `/cost`.
+
 ### 2026-12-17: OFX export (#99)
 
 - New `src/core/exportOfx.ts` (OFX 1.0.2, written by hand, no dependency): one statement response per account letter, `FITID` = transaction id, `NAME` cut to 32 characters with the full text in `MEMO`, `& < >` escaped and control characters turned into spaces, formula-leading text neutralised as in the CSV (AC-8), and an "UNVERIFIED:" prefix in `MEMO` for rows whose statement did not verify. Results page: "Download for a budgeting app (OFX)" next to the CSV button (`export-csv.png` shows it).
