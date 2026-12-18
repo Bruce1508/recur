@@ -29,11 +29,21 @@ describe("bank terms (ADR-038)", () => {
       expect(decodeDescription(d, plain).reading).toEqual({ kind: "unknown" });
   });
 
-  test("a term needs a whole-word match", () => {
-    expect(decodeDescription("RTN NSFX", ctx).reading).toEqual({
-      kind: "unknown",
-    });
-  });
+  test.each([
+    "RTN NSFX",
+    "RTN NSF FEE",
+    "WIRE FEE",
+    "WIRE TRANSFER FEE",
+    "NON-TD ATM W/D FEE",
+    "TFR-TO SAVINGS",
+  ])(
+    "a term is the whole key, so %s reads as it does without the table",
+    (d) => {
+      expect(decodeDescription(d, ctx).reading).toEqual(
+        decodeDescription(d, plain).reading,
+      );
+    },
+  );
 
   test("a user label and a brand both win over a bank term", () => {
     const labels = new Map([["TFR-TO", "To savings"]]);

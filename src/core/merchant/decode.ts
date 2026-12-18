@@ -10,7 +10,7 @@ export interface DecodeContext {
   readonly labels?: ReadonlyMap<string, string>;
   /** The bank profile's `bankCodes`; a code missing here is shown without a meaning. */
   readonly bankCodes?: BankProfile["bankCodes"];
-  /** The bank profile's `bankTerms` (ADR-038). */
+  /** The bank profile's `bankTerms` (ADR-038). A term reads only when it is the whole cleaned key. */
   readonly bankTerms?: readonly BankTerm[];
 }
 
@@ -36,11 +36,8 @@ function looksLikeName(key: string): boolean {
 }
 
 /** Whole-word match: the key equals a match form or starts with it and a space. Longest form wins. */
-function matchBrand<B extends Brand>(
-  key: string,
-  brands: readonly B[],
-): B | undefined {
-  let best: { brand: B; form: string } | undefined;
+function matchBrand(key: string, brands: readonly Brand[]): Brand | undefined {
+  let best: { brand: Brand; form: string } | undefined;
   for (const brand of brands) {
     for (const raw of brand.match) {
       const form = normalise(raw);
@@ -72,7 +69,7 @@ export function decodeDescription(
   const brand = label === undefined ? matchBrand(key, ctx.brands) : undefined;
   const term =
     label === undefined && !brand
-      ? matchBrand(key, ctx.bankTerms ?? [])
+      ? ctx.bankTerms?.find((t) => t.match.some((m) => normalise(m) === key))
       : undefined;
 
   let reading: Reading = { kind: "unknown" };
