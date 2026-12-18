@@ -1,0 +1,30 @@
+name: Statement layout
+description: A bank or account type that Rewind cannot read yet
+labels: [help wanted]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A layout is added as data: a profile plus redacted fixtures (see CONTRIBUTING.md).
+        **Never attach the statement itself.** In the app, drop the PDF and choose "Report a problem with this file". Read the masked preview, download it, and attach that file here.
+  - type: input
+    id: bank
+    attributes:
+      label: Bank and account type
+      placeholder: TD savings
+    validations:
+      required: true
+  - type: textarea
+    id: preview
+    attributes:
+      label: Masked preview
+      description: Attach the masked layout file from the app, or from `npm run pdf:dump`.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I read the masked preview and it contains no real name, number, merchant or amount.
+          required: true

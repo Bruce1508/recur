@@ -336,6 +336,13 @@ Queued by the autonomous workflow. Claude does not attempt these.
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
 
+### 2026-12-18: repository tidy-up for readers, version 1.0.0
+
+- The owner asked for the GitHub repository to look finished. In the repository: issue forms for a bug and for a statement layout (both carry the "never attach a real statement" rule and a required privacy tick; blank issues off; a link to private vulnerability reporting), `package.json` at 1.0.0 with `homepage`, `repository` and `bugs`, a live-site badge, and README facts brought up to date (twelve real statements and 972 transactions Verified, 903 unit and 69 end-to-end tests, OFX export, offline install). `SECURITY.md` no longer says there are no releases.
+- Not done by Claude: the About box (website link, topics) and turning off the unused Wiki and Projects tabs. The guard hook reserves repository settings for the owner; the command is in the session report.
+- After the merge: tag and release `v1.0.0`.
+- Previous PR (#161): one review round (sonnet, docs only), CI green on the first run.
+
 ### 2026-12-18: closed out, no open issues
 
 - The owner dropped the service catalog (#98, ADR-036 withdrawn, PR #160), asked for #92 and for every other issue to be closed.

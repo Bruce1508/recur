@@ -10,7 +10,7 @@ This is a solo-maintained project, so replies are best effort. A report that inc
 
 ## Supported versions
 
-Only the latest commit on `main` is supported. There are no released versions yet.
+Only the latest commit on `main` is supported; it is what the live site serves. Releases are tagged for reference and get no separate fixes.
 
 ## What matters most here
 

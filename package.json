@@ -1,7 +1,13 @@
 {
   "name": "recur",
-  "version": "0.0.0",
-  "description": "Client-only web app: TD chequing PDF statements to a verified transaction CSV and a recurring-charge list. Nothing is uploaded.",
+  "version": "1.0.0",
+  "description": "Rewind: a client-only web app that turns TD chequing PDF statements into a story-style year in review, a verified transaction CSV and a recurring-charge list. Nothing is uploaded.",
+  "homepage": "https://recur-67n.pages.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bruce1508/recur.git"
+  },
+  "bugs": "https://github.com/Bruce1508/recur/issues",
   "private": true,
   "type": "module",
   "license": "MIT",

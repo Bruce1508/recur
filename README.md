@@ -8,6 +8,7 @@
 
 [![CI](https://github.com/Bruce1508/recur/actions/workflows/ci.yml/badge.svg)](https://github.com/Bruce1508/recur/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Live site](https://img.shields.io/badge/live-recur--67n.pages.dev-5522fa)](https://recur-67n.pages.dev/)
 ![Client-only](https://img.shields.io/badge/uploads-none-brightgreen)
 
 <img src="docs/internal/evidence/rewind-story.gif" alt="Playing the Rewind story from the sample year: top places, subscriptions, a quiz, and a money personality" width="300">
@@ -33,7 +34,8 @@ Rewind runs entirely in your browser. There is no bank login, no upload, no acco
 - **Verified, not guessed.** Statements are reconciled against their own printed balances. When a check fails or cannot be made, Rewind says so instead of showing a number it cannot stand behind.
 - **Receipts.** Tap any figure to see the transactions behind it.
 - **A share card that hides amounts.** A 1080 x 1920 PNG, with amounts off by default.
-- **After the story.** A verified CSV export, a "where the money went" readout, and a recurring-charge list with price changes and a calendar file.
+- **After the story.** A verified CSV export, an OFX file for budgeting apps, a "where the money went" readout, and a recurring-charge list with price changes and a calendar file.
+- **Works offline.** After the first visit the app loads with no network, and it can be installed like an app.
 - **Private by construction.** Statement data lives in memory only and is never written to `localStorage`, `IndexedDB` or cookies. A strict Content-Security-Policy blocks other origins.
 
 ## Try it
@@ -48,7 +50,7 @@ Rewind runs entirely in your browser. There is no bank login, no upload, no acco
 
 | File          | Bank and account               | Status                                                                                                                                                                                                                              |
 | ------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| PDF statement | TD chequing                    | Supported. Two real statements reconcile as Verified.                                                                                                                                                                               |
+| PDF statement | TD chequing                    | Supported. Twelve real statements (972 transactions) reconcile as Verified.                                                                                                                                                         |
 | PDF statement | Any other bank or account type | Not supported.                                                                                                                                                                                                                      |
 | CSV           | Any bank                       | Accepted by the importer and tested on synthetic layouts only (header or none, one or two amount columns, with or without a balance). A low-confidence column mapping is shown to you to confirm. Not tested on a real bank export. |
 
@@ -82,7 +84,7 @@ TypeScript (strict), React, Vite, `pdfjs-dist` for PDF text, Vitest with fast-ch
 | `npm run verify` | Typecheck, lint, unit tests, fixture privacy check and build: the merge gate                  |
 | `npm run e2e`    | Playwright end-to-end tests, including the no-network, offline and accessibility (axe) checks |
 
-CI runs `verify` on every pull request, and `main` changes only by squash-merge. The suite has 842 unit tests and 58 end-to-end tests. See [CONTRIBUTING.md](CONTRIBUTING.md) for adding a bank layout and for the privacy rules for fixtures.
+CI runs `verify` on every pull request, and `main` changes only by squash-merge. At version 1.0.0 the suite has 903 unit tests and 69 end-to-end tests. See [CONTRIBUTING.md](CONTRIBUTING.md) for adding a bank layout and for the privacy rules for fixtures.
 
 ## Limitations
 

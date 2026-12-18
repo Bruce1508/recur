@@ -1,0 +1,45 @@
+name: Bug report
+description: Something in Rewind is wrong or broken
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never attach a real bank statement, or any real name, address, account number, merchant or amount.**
+        To show a file's layout, use "Report a problem with this file" in the app: it builds a masked preview in your browser, which you read first and attach yourself.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: dropdown
+    id: file
+    attributes:
+      label: Kind of file
+      options:
+        - TD chequing PDF statement
+        - Another PDF statement
+        - CSV export
+        - The sample data
+        - No file involved
+    validations:
+      required: true
+  - type: input
+    id: status
+    attributes:
+      label: Status shown for the file
+      description: For example Verified, Mismatch, Unverifiable, or the error text.
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Chrome 131 on macOS
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: This report contains no real statement data.
+          required: true
