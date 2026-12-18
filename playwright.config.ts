@@ -7,5 +7,5 @@ export default defineConfig({
     url: "http://localhost:4173",
     reuseExistingServer: false,
   },
-  use: { baseURL: "http://localhost:4173" },
+  use: { baseURL: "http://localhost:4173", serviceWorkers: "block" },
 });

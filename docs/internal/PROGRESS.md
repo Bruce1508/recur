@@ -2,7 +2,7 @@
 
 Living document. Update it at the end of every working session. Never record statement contents, merchant names from real statements, or account details here; counts and pass/fail only.
 
-**Last updated:** 2026-12-13 (Rewind M10, M11 and #123 merged; handoff below)
+**Last updated:** 2026-12-17 (see the session log: #108, #100, #124, #99, #101; #98 blocked)
 
 ## Current status
 
@@ -23,7 +23,7 @@ Living document. Update it at the end of every working session. Never record sta
      - Deploy (#88, `docs/DEPLOY.md`) and send the URL. Claude then does #89 (README live link and CSP check step).
      - Testers (#91).
      - Domain and trademark check (#87; the name Rewind is already chosen).
-  4. **Later:** #95 (owner sorts unknown lines first), #98, #99, #101. #108 and #100 done 2026-12-14.
+  4. **Later:** #95 (owner sorts unknown lines first) and #98 (needs a public descriptor source). #99 and #101 done 2026-12-17. #108 and #100 done 2026-12-14.
 - **Known gaps, not yet filed as issues:**
   - Back on card 1 does not restart its progress bar.
   - AC-33 (time to the first card) is not measured on its own.
@@ -294,6 +294,15 @@ Queued by the autonomous workflow. Claude does not attempt these.
 ## Session log
 
 Newest first. One entry per session: date, what changed, what was verified, what is next.
+
+### 2026-12-17: offline install (#101, ADR-037 option C)
+
+- Owner chose C. Built: `tools/serviceWorker.ts` (pure builder: same-origin paths only, hex build hash), emitted as `dist/sw.js` by the `build-csp` plugin in `vite.config.ts` with every hashed asset, `index.html` and the files in `public/` (not 404, robots, social image, guide page); the cache is named `rewind-<hash>`, older caches are deleted on activate, navigation is network-first, listed files are cache-first, nothing else is touched and nothing is ever stored at runtime. Registered in `src/main.tsx` in production only. `public/manifest.webmanifest`, `icon-192.png`, `icon-512.png` (rendered from `favicon.svg`), `<link rel="manifest">` in `index.html`.
+- **CSP change (owner-approved): `manifest-src 'self'`** added to `cspDirectives` (header and meta). `dist/_headers` gains `/sw.js: Cache-Control: no-cache`.
+- Verified: ADR-037's unverified claim in a browser: without `manifest-src` Chromium loads no manifest; with it, it does. `npm run verify` exit 0; Playwright: the default is now `serviceWorkers: "block"` so older specs behave as before, and `e2e/offline-install.spec.ts` allows it: reload with the network off works and a CSV imports offline, the cache holds only same-origin app files under `rewind-<12 hex>`, an imported CSV adds nothing to it, and the manifest parses with no errors.
+- Review round 1 (opus, REQUEST_CHANGES, three blocking, fixed): the offline fallback is the page at `/` (Cloudflare Pages redirects `/index.html`, which cannot answer a navigation); the cache name now hashes the file list, `index.html`, the CSP and the bytes of the cached `public/` files; the path check rejects tab, CR, LF and whitespace (they let `/\t/host` leave the origin). Also: registration waits for `load`, dotfiles and directories in `public/` are skipped, the e2e records every request of the context (same origin only, no bodies), ARCHITECTURE's CSP block has `manifest-src`.
+- Not verified: the live deploy (headers, install prompt on a phone, offline reload on Cloudflare Pages: the redirect behaviour is from its docs, not tested).
+- Cost: hook about $66; unconfirmed by `/cost`.
 
 ### 2026-12-17: #101 PWA, ADR-037 drafted for the owner; #98 descriptor search recorded
 

@@ -10,3 +10,10 @@ createRoot(root).render(
     <App />
   </StrictMode>,
 );
+
+const registerWorker = () =>
+  void navigator.serviceWorker.register("/sw.js").catch(() => {});
+if ("serviceWorker" in navigator && import.meta.env.PROD) {
+  if (document.readyState === "complete") registerWorker();
+  else window.addEventListener("load", registerWorker, { once: true });
+}

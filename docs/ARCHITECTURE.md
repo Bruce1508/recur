@@ -310,7 +310,7 @@ State lives in memory only. Closing or reloading the tab discards everything (AD
 ```
 default-src 'none';
 script-src 'self';
-worker-src 'self';
+worker-src 'self'; manifest-src 'self';
 style-src 'self';
 img-src 'self' data:;
 font-src 'self';
